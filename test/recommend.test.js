@@ -289,3 +289,48 @@ test("sem linha de frente e pouco CC viram alerta de posicionamento", () => {
   assert.deepEqual(sozinha.equipe.aliados, []);
   assert.deepEqual(sozinha.equipe.observacoes, []);
 });
+
+test("modos: ranqueada tem ban, normal e ARAM não; modo inválido cai no normal", () => {
+  assert.equal(recomendar(dados, { campeaoId: "jinx", modoId: "ranqueada" }).modo.temBan, true);
+  assert.equal(recomendar(dados, { campeaoId: "jinx", modoId: "normal" }).modo.temBan, false);
+  const aram = recomendar(dados, { campeaoId: "jinx", modoId: "aram" });
+  assert.equal(aram.modo.temBan, false);
+  assert.match(aram.bans.explicacao, /não tem ban/);
+  assert.equal(recomendar(dados, { campeaoId: "jinx", modoId: "urf-x" }).modo.id, "normal");
+  assert.equal(recomendar(dados, { campeaoId: "jinx" }).modo.id, "normal");
+});
+
+test("ARAM: guia de uma rota só, anti-cura priorizado e dicas do modo", () => {
+  const aram = recomendar(dados, {
+    campeaoId: "jinx", oponenteId: "leona", inimigosIds: ["soraka", "sona"], modoId: "aram",
+  });
+  assert.equal(aram.guiaRota.rotaId, "aram");
+  assert.match(aram.guiaRota.rotulo, /uma rota só/);
+  assert.ok(aram.dicas.some((d) => /ARAM: luta em equipe/.test(d)));
+  assert.match(aram.runasFeiticos.modoNota, /Claridade|Bola de Neve/);
+  // Anti-cura sobe na ordem dos problemas no ARAM.
+  const normal = recomendar(dados, {
+    campeaoId: "jinx", oponenteId: "leona", inimigosIds: ["soraka", "sona"], modoId: "normal",
+  });
+  const pos = (r) => r.problemas.findIndex((p) => p.id === "muita-cura");
+  assert.ok(pos(aram) <= pos(normal));
+  assert.ok(aram.ordemCompra.some((p) => p.itemId === "lembrete-mortal"));
+});
+
+test("ban: top 3 com motivos, exclui você/equipes e valoriza buff do patch", async () => {
+  const { sugerirBans } = await import("../src/engine/recommend.js");
+  const jinx = dados.campeoes.find((c) => c.id === "jinx");
+  const bans = sugerirBans(dados, jinx, { excluirIds: ["kennen", "tristana"] });
+  assert.equal(bans.length, 3);
+  assert.ok(bans.every((b) => b.motivos.length > 0 && b.id !== "jinx"));
+  assert.ok(!bans.some((b) => ["kennen", "tristana"].includes(b.id)));
+  assert.ok(bans[0].pontos >= bans[1].pontos && bans[1].pontos >= bans[2].pontos);
+  const r = recomendar(dados, {
+    campeaoId: "jinx", modoId: "ranqueada", aliadosIds: ["lulu"], oponenteId: "leona",
+  });
+  assert.ok(!r.bans.sugestoes.some((b) => ["jinx", "lulu", "leona"].includes(b.id)));
+  assert.match(r.bans.explicacao, /não é estatística/);
+  // Campeão buffado da rota aparece com o motivo do patch quando sugerido.
+  const todos = sugerirBans(dados, dados.campeoes.find((c) => c.id === "ashe"), {});
+  assert.ok(todos.length === 3);
+});

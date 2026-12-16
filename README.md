@@ -32,6 +32,15 @@ Fluxo em 5 passos, mobile-first, para a tela de carregamento ou entre partidas
 Nenhum campeão pode estar nas duas equipes: escolher alguém de um lado bloqueia
 no outro, e trocar seu campeão/adversário limpa conflitos automaticamente.
 
+**Modos de jogo** (seletor no topo, entra no link como `&m=ranqueada|aram`):
+**Normal** (5v5 sem ban, para treinar), **Ranqueada** (draft com bans; cartão
+"Sugestão de ban" com top 3 derivados de rota + traços que punem seu arquétipo
++ buffs do patch — sugestão explicada, não estatística de counter; no Normal o
+mesmo cartão vira "counters para ficar de olho") e **ARAM (AAA)** (campeão
+aleatório com rerolls, uma rota só, augments, ritmo acelerado: sem ban, guia
+próprio de ARAM no lugar do guia de rota, anti-cura/escudo priorizados,
+dicas de luta em equipe e nota de feitiços do modo).
+
 Resultado: build na **ordem de compra** (botas + 5 itens), itens situacionais
 marcados como "resposta" com justificativa, e **modo iniciante** (ligado por
 padrão) com explicação de cada item e de cada termo (CC, AP, burst, anti-cura…).
@@ -51,7 +60,7 @@ cartão **"conheça o adversário"** (perigos em linguagem simples),
 modo **"estou perdendo a lane"** (compras baratas de sobrevivência),
 **runas/feitiços** e **ordem de habilidades** por arquétipo (a validar),
 **favoritos e histórico** no aparelho (localStorage), **compartilhar** por link
-com parâmetros (`?c=jinx&a=lulu,malphite&o=leona&e=soraka,sona&p=muito-cc&r=dragao` — `a` = aliados, `e` = resto do time inimigo) e resumo copiável para WhatsApp com as duas equipes,
+com parâmetros (`?c=jinx&a=lulu,malphite&o=leona&e=soraka,sona&p=muito-cc&r=dragao&m=ranqueada` — `a` = aliados, `e` = resto do time inimigo, `m` = modo) e resumo copiável para WhatsApp com modo, ban sugerido e as duas equipes,
 e **leitura de print** da tela de carregamento com OCR no navegador
 (Tesseract.js sob demanda; precisa de internet na primeira leitura e sempre
 pede confirmação manual — limitação honesta: nomes estilizados podem falhar).
@@ -91,6 +100,10 @@ Fonte: https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-pa
   https://www.wildriftalpha.com/champions · https://gamgem.com/wild-rift/champions
 - Itens e nomes em pt-BR:
   https://www.wildriftmeta.com/pt-br/items/ · https://wildriftcore.com/pt-br/items/
+- Modos de jogo (Ranqueada com draft/bans, Normal sem ban, AAA ARAM
+  permanente aleatório com augments): https://gamgem.com/wild-rift/modes ·
+  notas oficiais do AAA ARAM permanente:
+  https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-7-1/
 - Preços (ouro) dos itens, patch 7.3h: páginas de itens da WildRift Alpha
   (https://www.wildriftalpha.com/items), cruzadas com o catálogo pt-BR do
   WR-Meta. **64/65 itens com preço confirmado**; só "Botas da Rapidez" ficou

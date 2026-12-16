@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import dados from "./data/patch-7.3h.json";
 import icones from "./data/icones.json";
-import { recomendar, planejarCompra } from "./engine/recommend.js";
+import { recomendar, planejarCompra, MODOS_JOGO } from "./engine/recommend.js";
 
 const formatarOuro = (valor) => `${valor.toLocaleString("pt-BR")} de ouro`;
 
@@ -407,6 +407,31 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
             </div>
           )}
 
+          <div className="bloco-dicas cartao-ban">
+            <h3>
+              {resultado.modo.temBan
+                ? "Sugestão de ban"
+                : resultado.modo.id === "aram"
+                  ? "Ban no ARAM?"
+                  : "Counters para ficar de olho"}
+              {" · "}{resultado.modo.rotulo}
+            </h3>
+            <p className="ajuda">{resultado.bans.explicacao}</p>
+            {resultado.modo.id !== "aram" && (
+              <ul className="lista-ban">
+                {resultado.bans.sugestoes.map((b, i) => (
+                  <li key={b.id} className="membro-equipe">
+                    <Icone src={icones.campeoes[b.id]} nome={b.nome} tamanho="pequeno" />
+                    <span>
+                      <strong>{i + 1}. {b.nome}</strong>
+                      <small className="motivo-ban">{b.motivos.join(" · ")}</small>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
           {resultado.composicao.inimigos.length > 1 && (
             <div className="bloco-dicas cartao-composicao">
               <h3>Contra o time inimigo inteiro</h3>
@@ -550,8 +575,8 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
 
           {resultado.guiaRota && (
             <div className="bloco-dicas cartao-guia">
-              <h3>Guia rápido da rota: {resultado.guiaRota.rotulo}</h3>
-              {resultado.campeao.rotas.length > 1 && (
+              <h3>Guia rápido: {resultado.guiaRota.rotulo}</h3>
+              {resultado.modo.id !== "aram" && resultado.campeao.rotas.length > 1 && (
                 <div className="filtros" role="group" aria-label="Sua rota nesta partida">
                   {resultado.campeao.rotas.map((r) => (
                     <button
@@ -591,6 +616,9 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
                 <strong>Ordem de habilidades:</strong> {resultado.runasFeiticos.ordemHabilidades}{" "}
                 <em>({resultado.runasFeiticos.origem})</em>
               </p>
+              {resultado.runasFeiticos.modoNota && (
+                <p className="ajuda">{resultado.runasFeiticos.modoNota}</p>
+              )}
             </div>
           )}
 
@@ -731,6 +759,9 @@ export default function App() {
   const [rotaId, setRotaId] = useState(() =>
     dados.rotas.some((r) => r.id === params.get("r")) ? params.get("r") : null,
   );
+  const [modoId, setModoId] = useState(() =>
+    MODOS_JOGO.some((m) => m.id === params.get("m")) ? params.get("m") : "normal",
+  );
   const [ouro, setOuro] = useState("");
   const [iniciante, setIniciante] = useState(true);
   const [perdendoLane, setPerdendoLane] = useState(false);
@@ -741,7 +772,7 @@ export default function App() {
   const topoRef = useRef(null);
 
   const chaveBuild = campeaoId
-    ? `${campeaoId}|${oponenteId ?? ""}|${[...problemas].sort().join(",")}|${[...inimigosIds].sort().join(",")}|${[...aliadosIds].sort().join(",")}`
+    ? `${campeaoId}|${oponenteId ?? ""}|${[...problemas].sort().join(",")}|${[...inimigosIds].sort().join(",")}|${[...aliadosIds].sort().join(",")}|${modoId}`
     : null;
   const favorito = chaveBuild ? favoritos.some((f) => f.chave === chaveBuild) : false;
 
@@ -756,13 +787,15 @@ export default function App() {
     if (aliadosIds.length) url.searchParams.set("a", aliadosIds.join(","));
     else url.searchParams.delete("a");
     if (rotaId) url.searchParams.set("r", rotaId); else url.searchParams.delete("r");
+    if (modoId !== "normal") url.searchParams.set("m", modoId);
+    else url.searchParams.delete("m");
     window.history.replaceState(null, "", url);
-  }, [campeaoId, oponenteId, problemas, inimigosIds, aliadosIds, rotaId]);
+  }, [campeaoId, oponenteId, problemas, inimigosIds, aliadosIds, rotaId, modoId]);
 
   useEffect(() => {
     if (!campeaoId) return;
     setHistorico((atual) => {
-      const entrada = { chave: chaveBuild, campeaoId, oponenteId, problemas, inimigosIds, aliadosIds };
+      const entrada = { chave: chaveBuild, campeaoId, oponenteId, problemas, inimigosIds, aliadosIds, modoId };
       const novo = [entrada, ...atual.filter((h) => h.chave !== chaveBuild)].slice(0, 8);
       try { localStorage.setItem("buildcerta.historico", JSON.stringify(novo)); } catch { /* sem armazenamento */ }
       return novo;
@@ -775,7 +808,7 @@ export default function App() {
     setFavoritos((atual) => {
       const novo = favorito
         ? atual.filter((f) => f.chave !== chaveBuild)
-        : [{ chave: chaveBuild, campeaoId, oponenteId, problemas, inimigosIds, aliadosIds }, ...atual].slice(0, 12);
+        : [{ chave: chaveBuild, campeaoId, oponenteId, problemas, inimigosIds, aliadosIds, modoId }, ...atual].slice(0, 12);
       try { localStorage.setItem("buildcerta.favoritos", JSON.stringify(novo)); } catch { /* sem armazenamento */ }
       return novo;
     });
@@ -791,13 +824,17 @@ export default function App() {
         .filter((id) => id !== b.campeaoId && id !== b.oponenteId && !(b.inimigosIds ?? []).includes(id))
         .slice(0, 4),
     );
+    if (MODOS_JOGO.some((m) => m.id === b.modoId)) setModoId(b.modoId);
     setPassoAtual(5);
   };
 
   const compartilhar = async () => {
     if (!resultado) return;
     const linhas = [
-      `BuildCerta WR — ${resultado.campeao.nome}${resultado.oponente ? ` contra ${resultado.oponente.nome}` : ""} (patch ${dados.patch})`,
+      `BuildCerta WR — ${resultado.campeao.nome}${resultado.oponente ? ` contra ${resultado.oponente.nome}` : ""} · ${resultado.modo.rotulo} (patch ${dados.patch})`,
+      ...(resultado.modo.temBan && resultado.bans.sugestoes.length
+        ? [`Ban sugerido: ${resultado.bans.sugestoes.map((b) => b.nome).join(", ")}`]
+        : []),
       ...(resultado.equipe.aliados.length > 0
         ? [`Sua equipe: ${resultado.campeao.nome} (você), ${resultado.equipe.aliados.map((a) => a.nome).join(", ")}`]
         : []),
@@ -819,8 +856,8 @@ export default function App() {
 
   const resultado = useMemo(() => {
     if (!campeaoId) return null;
-    return recomendar(dados, { campeaoId, oponenteId, inimigosIds, aliadosIds, problemasMarcados: problemas, rotaId });
-  }, [campeaoId, oponenteId, inimigosIds, aliadosIds, problemas, rotaId]);
+    return recomendar(dados, { campeaoId, oponenteId, inimigosIds, aliadosIds, modoId, problemasMarcados: problemas, rotaId });
+  }, [campeaoId, oponenteId, inimigosIds, aliadosIds, modoId, problemas, rotaId]);
 
   const selecionarCampeao = (id) => {
     setCampeaoId(id);
@@ -884,6 +921,25 @@ export default function App() {
           <p className="topo-meta">
             Patch {dados.patch} · {dados.campeoes.length} campeões · todas as rotas
           </p>
+          <div className="seletor-modo">
+            <span className="rotulo-busca" id="rotulo-modo">Modo de jogo</span>
+            <div className="filtros" role="group" aria-labelledby="rotulo-modo">
+              {MODOS_JOGO.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  className="filtro"
+                  aria-pressed={modoId === m.id}
+                  onClick={() => setModoId(m.id)}
+                >
+                  {m.rotulo}
+                </button>
+              ))}
+            </div>
+            <p className="ajuda" aria-live="polite">
+              {MODOS_JOGO.find((m) => m.id === modoId)?.descricao}
+            </p>
+          </div>
         </div>
         <button
           type="button"
@@ -924,8 +980,9 @@ export default function App() {
               );
             })}
           </ol>
-          {(campeaoId || oponenteId || aliadosIds.length > 0 || problemas.length > 0) && (
+          {(campeaoId || oponenteId || aliadosIds.length > 0 || problemas.length > 0 || modoId !== "normal") && (
             <p className="resumo-escolhas" aria-live="polite">
+              <span>Modo: <strong>{MODOS_JOGO.find((m) => m.id === modoId)?.rotulo}</strong></span>
               {campeaoId && <span>Você: <strong>{nomeCampeao(campeaoId)}</strong></span>}
               {aliadosIds.length > 0 && (
                 <span>Sua equipe: <strong>{aliadosIds.length + (campeaoId ? 1 : 0)}/5</strong></span>

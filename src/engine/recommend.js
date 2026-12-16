@@ -3,6 +3,30 @@
 // por problema adaptados ao grupo do campeão, inferência a partir dos traços
 // do adversário. Linguagem simples, pensando em quem está começando.
 
+// Modos atuais do Wild Rift (patch 7.3h): Ranqueada com draft e bans,
+// Normal (PvP) sem ban para treinar, e AAA ARAM permanente — campeão
+// aleatório com rerolls, uma rota só, augments e ritmo acelerado.
+export const MODOS_JOGO = [
+  {
+    id: "normal",
+    rotulo: "Normal",
+    descricao: "Partida comum 5v5, sem ban e sem valer ponto: ideal para treinar.",
+    temBan: false,
+  },
+  {
+    id: "ranqueada",
+    rotulo: "Ranqueada",
+    descricao: "Vale ponto, com draft: os times banem e escolhem em turnos.",
+    temBan: true,
+  },
+  {
+    id: "aram",
+    rotulo: "ARAM (AAA)",
+    descricao: "Campeão aleatório, uma rota só, augments e luta o tempo todo.",
+    temBan: false,
+  },
+];
+
 const MAX_SITUACIONAIS = 3;
 const NUCLEO_INTOCAVEL = 2;
 
@@ -214,6 +238,65 @@ export function analisarEquipeAliada(campeao, aliados, problemasIds = new Set())
   };
 }
 
+// Sugestão de ban derivada dos dados que temos (sem base de counters
+// inventada): quem joga na sua rota, quem tem os traços que mais punem o
+// seu tipo de campeão e quem foi buffado neste patch. É sugestão, não
+// estatística — a interface diz isso.
+const VULNERABILIDADES = {
+  atirador: { explosao: 35, cc: 25, poke: 10 },
+  "mago-explosao": { explosao: 30, cc: 25, escudo: 10 },
+  "mago-continuo": { explosao: 30, cc: 25, escudo: 10 },
+  "assassino-ad": { cc: 35, escudo: 20, cura: 15, tanque: 15 },
+  "assassino-ap": { cc: 35, escudo: 20, cura: 15, tanque: 15 },
+  "lutador-ad": { poke: 25, cc: 20, cura: 10 },
+  "lutador-ap": { poke: 25, cc: 20, cura: 10 },
+  tanque: { poke: 20, cura: 15 },
+  "suporte-tanque": { poke: 20, cura: 15, explosao: 10 },
+  "suporte-encantador": { explosao: 35, cc: 30 },
+};
+const MOTIVO_TRACO = {
+  explosao: "apaga você muito rápido (burst)",
+  cc: "trava você com controle (CC)",
+  poke: "te desgasta de longe antes da luta",
+  escudo: "protege o alvo que você quer derrubar",
+  cura: "cura o time e anula seu dano",
+  tanque: "aguenta seu dano e fica na sua frente",
+};
+
+export function sugerirBans(dados, campeao, { rotaId = null, excluirIds = [] } = {}) {
+  const excluir = new Set([campeao.id, ...excluirIds]);
+  const rotasAlvo = rotaId ? [rotaId] : campeao.rotas;
+  const vulnerabilidades = VULNERABILIDADES[campeao.arquetipo] ?? {};
+  return dados.campeoes
+    .filter((c) => !excluir.has(c.id))
+    .map((c) => {
+      let pontos = 0;
+      const motivos = [];
+      if (c.rotas.some((r) => rotasAlvo.includes(r))) {
+        pontos += 30;
+        motivos.push("joga na sua rota");
+      }
+      for (const traco of c.tracos ?? []) {
+        const peso = vulnerabilidades[traco];
+        if (peso) {
+          pontos += peso;
+          motivos.push(MOTIVO_TRACO[traco]);
+        }
+      }
+      if (c.balanceamento?.tipo === "buff") {
+        pontos += 20;
+        motivos.push("buffado neste patch");
+      } else if (c.balanceamento?.tipo === "ajuste") {
+        pontos += 5;
+      } else if (c.balanceamento?.tipo === "nerf") {
+        pontos -= 15;
+      }
+      return { id: c.id, nome: c.nome, pontos, motivos: motivos.slice(0, 3) };
+    })
+    .sort((a, b) => b.pontos - a.pontos || a.nome.localeCompare(b.nome))
+    .slice(0, 3);
+}
+
 // Com o ouro que a pessoa tem agora, o que dá para comprar seguindo a
 // ordem (sem contar componentes já comprados — o app avisa isso).
 export function planejarCompra(ordemCompra, ouro) {
@@ -248,10 +331,12 @@ export function recomendar(
     oponenteId = null,
     inimigosIds = [],
     aliadosIds = [],
+    modoId = "normal",
     problemasMarcados = [],
     rotaId = null,
   },
 ) {
+  const modo = MODOS_JOGO.find((m) => m.id === modoId) ?? MODOS_JOGO[0];
   const campeao = dados.campeoes.find((c) => c.id === campeaoId);
   if (!campeao) throw new Error(`Campeão desconhecido: ${campeaoId}`);
   const oponente = oponenteId
@@ -295,7 +380,10 @@ export function recomendar(
     (forcaPorProblema.get(id) ?? 0) * 4 +
     // Cobertura aliada rebaixa, mas não apaga: contra o adversário de
     // rota a resposta continua sendo sua.
-    (problemas.get(id) === "oponente" ? 0 : (equipe.ajustesPeso[id] ?? 0));
+    (problemas.get(id) === "oponente" ? 0 : (equipe.ajustesPeso[id] ?? 0)) +
+    (modo.id === "aram"
+      ? ({ "muita-cura": 15, "muito-escudo": 10, "muito-cc": 5 }[id] ?? 0)
+      : 0);
   const ordenados = [...problemas.keys()].sort((a, b) => peso(b) - peso(a));
 
   const nucleo = [...campeao.buildNucleo];
@@ -370,7 +458,22 @@ export function recomendar(
 
   const rotaGuia =
     rotaId && dados.rotas.some((r) => r.id === rotaId) ? rotaId : campeao.rotas[0];
-  const guiaRota = dados.guiasRota?.[rotaGuia]
+  const guiaRota = modo.id === "aram"
+    ? {
+        rotaId: "aram",
+        rotulo: "ARAM — uma rota só",
+        avancar:
+          "Avance junto com o time depois de desgastar o inimigo de longe (poke). Sozinha na frente, você vira alvo fácil.",
+        recuar:
+          "Não conte com voltar à base para se curar: use as relíquias de cura da rota e compre itens quando morrer. Com pouca vida, fique atrás e cause dano de longe.",
+        objetivos: [
+          "Relíquias de cura",
+          "Primeira torre",
+          "Lutas em grupo com o time todo junto",
+        ],
+        dica: "Escolha augments que combinam com sua build (dano, sustentação ou proteção) e feche itens rápido: o ouro vem acelerado neste modo.",
+      }
+    : dados.guiasRota?.[rotaGuia]
     ? {
         rotaId: rotaGuia,
         rotulo: dados.rotas.find((r) => r.id === rotaGuia)?.rotulo ?? rotaGuia,
@@ -420,7 +523,20 @@ export function recomendar(
     itensSemPreco,
     guiaRota,
     situacionais,
-    dicas: dicasPara(dados, campeao, oponente, composicao, equipe),
+    modo: { id: modo.id, rotulo: modo.rotulo, descricao: modo.descricao, temBan: modo.temBan },
+    bans: {
+      temBan: modo.temBan,
+      sugestoes: sugerirBans(dados, campeao, {
+        rotaId: rotaGuia,
+        excluirIds: [...idsAliados, ...idsTime],
+      }),
+      explicacao: modo.temBan
+        ? "Sugestão pelos traços de quem mais pune seu tipo de campeão, sua rota e buffs do patch — não é estatística de counter."
+        : modo.id === "aram"
+          ? "ARAM não tem ban nem escolha de campeão: ele vem aleatório (com rerolls). Foque em montar a build do que cair para você."
+          : "Partida normal não tem ban. Estes são os counters para ficar de olho se aparecerem contra você.",
+    },
+    dicas: dicasPara(dados, campeao, oponente, composicao, equipe, modo),
     perigosAdversario: oponente
       ? (oponente.tracos ?? [])
           .filter((t) => dados.perigos?.[t])
@@ -442,12 +558,16 @@ export function recomendar(
           motivo: dados.arquetipos[campeao.arquetipo].feiticosMotivo ?? "",
           ordemHabilidades: dados.arquetipos[campeao.arquetipo].ordemHabilidades ?? "",
           origem: "arquétipo — a validar no cliente",
+          modoNota:
+            modo.id === "aram"
+              ? "No ARAM não há Smite e entram feitiços do modo (como Claridade e Bola de Neve): troque o segundo feitiço se o jogo oferecer algo que ajude seu campeão a entrar ou sair da luta."
+              : "",
         }
       : null,
   };
 }
 
-function dicasPara(dados, campeao, oponente, composicao = { problemas: [] }, equipe = null) {
+function dicasPara(dados, campeao, oponente, composicao = { problemas: [] }, equipe = null, modo = null) {
   const dicas = [
     "Compre na ordem mostrada: os 2 primeiros itens são o coração da build, não pule.",
     "Item situacional é resposta ao problema da partida: se o problema sumir, volte ao núcleo.",
@@ -488,6 +608,22 @@ function dicasPara(dados, campeao, oponente, composicao = { problemas: [] }, equ
   for (const p of composicao.problemas) {
     dicas.push(
       `Time inimigo inteiro: ${p.fontes.join(", ")} trazem ${rotuloProblema(dados, p.id).toLowerCase()}. Por isso a build responde a isso mesmo fora da sua rota.`,
+    );
+  }
+  if (modo?.id === "aram") {
+    dicas.push(
+      "ARAM: luta em equipe o tempo todo numa rota só. Sustentação (cura/escudo) e anti-cura valem mais que no mapa normal, e item fechado rápido vale ouro.",
+    );
+    dicas.push(
+      "ARAM: desgastem de longe antes de entrar; quem entra primeiro sem o time junto costuma morrer de graça.",
+    );
+  } else if (modo?.id === "ranqueada") {
+    dicas.push(
+      "Ranqueada: no draft, bane pensando no seu campeão e jogue com quem você já conhece — não é hora de testar campeão novo.",
+    );
+  } else if (modo?.id === "normal") {
+    dicas.push(
+      "Partida normal é para treinar sem medo de perder ponto: teste a build e repare no que funcionou.",
     );
   }
   for (const o of (equipe?.observacoes ?? []).slice(0, 2)) {
