@@ -1,44 +1,164 @@
 {
  "arquetipos": {
   "assassino-ad": {
+   "feiticos": [
+    "Flash",
+    "Incendiar"
+   ],
+   "feiticosMotivo": "Incendiar garante o abate cedo e corta cura; Flash para entrar e sair.",
    "grupo": "fisico",
-   "rotulo": "Assassino físico (apaga alvo frágil)"
+   "ordemHabilidades": "Maximize a habilidade de maior dano primeiro; ult sempre que der.",
+   "rotulo": "Assassino físico (apaga alvo frágil)",
+   "runas": [
+    "Dominação (explosão)",
+    "Impacto Súbito",
+    "Coleta de Olhos",
+    "Caçador Voraz"
+   ]
   },
   "assassino-ap": {
+   "feiticos": [
+    "Flash",
+    "Incendiar"
+   ],
+   "feiticosMotivo": "Explosão rápida: Incendiar para finalizar, Flash para escapar.",
    "grupo": "magico",
-   "rotulo": "Assassino mágico"
+   "ordemHabilidades": "Maximize a habilidade de explosão; ult sempre que der.",
+   "rotulo": "Assassino mágico",
+   "runas": [
+    "Dominação (explosão)",
+    "Eletrocutar",
+    "Impacto Súbito",
+    "Caçador Voraz"
+   ]
   },
   "atirador": {
+   "feiticos": [
+    "Flash",
+    "Curar"
+   ],
+   "feiticosMotivo": "Flash para fugir do foco; Curar para sobreviver à troca na rota do Dragão.",
    "grupo": "fisico-critico",
-   "rotulo": "Atirador (dano de longe)"
+   "ordemHabilidades": "Priorize a habilidade de dano principal, depois a de mobilidade/alcance; ult sempre que der.",
+   "rotulo": "Atirador (dano de longe)",
+   "runas": [
+    "Precisão (dano contínuo)",
+    "Triunfo",
+    "Lenda: Espontaneidade",
+    "Golpe de Misericórdia"
+   ]
   },
   "lutador-ad": {
+   "feiticos": [
+    "Flash",
+    "Teleporte"
+   ],
+   "feiticosMotivo": "Teleporte ajuda a voltar para a rota do Barão — mas foi nerfado neste patch (recarga maior), use com calma.",
    "grupo": "fisico",
-   "rotulo": "Lutador físico (dano + resistência)"
+   "ordemHabilidades": "Maximize a habilidade de troca/dano principal; ult sempre que der.",
+   "rotulo": "Lutador físico (dano + resistência)",
+   "runas": [
+    "Precisão ou Determinação",
+    "Conquistador",
+    "Triunfo",
+    "Inabalável"
+   ]
   },
   "lutador-ap": {
+   "feiticos": [
+    "Flash",
+    "Teleporte"
+   ],
+   "feiticosMotivo": "Teleporte para não perder a rota — recarga maior neste patch, guarde para objetivos.",
    "grupo": "magico",
-   "rotulo": "Lutador mágico (dano + resistência)"
+   "ordemHabilidades": "Maximize a habilidade de dano/sustentação principal; ult sempre que der.",
+   "rotulo": "Lutador mágico (dano + resistência)",
+   "runas": [
+    "Determinação + Feitiçaria",
+    "Aperto dos Mortos-Vivos",
+    "Osso Revestido",
+    "Transcendência"
+   ]
   },
   "mago-continuo": {
+   "feiticos": [
+    "Flash",
+    "Barreira"
+   ],
+   "feiticosMotivo": "Barreira compra tempo contra quem pula em você enquanto seu dano contínuo trabalha.",
    "grupo": "magico",
-   "rotulo": "Mago de dano contínuo"
+   "ordemHabilidades": "Maximize a habilidade de dano em área/contínuo; ult sempre que der.",
+   "rotulo": "Mago de dano contínuo",
+   "runas": [
+    "Feitiçaria (dano ao longo do tempo)",
+    "Cometa Arcano",
+    "Faixa de Fluxo de Mana",
+    "Transcendência"
+   ]
   },
   "mago-explosao": {
+   "feiticos": [
+    "Flash",
+    "Incendiar"
+   ],
+   "feiticosMotivo": "Incendiar fecha o combo; Flash posiciona para a explosão.",
    "grupo": "magico",
-   "rotulo": "Mago de explosão (dano rápido)"
+   "ordemHabilidades": "Maximize a habilidade de dano principal; ult sempre que der.",
+   "rotulo": "Mago de explosão (dano rápido)",
+   "runas": [
+    "Dominação (explosão)",
+    "Eletrocutar",
+    "Impacto Súbito",
+    "Caçador Supremo"
+   ]
   },
   "suporte-encantador": {
+   "feiticos": [
+    "Flash",
+    "Exaustão"
+   ],
+   "feiticosMotivo": "Exaustão enfraquece quem pular no seu atirador; Flash para se posicionar.",
    "grupo": "suporte-encantador",
-   "rotulo": "Suporte encantador (cura e escudo)"
+   "ordemHabilidades": "Maximize cura/escudo primeiro; ult sempre que der.",
+   "rotulo": "Suporte encantador (cura e escudo)",
+   "runas": [
+    "Inspiração + Feitiçaria",
+    "Aery",
+    "Faixa de Fluxo de Mana",
+    "Entrega de Biscoitos"
+   ]
   },
   "suporte-tanque": {
+   "feiticos": [
+    "Flash",
+    "Incendiar"
+   ],
+   "feiticosMotivo": "Flash + controle inicia a luta; Incendiar corta a cura do alvo focado.",
    "grupo": "suporte-tanque",
-   "rotulo": "Suporte tanque (protege e inicia)"
+   "ordemHabilidades": "Maximize o controle principal; ult sempre que der.",
+   "rotulo": "Suporte tanque (protege e inicia)",
+   "runas": [
+    "Determinação (resistência)",
+    "Pós-choque",
+    "Fonte da Vida",
+    "Inabalável"
+   ]
   },
   "tanque": {
+   "feiticos": [
+    "Flash",
+    "Teleporte"
+   ],
+   "feiticosMotivo": "Flash para iniciar a luta com seu controle; Teleporte para chegar nos objetivos.",
    "grupo": "tanque",
-   "rotulo": "Tanque (linha de frente)"
+   "ordemHabilidades": "Maximize a habilidade de controle ou escudo; ult sempre que der.",
+   "rotulo": "Tanque (linha de frente)",
+   "runas": [
+    "Determinação (resistência)",
+    "Pós-choque",
+    "Osso Revestido",
+    "Inabalável"
+   ]
   }
  },
  "atualizadoEm": "2026-12-16",
@@ -752,6 +872,10 @@
   {
    "arquetipo": "assassino-ap",
    "arquetipoRotulo": "Assassino mágico",
+   "balanceamento": {
+    "resumo": "Mais armadura, habilidade de avanço mais rápida e ult mais forte.",
+    "tipo": "buff"
+   },
    "botasPadrao": "botas-do-feiticeiro",
    "buildNucleo": [
     "apice-da-tempestade",
@@ -975,6 +1099,10 @@
   {
    "arquetipo": "mago-continuo",
    "arquetipoRotulo": "Mago de dano contínuo",
+   "balanceamento": {
+    "resumo": "Menos vida e regeneração de mana: troca pior no começo da rota.",
+    "tipo": "nerf"
+   },
    "botasPadrao": "botas-do-feiticeiro",
    "buildNucleo": [
     "eco-de-luden",
@@ -1589,6 +1717,10 @@
   {
    "arquetipo": "suporte-encantador",
    "arquetipoRotulo": "Suporte encantador (cura e escudo)",
+   "balanceamento": {
+    "resumo": "Poke mais forte na rota e escudo disponível mais vezes no fim do jogo.",
+    "tipo": "buff"
+   },
    "botasPadrao": "botas-ionianas-da-lucidez",
    "buildNucleo": [
     "eco-harmonico",
@@ -1862,6 +1994,10 @@
   {
    "arquetipo": "lutador-ad",
    "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "balanceamento": {
+    "resumo": "Acumula mais dano no Q a cada abate (5 → 6).",
+    "tipo": "buff"
+   },
    "botasPadrao": "botas-galvanizadas",
    "buildNucleo": [
     "cutelo-negro",
@@ -1966,6 +2102,10 @@
   {
    "arquetipo": "assassino-ad",
    "arquetipoRotulo": "Assassino físico (apaga alvo frágil)",
+   "balanceamento": {
+    "resumo": "Menos dano por nível, lentidão menor e ult mais fraca (só o dano base subiu).",
+    "tipo": "nerf"
+   },
    "botasPadrao": "botas-ionianas-da-lucidez",
    "buildNucleo": [
     "lamina-fantasma-de-youmuu",
@@ -2244,6 +2384,10 @@
   {
    "arquetipo": "lutador-ad",
    "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "balanceamento": {
+    "resumo": "Melhorias gerais: mobilidade, cura e dano maiores.",
+    "tipo": "buff"
+   },
    "botasPadrao": "botas-galvanizadas",
    "buildNucleo": [
     "cutelo-negro",
@@ -2921,6 +3065,10 @@
   {
    "arquetipo": "atirador",
    "arquetipoRotulo": "Atirador (dano de longe)",
+   "balanceamento": {
+    "resumo": "Mais alcance no começo, mas menos dano de ataque por nível.",
+    "tipo": "ajuste"
+   },
    "botasPadrao": "botas-de-agilidade",
    "buildNucleo": [
     "colhedor-de-essencia",
@@ -2945,6 +3093,10 @@
   {
    "arquetipo": "lutador-ad",
    "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "balanceamento": {
+    "resumo": "Cura mais rápido e gera mais Fúria na rota.",
+    "tipo": "buff"
+   },
    "botasPadrao": "botas-galvanizadas",
    "buildNucleo": [
     "cutelo-negro",
@@ -3191,6 +3343,10 @@
   {
    "arquetipo": "lutador-ad",
    "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "balanceamento": {
+    "resumo": "Dano de ataque base maior (60 → 64).",
+    "tipo": "buff"
+   },
    "botasPadrao": "botas-galvanizadas",
    "buildNucleo": [
     "cutelo-negro",
@@ -3241,6 +3397,10 @@
   {
    "arquetipo": "mago-continuo",
    "arquetipoRotulo": "Mago de dano contínuo",
+   "balanceamento": {
+    "resumo": "Menos armadura e menos dano baseado na vida máxima.",
+    "tipo": "nerf"
+   },
    "botasPadrao": "botas-do-feiticeiro",
    "buildNucleo": [
     "eco-de-luden",
@@ -3439,6 +3599,10 @@
   {
    "arquetipo": "atirador",
    "arquetipoRotulo": "Atirador (dano de longe)",
+   "balanceamento": {
+    "resumo": "Crítico e velocidade de ataque maiores.",
+    "tipo": "buff"
+   },
    "botasPadrao": "botas-de-agilidade",
    "buildNucleo": [
     "colhedor-de-essencia",
@@ -3628,6 +3792,7 @@
   }
  ],
  "fontes": [
+  "https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-7-3h/",
   "https://www.wildriftalpha.com/champions",
   "https://gamgem.com/wild-rift/champions",
   "https://www.wildriftmeta.com/pt-br/items/",
@@ -3702,6 +3867,14 @@
    "explicacao": "Aumenta todo o seu poder mágico de uma vez.",
    "nome": "Capuz da Morte de Rabadon"
   },
+  "cinzas-predestinadas": {
+   "balanceamento": {
+    "resumo": "Mais barata, mas com menos poder mágico (40 → 30): não priorize como fonte de AP.",
+    "tipo": "nerf"
+   },
+   "explicacao": "Componente mágico. Nerfado neste patch: evite priorizar.",
+   "nome": "Cinzas Predestinadas"
+  },
   "colhedor-de-essencia": {
    "explicacao": "Crítico e mana: você usa habilidades sem ficar sem energia.",
    "nome": "Colhedor de Essência"
@@ -3759,6 +3932,10 @@
    "nome": "Égide de Fogo Solar"
   },
   "espada-do-rei-destruido": {
+   "balanceamento": {
+    "resumo": "Dano contra vida maior para campeões corpo a corpo (8% → 9%).",
+    "tipo": "buff"
+   },
    "explicacao": "Dano baseado na vida do alvo: derrete quem tem muita vida.",
    "nome": "Espada do Rei Destruído"
   },
@@ -3891,7 +4068,76 @@
    "nome": "Virtude Radiante"
   }
  },
+ "mudancasPatch": {
+  "campeoes": {
+   "fizz": {
+    "resumo": "Mais armadura, habilidade de avanço mais rápida e ult mais forte.",
+    "tipo": "buff"
+   },
+   "hwei": {
+    "resumo": "Menos vida e regeneração de mana: troca pior no começo da rota.",
+    "tipo": "nerf"
+   },
+   "lulu": {
+    "resumo": "Poke mais forte na rota e escudo disponível mais vezes no fim do jogo.",
+    "tipo": "buff"
+   },
+   "nasus": {
+    "resumo": "Acumula mais dano no Q a cada abate (5 → 6).",
+    "tipo": "buff"
+   },
+   "nocturne": {
+    "resumo": "Menos dano por nível, lentidão menor e ult mais fraca (só o dano base subiu).",
+    "tipo": "nerf"
+   },
+   "rek-sai": {
+    "resumo": "Melhorias gerais: mobilidade, cura e dano maiores.",
+    "tipo": "buff"
+   },
+   "tristana": {
+    "resumo": "Mais alcance no começo, mas menos dano de ataque por nível.",
+    "tipo": "ajuste"
+   },
+   "tryndamere": {
+    "resumo": "Cura mais rápido e gera mais Fúria na rota.",
+    "tipo": "buff"
+   },
+   "viego": {
+    "resumo": "Dano de ataque base maior (60 → 64).",
+    "tipo": "buff"
+   },
+   "vladimir": {
+    "resumo": "Menos armadura e menos dano baseado na vida máxima.",
+    "tipo": "nerf"
+   },
+   "yunara": {
+    "resumo": "Crítico e velocidade de ataque maiores.",
+    "tipo": "buff"
+   }
+  },
+  "fonte": "https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-7-3h/",
+  "itens": {
+   "cinzas-predestinadas": {
+    "resumo": "Mais barata, mas com menos poder mágico (40 → 30): não priorize como fonte de AP.",
+    "tipo": "nerf"
+   },
+   "espada-do-rei-destruido": {
+    "resumo": "Dano contra vida maior para campeões corpo a corpo (8% → 9%).",
+    "tipo": "buff"
+   }
+  },
+  "publicadoEm": "2026-12-09",
+  "teleporte": "Nerfado: recarga 150s → 180s (vantagem na rota do Barão pesa mais)."
+ },
  "patch": "7.3h",
+ "perigos": {
+  "cc": "Ele te trava (stun/enraizamento): fique atrás dos minions e não gaste o Flash à toa.",
+  "cura": "Ele se cura nas trocas: sem anti-cura, você perde a guerra de desgaste.",
+  "escudo": "Ele ganha escudo: seu dano some na proteção antes de machucar de verdade.",
+  "explosao": "Ele apaga alvo frágil rápido: respeite o alcance dele quando suas habilidades estiverem em recarga.",
+  "poke": "Ele te machuca de longe aos poucos: desvie das habilidades e não fique parado farmando.",
+  "tanque": "Ele aguenta muito dano: foque farm e peça ajuda em vez de forçar troca longa."
+ },
  "problemas": [
   {
    "descricao": "Inimigo com muita vida/defesa, difícil de derrubar.",
@@ -4113,6 +4359,36 @@
     "item": "desespero-eterno",
     "justificativa": "Contra outro tanque, o Desespero Eterno drena a vida de quem está perto e te mantém de pé na luta longa."
    }
+  }
+ },
+ "sobrevivencia": {
+  "assassino-fed": {
+   "compra": "Armadura de Pano ou Manto Negatron",
+   "motivo": "Defesa barata conforme o dano dele: sobreviver vale mais que dano agora."
+  },
+  "geral": {
+   "compra": "Poção + item de vida/defesa barato",
+   "motivo": "Pare de tentar ganhar a troca: farme de longe, guarde vida e espere o caçador."
+  },
+  "muita-cura": {
+   "compra": "Execução (componente anti-cura)",
+   "motivo": "Componente barato que já corta a cura inimiga; vira Lembrete Mortal ou Serrespada depois."
+  },
+  "muito-ap": {
+   "compra": "Manto Negatron",
+   "motivo": "Defesa mágica barata que vira item maior depois."
+  },
+  "muito-cc": {
+   "compra": "Botas básicas + poção",
+   "motivo": "Velocidade para desviar do controle e vida para aguentar a rota."
+  },
+  "muito-escudo": {
+   "compra": "Componente de dano da sua build",
+   "motivo": "Avance seu item principal: escudo se fura com dano consistente e anti-escudo depois."
+  },
+  "muito-tank": {
+   "compra": "Componente de penetração da sua build",
+   "motivo": "Em vez de item de dano novo, avance a penetração: é o que faz o tanque sentir."
   }
  }
 }

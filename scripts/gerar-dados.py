@@ -333,6 +333,86 @@ BOTAS_POR_PROBLEMA = {
  "assassino-fed": ("botas-galvanizadas","Botas Galvanizadas: armadura contra o dano físico do assassino."),
 }
 
+# Balanceamento do patch 7.3h (notas oficiais Riot, 2026-12-09):
+# https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-7-3h/
+# tipo: buff | nerf | ajuste. Resumo em linguagem simples para iniciante.
+BALANCEAMENTO_CAMPEOES = {
+ "tryndamere": ("buff", "Cura mais rápido e gera mais Fúria na rota."),
+ "fizz": ("buff", "Mais armadura, habilidade de avanço mais rápida e ult mais forte."),
+ "viego": ("buff", "Dano de ataque base maior (60 → 64)."),
+ "lulu": ("buff", "Poke mais forte na rota e escudo disponível mais vezes no fim do jogo."),
+ "yunara": ("buff", "Crítico e velocidade de ataque maiores."),
+ "nasus": ("buff", "Acumula mais dano no Q a cada abate (5 → 6)."),
+ "rek-sai": ("buff", "Melhorias gerais: mobilidade, cura e dano maiores."),
+ "hwei": ("nerf", "Menos vida e regeneração de mana: troca pior no começo da rota."),
+ "vladimir": ("nerf", "Menos armadura e menos dano baseado na vida máxima."),
+ "nocturne": ("nerf", "Menos dano por nível, lentidão menor e ult mais fraca (só o dano base subiu)."),
+ "tristana": ("ajuste", "Mais alcance no começo, mas menos dano de ataque por nível."),
+}
+BALANCEAMENTO_ITENS = {
+ "espada-do-rei-destruido": ("buff", "Dano contra vida maior para campeões corpo a corpo (8% → 9%)."),
+ "cinzas-predestinadas": ("nerf", "Mais barata, mas com menos poder mágico (40 → 30): não priorize como fonte de AP."),
+}
+# Cinzas Predestinadas (Fated Ashes) é componente, não item final: entra no
+# catálogo só para registrar o nerf — nunca é recomendado como compra final.
+ITENS["cinzas-predestinadas"] = ("Cinzas Predestinadas", "Componente mágico. Nerfado neste patch: evite priorizar.")
+
+# Runas/feitiços e ordem de habilidades por arquétipo (a validar no cliente;
+# nomes genéricos das árvores do Wild Rift, sem prometer meta exato).
+RUNAS_FEITICOS = {
+ "atirador": (["Precisão (dano contínuo)", "Triunfo", "Lenda: Espontaneidade", "Golpe de Misericórdia"],
+              ["Flash", "Curar"], "Flash para fugir do foco; Curar para sobreviver à troca na rota do Dragão."),
+ "assassino-ad": (["Dominação (explosão)", "Impacto Súbito", "Coleta de Olhos", "Caçador Voraz"],
+              ["Flash", "Incendiar"], "Incendiar garante o abate cedo e corta cura; Flash para entrar e sair."),
+ "lutador-ad": (["Precisão ou Determinação", "Conquistador", "Triunfo", "Inabalável"],
+              ["Flash", "Teleporte"], "Teleporte ajuda a voltar para a rota do Barão — mas foi nerfado neste patch (recarga maior), use com calma."),
+ "mago-explosao": (["Dominação (explosão)", "Eletrocutar", "Impacto Súbito", "Caçador Supremo"],
+              ["Flash", "Incendiar"], "Incendiar fecha o combo; Flash posiciona para a explosão."),
+ "mago-continuo": (["Feitiçaria (dano ao longo do tempo)", "Cometa Arcano", "Faixa de Fluxo de Mana", "Transcendência"],
+              ["Flash", "Barreira"], "Barreira compra tempo contra quem pula em você enquanto seu dano contínuo trabalha."),
+ "assassino-ap": (["Dominação (explosão)", "Eletrocutar", "Impacto Súbito", "Caçador Voraz"],
+              ["Flash", "Incendiar"], "Explosão rápida: Incendiar para finalizar, Flash para escapar."),
+ "lutador-ap": (["Determinação + Feitiçaria", "Aperto dos Mortos-Vivos", "Osso Revestido", "Transcendência"],
+              ["Flash", "Teleporte"], "Teleporte para não perder a rota — recarga maior neste patch, guarde para objetivos."),
+ "tanque": (["Determinação (resistência)", "Pós-choque", "Osso Revestido", "Inabalável"],
+              ["Flash", "Teleporte"], "Flash para iniciar a luta com seu controle; Teleporte para chegar nos objetivos."),
+ "suporte-encantador": (["Inspiração + Feitiçaria", "Aery", "Faixa de Fluxo de Mana", "Entrega de Biscoitos"],
+              ["Flash", "Exaustão"], "Exaustão enfraquece quem pular no seu atirador; Flash para se posicionar."),
+ "suporte-tanque": (["Determinação (resistência)", "Pós-choque", "Fonte da Vida", "Inabalável"],
+              ["Flash", "Incendiar"], "Flash + controle inicia a luta; Incendiar corta a cura do alvo focado."),
+}
+ORDEM_HABILIDADES = {
+ "atirador": "Priorize a habilidade de dano principal, depois a de mobilidade/alcance; ult sempre que der.",
+ "assassino-ad": "Maximize a habilidade de maior dano primeiro; ult sempre que der.",
+ "lutador-ad": "Maximize a habilidade de troca/dano principal; ult sempre que der.",
+ "mago-explosao": "Maximize a habilidade de dano principal; ult sempre que der.",
+ "mago-continuo": "Maximize a habilidade de dano em área/contínuo; ult sempre que der.",
+ "assassino-ap": "Maximize a habilidade de explosão; ult sempre que der.",
+ "lutador-ap": "Maximize a habilidade de dano/sustentação principal; ult sempre que der.",
+ "tanque": "Maximize a habilidade de controle ou escudo; ult sempre que der.",
+ "suporte-encantador": "Maximize cura/escudo primeiro; ult sempre que der.",
+ "suporte-tanque": "Maximize o controle principal; ult sempre que der.",
+}
+# Perigos do adversário em linguagem simples, a partir dos traços.
+PERIGOS = {
+ "cura": "Ele se cura nas trocas: sem anti-cura, você perde a guerra de desgaste.",
+ "escudo": "Ele ganha escudo: seu dano some na proteção antes de machucar de verdade.",
+ "cc": "Ele te trava (stun/enraizamento): fique atrás dos minions e não gaste o Flash à toa.",
+ "tanque": "Ele aguenta muito dano: foque farm e peça ajuda em vez de forçar troca longa.",
+ "explosao": "Ele apaga alvo frágil rápido: respeite o alcance dele quando suas habilidades estiverem em recarga.",
+ "poke": "Ele te machuca de longe aos poucos: desvie das habilidades e não fique parado farmando.",
+}
+# Compras baratas de sobrevivência (componentes) por problema — "perdendo a lane".
+SOBREVIVENCIA = {
+ "muita-cura": ("Execução (componente anti-cura)", "Componente barato que já corta a cura inimiga; vira Lembrete Mortal ou Serrespada depois."),
+ "muito-tank": ("Componente de penetração da sua build", "Em vez de item de dano novo, avance a penetração: é o que faz o tanque sentir."),
+ "assassino-fed": ("Armadura de Pano ou Manto Negatron", "Defesa barata conforme o dano dele: sobreviver vale mais que dano agora."),
+ "muito-ap": ("Manto Negatron", "Defesa mágica barata que vira item maior depois."),
+ "muito-cc": ("Botas básicas + poção", "Velocidade para desviar do controle e vida para aguentar a rota."),
+ "muito-escudo": ("Componente de dano da sua build", "Avance seu item principal: escudo se fura com dano consistente e anti-escudo depois."),
+ "geral": ("Poção + item de vida/defesa barato", "Pare de tentar ganhar a troca: farme de longe, guarde vida e espere o caçador."),
+}
+
 campeoes = []
 for linha in C.strip().splitlines():
     nome, rotas, arquetipo, dano, tracos = linha.split("|")
@@ -347,12 +427,23 @@ for linha in C.strip().splitlines():
         "buildNucleo": NUCLEOS_ESPECIFICOS.get(cid, nucleo),
         "buildOrigem": "especifica" if cid in NUCLEOS_ESPECIFICOS else "arquetipo",
         "botasPadrao": BOTAS_ESPECIFICAS.get(cid, botas),
+        **({"balanceamento": {"tipo": BALANCEAMENTO_CAMPEOES[cid][0],
+                               "resumo": BALANCEAMENTO_CAMPEOES[cid][1]}}
+           if cid in BALANCEAMENTO_CAMPEOES else {}),
     })
 
 dados = {
  "patch": "7.3h", "atualizadoEm": "2026-12-16",
  "aviso": "Builds núcleo por arquétipo/classe (salvo pool ADC específica) — a validar pela Larissa e pela namorada jogando, no cliente do jogo.",
+ "mudancasPatch": {
+   "fonte": "https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-7-3h/",
+   "publicadoEm": "2026-12-09",
+   "campeoes": {k: {"tipo": v[0], "resumo": v[1]} for k, v in BALANCEAMENTO_CAMPEOES.items()},
+   "itens": {k: {"tipo": v[0], "resumo": v[1]} for k, v in BALANCEAMENTO_ITENS.items()},
+   "teleporte": "Nerfado: recarga 150s → 180s (vantagem na rota do Barão pesa mais).",
+ },
  "fontes": [
+   "https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-7-3h/",
    "https://www.wildriftalpha.com/champions",
    "https://gamgem.com/wild-rift/champions",
    "https://www.wildriftmeta.com/pt-br/items/",
@@ -366,8 +457,18 @@ dados = {
    {"id":"suporte","rotulo":"Suporte","descricao":"Protege o atirador e o time"},
  ],
  "problemas": PROBLEMAS,
- "arquetipos": {k: {"rotulo": v[0], "grupo": v[1]} for k, v in ARQUETIPOS.items()},
- "itens": {k: {"nome": v[0], "explicacao": v[1]} for k, v in ITENS.items()},
+ "arquetipos": {k: {"rotulo": v[0], "grupo": v[1],
+                    "runas": RUNAS_FEITICOS[k][0], "feiticos": RUNAS_FEITICOS[k][1],
+                    "feiticosMotivo": RUNAS_FEITICOS[k][2],
+                    "ordemHabilidades": ORDEM_HABILIDADES[k]}
+                for k, v in ARQUETIPOS.items()},
+ "perigos": PERIGOS,
+ "sobrevivencia": {k: {"compra": v[0], "motivo": v[1]} for k, v in SOBREVIVENCIA.items()},
+ "itens": {k: {"nome": v[0], "explicacao": v[1],
+               **({"balanceamento": {"tipo": BALANCEAMENTO_ITENS[k][0],
+                                      "resumo": BALANCEAMENTO_ITENS[k][1]}}
+                  if k in BALANCEAMENTO_ITENS else {})}
+           for k, v in ITENS.items()},
  "situacionais": {p: {g: {"item": i, "justificativa": j} for g, (i, j) in grupos.items()}
                   for p, grupos in SITUACIONAIS.items()},
  "botasPorProblema": {p: {"item": i, "motivo": m} for p, (i, m) in BOTAS_POR_PROBLEMA.items()},

@@ -25,6 +25,19 @@ Resultado: build na **ordem de compra** (botas + 5 itens), itens situacionais
 marcados como "resposta" com justificativa, e **modo iniciante** (ligado por
 padrão) com explicação de cada item e de cada termo (CC, AP, burst, anti-cura…).
 
+Layout responsivo: no **celular**, fluxo em etapas (um passo por tela, barra de
+progresso e resumo das escolhas fixos, voltar/continuar); no **desktop**,
+escolhas à esquerda e build fixa à direita.
+
+Extras: cartão **"conheça o adversário"** (perigos em linguagem simples),
+modo **"estou perdendo a lane"** (compras baratas de sobrevivência),
+**runas/feitiços** e **ordem de habilidades** por arquétipo (a validar),
+**favoritos e histórico** no aparelho (localStorage), **compartilhar** por link
+com parâmetros (`?c=jinx&o=leona&p=muito-cc`) e resumo copiável para WhatsApp,
+e **leitura de print** da tela de carregamento com OCR no navegador
+(Tesseract.js sob demanda; precisa de internet na primeira leitura e sempre
+pede confirmação manual — limitação honesta: nomes estilizados podem falhar).
+
 ## Dados
 
 - `src/data/patch-7.3h.json` — dados versionados por patch, gerados por
@@ -40,6 +53,19 @@ padrão) com explicação de cada item e de cada termo (CC, AP, burst, anti-cura
   anti-escudo (Presa da Serpente / Tridente das Oceânides), defesa conforme a
   classe (Arco-escudo, Dança da Morte, Zhonya, Randuin, Medalhão…), botas por
   situação (Mercúrio contra CC/AP, Galvanizadas contra assassino).
+
+### Balanceamento do patch 7.3h (notas oficiais Riot, 2026-12-09)
+
+Fonte: https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-7-3h/
+
+- **Buffados:** Tryndamere, Fizz, Viego, Lulu, Yunara, Nasus, Rek'Sai.
+- **Nerfados:** Hwei, Vladimir, Nocturne. **Ajustada:** Tristana (mais alcance,
+  menos dano por nível). **Teleporte** nerfado (recarga 150s → 180s).
+- **Itens:** Espada do Rei Destruído buffada para corpo a corpo (8% → 9%) —
+  o motor a prioriza para lutador físico contra tanque; Cinzas Predestinadas
+  (Fated Ashes) nerfada (AP 40 → 30) — nunca recomendada.
+- O app sinaliza com selos "↑ buffado / ↓ nerfado neste patch" nos campeões e
+  itens, e as dicas avisam quando você ou o adversário foi buffado/nerfado.
 
 ### Fontes (conferidas em 2026-12-16)
 

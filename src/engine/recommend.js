@@ -60,8 +60,19 @@ export function recomendar(dados, { campeaoId, oponenteId = null, problemasMarca
   const situacionais = [];
   for (const problema of ordenados) {
     if (situacionais.filter((s) => !s.jaNoNucleo).length >= MAX_SITUACIONAIS) break;
-    const regra = dados.situacionais[problema]?.[campeao.grupo];
+    let regra = dados.situacionais[problema]?.[campeao.grupo];
+    // Patch 7.3h: Espada do Rei Destruído buffada para corpo a corpo —
+    // para lutador físico contra tanque, ela passa na frente do Cutelo Negro.
+    if (problema === "muito-tank" && campeao.arquetipo === "lutador-ad") {
+      regra = {
+        item: "espada-do-rei-destruido",
+        justificativa:
+          "Contra tanque, dano baseado na vida dele derrete a barra de vida. E neste patch a Espada do Rei Destruído foi buffada para campeões corpo a corpo como você.",
+      };
+    }
     if (!regra) continue;
+    // Item nerfado no patch nunca é a resposta recomendada.
+    if (dados.itens[regra.item]?.balanceamento?.tipo === "nerf") continue;
     if (situacionais.some((s) => s.itemId === regra.item)) continue;
     situacionais.push({
       itemId: regra.item,
@@ -102,6 +113,7 @@ export function recomendar(dados, { campeaoId, oponenteId = null, problemasMarca
     ...passo,
     nome: dados.itens[passo.itemId]?.nome ?? passo.itemId,
     explicacao: dados.itens[passo.itemId]?.explicacao ?? "",
+    balanceamento: dados.itens[passo.itemId]?.balanceamento ?? null,
     situacional: situacionais.find((s) => s.itemId === passo.itemId) ?? null,
   }));
 
@@ -110,9 +122,14 @@ export function recomendar(dados, { campeaoId, oponenteId = null, problemasMarca
     campeao: {
       id: campeao.id, nome: campeao.nome, rotas: campeao.rotas,
       arquetipoRotulo: campeao.arquetipoRotulo, buildOrigem: campeao.buildOrigem,
+      balanceamento: campeao.balanceamento ?? null,
     },
     oponente: oponente
-      ? { id: oponente.id, nome: oponente.nome, arquetipoRotulo: oponente.arquetipoRotulo }
+      ? {
+          id: oponente.id, nome: oponente.nome,
+          arquetipoRotulo: oponente.arquetipoRotulo,
+          balanceamento: oponente.balanceamento ?? null,
+        }
       : null,
     problemas: ordenados.map((id) => ({
       id, rotulo: rotuloProblema(dados, id), origem: problemas.get(id),
@@ -122,6 +139,29 @@ export function recomendar(dados, { campeaoId, oponenteId = null, problemasMarca
     ordemCompra,
     situacionais,
     dicas: dicasPara(dados, campeao, oponente),
+    perigosAdversario: oponente
+      ? (oponente.tracos ?? [])
+          .filter((t) => dados.perigos?.[t])
+          .map((t) => ({ traco: t, texto: dados.perigos[t] }))
+      : [],
+    sobrevivencia: [
+      ...ordenados
+        .filter((id) => dados.sobrevivencia?.[id])
+        .slice(0, 2)
+        .map((id) => ({ problema: id, ...dados.sobrevivencia[id] })),
+      ...(dados.sobrevivencia?.geral
+        ? [{ problema: "geral", ...dados.sobrevivencia.geral }]
+        : []),
+    ],
+    runasFeiticos: dados.arquetipos?.[campeao.arquetipo]
+      ? {
+          runas: dados.arquetipos[campeao.arquetipo].runas ?? [],
+          feiticos: dados.arquetipos[campeao.arquetipo].feiticos ?? [],
+          motivo: dados.arquetipos[campeao.arquetipo].feiticosMotivo ?? "",
+          ordemHabilidades: dados.arquetipos[campeao.arquetipo].ordemHabilidades ?? "",
+          origem: "arquétipo — a validar no cliente",
+        }
+      : null,
   };
 }
 
@@ -133,6 +173,26 @@ function dicasPara(dados, campeao, oponente) {
   if (campeao.buildOrigem === "arquetipo") {
     dicas.push(
       `A build núcleo é a padrão do tipo "${campeao.arquetipoRotulo}" — confira na tela do campeão se o jogo sugere algo muito diferente e ajuste.`,
+    );
+  }
+  if (campeao.balanceamento?.tipo === "buff") {
+    dicas.push(
+      `${campeao.nome} foi buffado neste patch: ${campeao.balanceamento.resumo} Bom momento para jogar com ele.`,
+    );
+  } else if (campeao.balanceamento?.tipo === "nerf") {
+    dicas.push(
+      `${campeao.nome} foi nerfado neste patch: ${campeao.balanceamento.resumo} Jogue com mais cuidado no começo.`,
+    );
+  } else if (campeao.balanceamento?.tipo === "ajuste") {
+    dicas.push(`Ajuste neste patch para ${campeao.nome}: ${campeao.balanceamento.resumo}`);
+  }
+  if (oponente?.balanceamento?.tipo === "buff") {
+    dicas.push(
+      `Cuidado: ${oponente.nome} foi buffado neste patch. ${oponente.balanceamento.resumo}`,
+    );
+  } else if (oponente?.balanceamento?.tipo === "nerf") {
+    dicas.push(
+      `${oponente.nome} foi nerfado neste patch: ${oponente.balanceamento.resumo} Dá para pressionar mais.`,
     );
   }
   if (oponente) {

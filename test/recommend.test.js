@@ -108,3 +108,41 @@ test("campeão desconhecido lança erro; explicações presentes", () => {
   assert.ok(r.ordemCompra.every((p) => p.explicacao.length > 10));
   assert.ok(r.problemas.every((p) => p.explicacao.length > 10));
 });
+
+test("patch 7.3h: buffs/nerfs oficiais refletidos, item nerfado nunca recomendado", () => {
+  const buffados = dados.campeoes.filter((c) => c.balanceamento?.tipo === "buff").map((c) => c.id);
+  for (const id of ["tryndamere", "fizz", "viego", "lulu", "yunara", "nasus", "rek-sai"]) {
+    assert.ok(buffados.includes(id), id);
+  }
+  const nerfados = dados.campeoes.filter((c) => c.balanceamento?.tipo === "nerf").map((c) => c.id);
+  assert.deepEqual(nerfados.sort(), ["hwei", "nocturne", "vladimir"]);
+  assert.equal(dados.itens["espada-do-rei-destruido"].balanceamento.tipo, "buff");
+  assert.equal(dados.itens["cinzas-predestinadas"].balanceamento.tipo, "nerf");
+  for (const c of dados.campeoes) {
+    const r = recomendar(dados, {
+      campeaoId: c.id,
+      problemasMarcados: dados.problemas.map((p) => p.id),
+    });
+    assert.ok(!r.ordemCompra.some((p) => p.itemId === "cinzas-predestinadas"), c.nome);
+  }
+});
+
+test("lutador físico contra tanque prioriza Espada do Rei buffada", () => {
+  const r = recomendar(dados, { campeaoId: "darius", problemasMarcados: ["muito-tank"] });
+  const passo = r.ordemCompra.find((p) => p.itemId === "espada-do-rei-destruido");
+  assert.ok(passo);
+  assert.equal(passo.balanceamento.tipo, "buff");
+  assert.match(passo.situacional.justificativa, /buffada/);
+});
+
+test("perigos, sobrevivência, runas/feitiços e ordem de habilidades presentes", () => {
+  const r = recomendar(dados, { campeaoId: "jinx", oponenteId: "leona" });
+  assert.ok(r.perigosAdversario.some((p) => p.traco === "cc"));
+  assert.ok(r.sobrevivencia.length >= 2);
+  assert.ok(r.runasFeiticos.runas.length > 0);
+  assert.ok(r.runasFeiticos.feiticos.includes("Flash"));
+  assert.ok(r.runasFeiticos.ordemHabilidades.length > 10);
+  const lulu = recomendar(dados, { campeaoId: "lulu", oponenteId: "hwei" });
+  assert.ok(lulu.dicas.some((d) => /buffado neste patch/.test(d)));
+  assert.ok(lulu.dicas.some((d) => /nerfado neste patch/.test(d)));
+});
