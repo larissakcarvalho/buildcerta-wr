@@ -9,6 +9,57 @@ import {
 
 const formatarOuro = (valor) => `${valor.toLocaleString("pt-BR")} de ouro`;
 
+// Autoria do projeto (assinatura da Larissa).
+const AUTORA = {
+  nome: "Larissa Carvalho",
+  ano: 2026,
+  links: [
+    { rotulo: "GitHub", detalhe: "@larissakcarvalho", url: "https://github.com/larissakcarvalho" },
+    { rotulo: "Instagram", detalhe: "@dev.larissakcarvalho", url: "https://www.instagram.com/dev.larissakcarvalho/" },
+    { rotulo: "Portfólio", detalhe: "site pessoal", url: "https://muse.ai/s/site-portfolio-pessoal-xmxe6xwxaxixg8emxo/tltco81BxSHwxtWLnH7hP29PLrcnF0A7_-RHNXl0rl8" },
+  ],
+};
+
+function LinksAutora({ className = "links-autora" }) {
+  return (
+    <ul className={className}>
+      {AUTORA.links.map((link) => (
+        <li key={link.rotulo}>
+          <a href={link.url} target="_blank" rel="noreferrer">
+            {link.rotulo} <span>{link.detalhe}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Seção "Sobre" discreta, na aba Ferramentas.
+function SobreAutora() {
+  return (
+    <section className="painel painel-sobre" aria-labelledby="sobre-autora">
+      <div className="painel-cabecalho">
+        <h2 id="sobre-autora">Sobre</h2>
+      </div>
+      <p className="ajuda">
+        O BuildCerta WR foi criado por <strong>{AUTORA.nome}</strong>,
+        desenvolvedora full stack, para ajudar quem está começando no Wild Rift
+        a montar a build entendendo o porquê de cada item — nasceu para ajudar
+        a namorada dela, iniciante no jogo, e hoje é aberto para todo mundo.
+      </p>
+      <p className="ajuda">
+        Achou algum nome de item diferente do jogo ou tem uma sugestão? Fale
+        com ela por um destes canais:
+      </p>
+      <LinksAutora />
+      <p className="assinatura-sobre">
+        © {AUTORA.ano} {AUTORA.nome} — código e conteúdo original do app.
+        Campeões, itens e imagens do jogo pertencem à Riot Games.
+      </p>
+    </section>
+  );
+}
+
 const normalizar = (texto) =>
   texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
@@ -1580,6 +1631,7 @@ export default function App() {
         <FrasesChat />
         <Glossario />
         <InstalarApp />
+        <SobreAutora />
           </section>
         ) : (
           <>
@@ -1834,9 +1886,15 @@ export default function App() {
       </div>
 
       <footer>
+        <p className="assinatura">
+          © {AUTORA.ano} <strong>{AUTORA.nome}</strong> — BuildCerta WR, feito
+          para ajudar iniciantes no Wild Rift.
+        </p>
+        <LinksAutora className="links-autora links-rodape" />
         <p>
-          Projeto de fã, sem afiliação com a Riot Games. League of Legends: Wild Rift é
-          marca da Riot Games. Ícones de campeões e itens via Data Dragon, CDN público da Riot. Builds núcleo por tipo de campeão, a validar jogando —
+          Projeto de fã, sem afiliação com a Riot Games. League of Legends: Wild Rift,
+          seus campeões, itens e imagens são marcas e propriedade da Riot Games.
+          Ícones de campeões e itens via Data Dragon, CDN público da Riot. Builds núcleo por tipo de campeão, a validar jogando —
           sem estatísticas inventadas, porque a Riot não publica API do Wild Rift.
         </p>
       </footer>

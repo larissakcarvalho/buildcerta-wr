@@ -228,3 +228,29 @@ no aparelho.
 
 - Núcleos específicos para os campeões mais jogados (a partir do uso real).
 - Runas e feitiços de invocador situacionais.
+
+## Autora
+
+**Larissa Carvalho** — desenvolvedora full stack (React, Node.js, APIs REST),
+de Jaguaruana, Ceará. O BuildCerta WR nasceu para ajudar a namorada dela,
+iniciante no Wild Rift, a montar builds entendendo o porquê de cada item — e
+virou projeto aberto para qualquer iniciante.
+
+- GitHub: https://github.com/larissakcarvalho
+- Instagram dev: https://www.instagram.com/dev.larissakcarvalho/ (@dev.larissakcarvalho)
+- Portfólio: https://muse.ai/s/site-portfolio-pessoal-xmxe6xwxaxixg8emxo/tltco81BxSHwxtWLnH7hP29PLrcnF0A7_-RHNXl0rl8
+- App no ar: https://buildcerta-wr.vercel.app
+
+## Licença
+
+© 2026 Larissa Carvalho. O código e o conteúdo original deste projeto estão
+sob a licença **MIT** (ver [`LICENSE`](LICENSE)): como é um projeto público de
+portfólio, a MIT deixa outras pessoas estudarem, usarem e adaptarem o código,
+desde que mantenham o aviso de copyright com o nome da autora — a assinatura
+viaja junto com o código.
+
+A licença cobre só o que é da autora. League of Legends: Wild Rift, seus
+campeões, itens, nomes e imagens são marcas e propriedade da **Riot Games**;
+este é um projeto de fã, sem afiliação nem endosso da Riot, e os ícones são
+carregados por hotlink dos CDNs públicos dela, sem redistribuição neste
+repositório.
