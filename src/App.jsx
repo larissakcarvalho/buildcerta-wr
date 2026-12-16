@@ -41,9 +41,10 @@ const IconeCampeao = ({ campeao, tamanho }) => (
 
 const PASSOS = [
   { numero: 1, rotulo: "Seu campeão" },
-  { numero: 2, rotulo: "Adversário" },
-  { numero: 3, rotulo: "Problemas" },
-  { numero: 4, rotulo: "Sua build" },
+  { numero: 2, rotulo: "Sua equipe" },
+  { numero: 3, rotulo: "Adversários" },
+  { numero: 4, rotulo: "Problemas" },
+  { numero: 5, rotulo: "Sua build" },
 ];
 
 function SeletorCampeao({ id, numero, titulo, ajuda, selecionadoId, aoSelecionar, permitirLimpar, ativo }) {
@@ -139,69 +140,91 @@ function SeletorCampeao({ id, numero, titulo, ajuda, selecionadoId, aoSelecionar
   );
 }
 
-// Resto do time inimigo (opcional): completa até 5 inimigos contando o
-// adversário de rota, para a build responder à composição inteira.
-function SeletorTimeInimigo({ selecionados, oponenteId, campeaoId, aoAlternar, ativo }) {
+// Seleção de equipe (sua ou adversária): principal já escolhido (você ou o
+// adversário de rota) + até completar 5, com vagas visíveis. Opcional:
+// quem só quer o básico pula sem travar.
+function SeletorEquipe({
+  id, numero, titulo, ajuda, selecionados, principalId, principalRotulo,
+  principalVazio, bloqueados, aoAlternar, ativo, buscaRotulo, placeholder,
+}) {
   const [busca, setBusca] = useState("");
-  const total = selecionados.length + (oponenteId ? 1 : 0);
-  const cheio = total >= 5;
+  const total = selecionados.length + (principalId ? 1 : 0);
+  const cheio = selecionados.length >= 4;
   const lista = useMemo(() => {
     const termo = normalizar(busca.trim());
     return dados.campeoes.filter(
       (c) => !termo || normalizar(c.nome).includes(termo),
     );
   }, [busca]);
+  const vagas = Math.max(0, 5 - total);
 
   return (
     <section
       className={`painel painel-seletor${ativo ? " painel-ativo" : ""}`}
-      aria-labelledby="passo2-time"
-      data-passo="2"
+      aria-labelledby={id}
+      data-passo={numero}
     >
       <div className="painel-cabecalho">
-        <h2 id="passo2-time">
-          <span className="passo" aria-hidden="true">2</span>
-          Resto do time inimigo
+        <h2 id={id}>
+          <span className="passo" aria-hidden="true">{numero}</span>
+          {titulo}
         </h2>
         <span className="opcional">opcional · {total}/5</span>
       </div>
-      <p className="ajuda">
-        Sabe quem mais está no time inimigo? Adicione até completar 5. Se o time
-        inteiro cura, trava ou aguenta muito dano, a build se adapta — não só
-        contra quem está na sua rota.
-      </p>
-      {selecionados.length > 0 && (
-        <div className="lista-salvas lista-time" aria-live="polite">
-          {selecionados.map((id) => (
-            <button key={id} type="button" className="filtro filtro-build" onClick={() => aoAlternar(id)}>
-              <Icone src={icones.campeoes[id]} nome={nomeCampeao(id)} tamanho="pequeno" />
-              {nomeCampeao(id)} ✕
-            </button>
-          ))}
-        </div>
-      )}
+      <p className="ajuda">{ajuda}</p>
+
+      <div className="equipe-slots" aria-label={`${titulo}: ${total} de 5 escolhidos`}>
+        {principalId ? (
+          <span className="slot-equipe slot-principal">
+            <Icone src={icones.campeoes[principalId]} nome={nomeCampeao(principalId)} tamanho="pequeno" />
+            <span><strong>{nomeCampeao(principalId)}</strong><small>{principalRotulo}</small></span>
+          </span>
+        ) : (
+          <span className="slot-equipe slot-vazio">
+            <span><strong>{principalRotulo}</strong><small>{principalVazio}</small></span>
+          </span>
+        )}
+        {selecionados.map((selId) => (
+          <button
+            key={selId}
+            type="button"
+            className="slot-equipe slot-escolhido"
+            onClick={() => aoAlternar(selId)}
+            aria-label={`Remover ${nomeCampeao(selId)} da equipe`}
+          >
+            <Icone src={icones.campeoes[selId]} nome={nomeCampeao(selId)} tamanho="pequeno" />
+            <span><strong>{nomeCampeao(selId)}</strong><small>toque para remover ✕</small></span>
+          </button>
+        ))}
+        {Array.from({ length: vagas }, (_, i) => (
+          <span key={i} className="slot-equipe slot-vazio" aria-hidden="true">
+            <span><strong>Vaga livre</strong><small>opcional</small></span>
+          </span>
+        ))}
+      </div>
+
       <div className="barra-busca">
         <label className="busca">
-          <span className="rotulo-busca">Buscar campeão inimigo</span>
+          <span className="rotulo-busca">{buscaRotulo}</span>
           <input
             type="search"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
-            placeholder="Ex.: Soraka, Malphite, Zed…"
+            placeholder={placeholder}
             autoComplete="off"
           />
         </label>
         <p className="contagem" aria-live="polite">
           {cheio
-            ? "Time inimigo completo (5). Toque em um nome acima para trocar."
+            ? "Equipe completa (5). Toque em um nome acima para trocar."
             : `${lista.length} ${lista.length === 1 ? "campeão" : "campeões"} — toque para adicionar ou remover`}
         </p>
       </div>
-      <div className="grade-campeoes grade-time" role="group" aria-label="Resto do time inimigo">
+      <div className="grade-campeoes grade-time" role="group" aria-label={titulo}>
         {lista.map((c) => {
           const selecionado = selecionados.includes(c.id);
-          const bloqueado =
-            c.id === oponenteId || c.id === campeaoId || (cheio && !selecionado);
+          const motivoBloqueio = bloqueados[c.id];
+          const bloqueado = Boolean(motivoBloqueio) || (cheio && !selecionado);
           return (
             <button
               key={c.id}
@@ -215,13 +238,10 @@ function SeletorTimeInimigo({ selecionados, oponenteId, campeaoId, aoAlternar, a
               <span className="cartao-texto">
                 <strong>{c.nome}</strong>
                 <small>
-                  {c.id === oponenteId
-                    ? "já é seu adversário"
-                    : c.id === campeaoId
-                      ? "é o seu campeão"
-                      : c.rotas
-                          .map((r) => dados.rotas.find((x) => x.id === r)?.rotulo)
-                          .join(" · ")}
+                  {motivoBloqueio ??
+                    c.rotas
+                      .map((r) => dados.rotas.find((x) => x.id === r)?.rotulo)
+                      .join(" · ")}
                 </small>
                 <SeloPatch balanceamento={c.balanceamento} />
               </span>
@@ -254,11 +274,11 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
       className={`painel painel-resultado${ativo ? " painel-ativo" : ""}`}
       aria-labelledby="resultado"
       aria-live="polite"
-      data-passo="4"
+      data-passo="5"
     >
       <div className="painel-cabecalho">
         <h2 id="resultado">
-          <span className="passo" aria-hidden="true">4</span>
+          <span className="passo" aria-hidden="true">5</span>
           Sua build
         </h2>
         <span className="patch">Patch {dados.patch}</span>
@@ -331,6 +351,62 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
             </div>
           )}
 
+          {(resultado.equipe.aliados.length > 0 ||
+            resultado.composicao.inimigos.length > 1) && (
+            <div className="bloco-dicas cartao-equipes">
+              <h3>As duas equipes</h3>
+              <div className="equipes-5v5">
+                <div>
+                  <h4>Sua equipe</h4>
+                  <ul className="lista-equipe">
+                    <li className="membro-equipe membro-destaque">
+                      <IconeCampeao campeao={resultado.campeao} tamanho="pequeno" />
+                      <span><strong>{resultado.campeao.nome}</strong><small>Você</small></span>
+                    </li>
+                    {resultado.equipe.aliados.map((a) => (
+                      <li key={a.id} className="membro-equipe">
+                        <Icone src={icones.campeoes[a.id]} nome={a.nome} tamanho="pequeno" />
+                        <span><strong>{a.nome}</strong></span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h4>Equipe adversária</h4>
+                  <ul className="lista-equipe">
+                    {resultado.composicao.inimigos.map((i) => (
+                      <li
+                        key={i.id}
+                        className={`membro-equipe${resultado.oponente?.id === i.id ? " membro-destaque" : ""}`}
+                      >
+                        <Icone src={icones.campeoes[i.id]} nome={i.nome} tamanho="pequeno" />
+                        <span>
+                          <strong>{i.nome}</strong>
+                          {resultado.oponente?.id === i.id && <small>sua rota</small>}
+                        </span>
+                      </li>
+                    ))}
+                    {resultado.composicao.inimigos.length === 0 && (
+                      <li className="membro-equipe"><span>Ninguém escolhido ainda</span></li>
+                    )}
+                  </ul>
+                </div>
+              </div>
+              {resultado.equipe.observacoes.length > 0 && (
+                <ul className="dicas observacoes-equipe">
+                  {resultado.equipe.observacoes.map((o) => (
+                    <li key={o.id}>
+                      <span className={`selo-observacao selo-observacao-${o.tipo}`}>
+                        {o.tipo === "alerta" ? "⚠ Atenção" : o.tipo === "vantagem" ? "✓ Vantagem" : "Dica"}
+                      </span>{" "}
+                      <strong>{o.titulo}:</strong> {o.texto}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
           {resultado.composicao.inimigos.length > 1 && (
             <div className="bloco-dicas cartao-composicao">
               <h3>Contra o time inimigo inteiro</h3>
@@ -364,6 +440,8 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
                     <strong>{p.rotulo}:</strong> {p.explicacao}
                     {p.origem === "composicao" && p.fontes.length > 0 &&
                       ` (vem do time todo: ${p.fontes.join(", ")})`}
+                    {p.origem === "equipe" &&
+                      " (vem do seu time: dano de um tipo só pede penetração)"}
                   </li>
                 ))}
               </ul>
@@ -554,13 +632,13 @@ function LeituraPrint({ aoEscolher }) {
       setEstado("pronto");
       setMensagem(
         achados.length
-          ? `Encontrei ${achados.length} ${achados.length === 1 ? "campeão" : "campeões"} no print. Confirme quem é você e quem é o adversário:`
-          : "Não reconheci nomes de campeões nesse print. Tente a tela de carregamento com os nomes visíveis, ou escolha manualmente nos passos 1 e 2.",
+          ? `Encontrei ${achados.length} ${achados.length === 1 ? "campeão" : "campeões"} no print. Confirme quem é você, quem está no seu time e quem está no time adversário:`
+          : "Não reconheci nomes de campeões nesse print. Tente a tela de carregamento com os nomes visíveis, ou escolha manualmente nos passos 1 a 3.",
       );
     } catch {
       setEstado("erro");
       setMensagem(
-        "Não consegui ler o print aqui (o leitor de texto precisa de internet na primeira vez). Escolha os campeões manualmente nos passos 1 e 2 — leva segundos.",
+        "Não consegui ler o print aqui (o leitor de texto precisa de internet na primeira vez). Escolha os campeões manualmente nos passos 1 a 3 — leva segundos.",
       );
     }
   };
@@ -591,12 +669,18 @@ function LeituraPrint({ aoEscolher }) {
             <li key={c.id}>
               <IconeCampeao campeao={c} tamanho="pequeno" />
               <strong>{c.nome}</strong>
-              <span>
+              <span className="acoes-detectado">
                 <button type="button" className="filtro" onClick={() => aoEscolher(c.id, "eu")}>
                   Sou eu
                 </button>
+                <button type="button" className="filtro" onClick={() => aoEscolher(c.id, "aliado")}>
+                  Meu time
+                </button>
                 <button type="button" className="filtro" onClick={() => aoEscolher(c.id, "adversario")}>
                   Adversário
+                </button>
+                <button type="button" className="filtro" onClick={() => aoEscolher(c.id, "inimigo")}>
+                  Time inimigo
                 </button>
               </span>
             </li>
@@ -618,17 +702,31 @@ const lerLocal = (chave, padrao) => {
 export default function App() {
   const params = new URLSearchParams(window.location.search);
   const valido = (id) => dados.campeoes.some((c) => c.id === id);
-  const [campeaoId, setCampeaoId] = useState(() =>
-    valido(params.get("c")) ? params.get("c") : null,
-  );
-  const [oponenteId, setOponenteId] = useState(() =>
-    valido(params.get("o")) ? params.get("o") : null,
-  );
+  const campeaoInicial = valido(params.get("c")) ? params.get("c") : null;
+  const oponenteInicial =
+    valido(params.get("o")) && params.get("o") !== campeaoInicial
+      ? params.get("o")
+      : null;
+  const [campeaoId, setCampeaoId] = useState(campeaoInicial);
+  const [oponenteId, setOponenteId] = useState(oponenteInicial);
   const [problemas, setProblemas] = useState(() =>
     (params.get("p") ?? "").split(",").filter((p) => dados.problemas.some((x) => x.id === p)),
   );
   const [inimigosIds, setInimigosIds] = useState(() =>
-    (params.get("e") ?? "").split(",").filter(valido).slice(0, 5),
+    [...new Set((params.get("e") ?? "").split(","))]
+      .filter((id) => valido(id) && id !== campeaoInicial && id !== oponenteInicial)
+      .slice(0, 4),
+  );
+  const [aliadosIds, setAliadosIds] = useState(() =>
+    [...new Set((params.get("a") ?? "").split(","))]
+      .filter(
+        (id) =>
+          valido(id) &&
+          id !== campeaoInicial &&
+          id !== oponenteInicial &&
+          !(params.get("e") ?? "").split(",").includes(id),
+      )
+      .slice(0, 4),
   );
   const [rotaId, setRotaId] = useState(() =>
     dados.rotas.some((r) => r.id === params.get("r")) ? params.get("r") : null,
@@ -643,7 +741,7 @@ export default function App() {
   const topoRef = useRef(null);
 
   const chaveBuild = campeaoId
-    ? `${campeaoId}|${oponenteId ?? ""}|${[...problemas].sort().join(",")}|${[...inimigosIds].sort().join(",")}`
+    ? `${campeaoId}|${oponenteId ?? ""}|${[...problemas].sort().join(",")}|${[...inimigosIds].sort().join(",")}|${[...aliadosIds].sort().join(",")}`
     : null;
   const favorito = chaveBuild ? favoritos.some((f) => f.chave === chaveBuild) : false;
 
@@ -655,14 +753,16 @@ export default function App() {
     else url.searchParams.delete("p");
     if (inimigosIds.length) url.searchParams.set("e", inimigosIds.join(","));
     else url.searchParams.delete("e");
+    if (aliadosIds.length) url.searchParams.set("a", aliadosIds.join(","));
+    else url.searchParams.delete("a");
     if (rotaId) url.searchParams.set("r", rotaId); else url.searchParams.delete("r");
     window.history.replaceState(null, "", url);
-  }, [campeaoId, oponenteId, problemas, inimigosIds, rotaId]);
+  }, [campeaoId, oponenteId, problemas, inimigosIds, aliadosIds, rotaId]);
 
   useEffect(() => {
     if (!campeaoId) return;
     setHistorico((atual) => {
-      const entrada = { chave: chaveBuild, campeaoId, oponenteId, problemas, inimigosIds };
+      const entrada = { chave: chaveBuild, campeaoId, oponenteId, problemas, inimigosIds, aliadosIds };
       const novo = [entrada, ...atual.filter((h) => h.chave !== chaveBuild)].slice(0, 8);
       try { localStorage.setItem("buildcerta.historico", JSON.stringify(novo)); } catch { /* sem armazenamento */ }
       return novo;
@@ -675,7 +775,7 @@ export default function App() {
     setFavoritos((atual) => {
       const novo = favorito
         ? atual.filter((f) => f.chave !== chaveBuild)
-        : [{ chave: chaveBuild, campeaoId, oponenteId, problemas, inimigosIds }, ...atual].slice(0, 12);
+        : [{ chave: chaveBuild, campeaoId, oponenteId, problemas, inimigosIds, aliadosIds }, ...atual].slice(0, 12);
       try { localStorage.setItem("buildcerta.favoritos", JSON.stringify(novo)); } catch { /* sem armazenamento */ }
       return novo;
     });
@@ -685,14 +785,22 @@ export default function App() {
     setCampeaoId(b.campeaoId);
     setOponenteId(b.oponenteId ?? null);
     setProblemas(b.problemas ?? []);
-    setInimigosIds(b.inimigosIds ?? []);
-    setPassoAtual(4);
+    setInimigosIds((b.inimigosIds ?? []).filter((id) => id !== b.campeaoId && id !== b.oponenteId).slice(0, 4));
+    setAliadosIds(
+      (b.aliadosIds ?? [])
+        .filter((id) => id !== b.campeaoId && id !== b.oponenteId && !(b.inimigosIds ?? []).includes(id))
+        .slice(0, 4),
+    );
+    setPassoAtual(5);
   };
 
   const compartilhar = async () => {
     if (!resultado) return;
     const linhas = [
       `BuildCerta WR — ${resultado.campeao.nome}${resultado.oponente ? ` contra ${resultado.oponente.nome}` : ""} (patch ${dados.patch})`,
+      ...(resultado.equipe.aliados.length > 0
+        ? [`Sua equipe: ${resultado.campeao.nome} (você), ${resultado.equipe.aliados.map((a) => a.nome).join(", ")}`]
+        : []),
       ...(resultado.composicao.inimigos.length > 1
         ? [`Time inimigo: ${resultado.composicao.inimigos.map((i) => i.nome).join(", ")}`]
         : []),
@@ -711,8 +819,34 @@ export default function App() {
 
   const resultado = useMemo(() => {
     if (!campeaoId) return null;
-    return recomendar(dados, { campeaoId, oponenteId, inimigosIds, problemasMarcados: problemas, rotaId });
-  }, [campeaoId, oponenteId, inimigosIds, problemas, rotaId]);
+    return recomendar(dados, { campeaoId, oponenteId, inimigosIds, aliadosIds, problemasMarcados: problemas, rotaId });
+  }, [campeaoId, oponenteId, inimigosIds, aliadosIds, problemas, rotaId]);
+
+  const selecionarCampeao = (id) => {
+    setCampeaoId(id);
+    if (id) {
+      setAliadosIds((atual) => atual.filter((x) => x !== id));
+      setInimigosIds((atual) => atual.filter((x) => x !== id));
+      if (id === oponenteId) setOponenteId(null);
+    }
+  };
+
+  const selecionarOponente = (id) => {
+    setOponenteId(id);
+    if (id) {
+      setAliadosIds((atual) => atual.filter((x) => x !== id));
+      setInimigosIds((atual) => atual.filter((x) => x !== id));
+    }
+  };
+
+  const alternarAliado = (id) =>
+    setAliadosIds((atual) =>
+      atual.includes(id)
+        ? atual.filter((x) => x !== id)
+        : atual.length >= 4
+          ? atual
+          : [...atual, id],
+    );
 
   const alternarInimigo = (id) =>
     setInimigosIds((atual) => {
@@ -736,7 +870,7 @@ export default function App() {
 
   const podeAvancar = passoAtual !== 1 || Boolean(campeaoId);
   const rotuloAvancar =
-    passoAtual === 3 ? "Ver minha build" : "Continuar";
+    passoAtual === 4 ? "Ver minha build" : "Continuar";
 
   return (
     <div className="app">
@@ -744,8 +878,8 @@ export default function App() {
         <div className="topo-texto">
           <h1>BuildCerta <span>WR</span></h1>
           <p>
-            Não sabe o que comprar? Escolha seu campeão e o adversário: a gente
-            monta a build e explica o porquê de cada item.
+            Não sabe o que comprar? Escolha seu campeão, monte as duas equipes
+            (5 contra 5) e a gente monta a build explicando o porquê de cada item.
           </p>
           <p className="topo-meta">
             Patch {dados.patch} · {dados.campeoes.length} campeões · todas as rotas
@@ -768,8 +902,9 @@ export default function App() {
             {PASSOS.map((p) => {
               const concluido =
                 (p.numero === 1 && campeaoId) ||
-                (p.numero === 2 && oponenteId) ||
-                (p.numero === 3 && problemas.length > 0);
+                (p.numero === 2 && aliadosIds.length > 0) ||
+                (p.numero === 3 && oponenteId) ||
+                (p.numero === 4 && problemas.length > 0);
               return (
                 <li key={p.numero}>
                   <button
@@ -789,9 +924,12 @@ export default function App() {
               );
             })}
           </ol>
-          {(campeaoId || oponenteId || problemas.length > 0) && (
+          {(campeaoId || oponenteId || aliadosIds.length > 0 || problemas.length > 0) && (
             <p className="resumo-escolhas" aria-live="polite">
               {campeaoId && <span>Você: <strong>{nomeCampeao(campeaoId)}</strong></span>}
+              {aliadosIds.length > 0 && (
+                <span>Sua equipe: <strong>{aliadosIds.length + (campeaoId ? 1 : 0)}/5</strong></span>
+              )}
               {oponenteId && <span>Adversário: <strong>{nomeCampeao(oponenteId)}</strong></span>}
               {inimigosIds.length > 0 && (
                 <span>Time inimigo: <strong>{inimigosIds.length + (oponenteId ? 1 : 0)}/5</strong></span>
@@ -813,37 +951,69 @@ export default function App() {
               titulo="Seu campeão"
               ajuda="Quem você vai jogar? Busque pelo nome ou filtre pela rota."
               selecionadoId={campeaoId}
-              aoSelecionar={setCampeaoId}
+              aoSelecionar={selecionarCampeao}
               ativo={passoAtual === 1}
             />
 
-            <SeletorCampeao
+            <SeletorEquipe
               id="passo2"
               numero={2}
+              titulo="Sua equipe"
+              ajuda="Quem está no seu time? Adicione até completar 5 com você. O app vê o que seu time já cobre (proteção, controle, tanque) e o que falta — e ajusta a build e as dicas. Não sabe? Pule."
+              selecionados={aliadosIds}
+              principalId={campeaoId}
+              principalRotulo="Você"
+              principalVazio="escolha no passo 1"
+              bloqueados={{
+                ...(campeaoId ? { [campeaoId]: "é você" } : {}),
+                ...(oponenteId ? { [oponenteId]: "é o adversário" } : {}),
+                ...Object.fromEntries(inimigosIds.map((id) => [id, "está no time inimigo"])),
+              }}
+              aoAlternar={alternarAliado}
+              ativo={passoAtual === 2}
+              buscaRotulo="Buscar aliado"
+              placeholder="Ex.: Lulu, Malphite, Ahri…"
+            />
+
+            <SeletorCampeao
+              id="passo3"
+              numero={3}
               titulo="Campeão adversário"
               ajuda="Quem está contra você na rota? O app já entende o que ele faz (cura, escudo, controle…) e adapta a build. Toque de novo para limpar."
               selecionadoId={oponenteId}
-              aoSelecionar={setOponenteId}
+              aoSelecionar={selecionarOponente}
               permitirLimpar
-              ativo={passoAtual === 2}
+              ativo={passoAtual === 3}
             />
 
-            <SeletorTimeInimigo
+            <SeletorEquipe
+              id="passo3-time"
+              numero={3}
+              titulo="Equipe adversária"
+              ajuda="Complete o time inimigo até 5, contando o adversário da sua rota. Se o time inteiro cura, trava ou aguenta muito dano, a build se adapta — não só contra quem está na sua rota."
               selecionados={inimigosIds}
-              oponenteId={oponenteId}
-              campeaoId={campeaoId}
+              principalId={oponenteId}
+              principalRotulo="Sua rota"
+              principalVazio="escolha acima"
+              bloqueados={{
+                ...(oponenteId ? { [oponenteId]: "já é seu adversário" } : {}),
+                ...(campeaoId ? { [campeaoId]: "é o seu campeão" } : {}),
+                ...Object.fromEntries(aliadosIds.map((id) => [id, "está no seu time"])),
+              }}
               aoAlternar={alternarInimigo}
-              ativo={passoAtual === 2}
+              ativo={passoAtual === 3}
+              buscaRotulo="Buscar campeão inimigo"
+              placeholder="Ex.: Soraka, Malphite, Zed…"
             />
 
             <section
-              className={`painel${passoAtual === 3 ? " painel-ativo" : ""}`}
-              aria-labelledby="passo3"
-              data-passo="3"
+              className={`painel${passoAtual === 4 ? " painel-ativo" : ""}`}
+              aria-labelledby="passo4"
+              data-passo="4"
             >
               <div className="painel-cabecalho">
-                <h2 id="passo3">
-                  <span className="passo" aria-hidden="true">3</span>
+                <h2 id="passo4">
+                  <span className="passo" aria-hidden="true">4</span>
                   Problemas da partida
                 </h2>
                 <span className="opcional">opcional</span>
@@ -873,7 +1043,7 @@ export default function App() {
             <Resultado
               resultado={resultado}
               iniciante={iniciante}
-              ativo={passoAtual === 4}
+              ativo={passoAtual === 5}
               perdendoLane={perdendoLane}
               aoAlternarPerdendo={() => setPerdendoLane(!perdendoLane)}
               favorito={favorito}
@@ -923,8 +1093,18 @@ export default function App() {
 
         <LeituraPrint
           aoEscolher={(id, destino) => {
-            if (destino === "eu") { setCampeaoId(id); setPassoAtual(2); }
-            else { setOponenteId(id); setPassoAtual(3); }
+            if (destino === "eu") { selecionarCampeao(id); setPassoAtual(2); }
+            else if (destino === "aliado") {
+              if (id !== campeaoId && id !== oponenteId && !inimigosIds.includes(id) && !aliadosIds.includes(id)) {
+                alternarAliado(id);
+              }
+              setPassoAtual(2);
+            } else if (destino === "inimigo") {
+              if (id !== campeaoId && id !== oponenteId && !aliadosIds.includes(id) && !inimigosIds.includes(id)) {
+                alternarInimigo(id);
+              }
+              setPassoAtual(3);
+            } else { selecionarOponente(id); setPassoAtual(4); }
           }}
         />
 
@@ -937,7 +1117,7 @@ export default function App() {
           >
             ← Voltar
           </button>
-          {passoAtual < 4 ? (
+          {passoAtual < 5 ? (
             <button
               type="button"
               className="botao botao-avancar"

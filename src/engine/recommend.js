@@ -81,6 +81,139 @@ export function analisarComposicao(inimigos) {
   return { problemas, fontes: Object.fromEntries(fontes) };
 }
 
+// Equipe da usuária inteira (ela + até 4 aliados): o que o time já cobre
+// ou falta muda a build e as dicas. Regras honestas, sem presumir item de
+// aliado: cobertura aliada só rebaixa a prioridade do situacional e vira
+// conversa ("combine com X"), nunca some com a resposta.
+const GRUPOS_ANTI_CURA = ["tanque", "suporte-tanque", "suporte-encantador", "magico"];
+const GRUPOS_DANO = ["fisico", "fisico-critico", "magico"];
+
+export function analisarEquipeAliada(campeao, aliados, problemasIds = new Set()) {
+  const time = [campeao, ...aliados];
+  const conhecidos = time.length;
+  const temFisico = time.some((c) => c.dano === "fisico" || c.dano === "misto");
+  const temMagico = time.some((c) => c.dano === "magico" || c.dano === "misto");
+  const soFisico = conhecidos >= 4 && temFisico && !temMagico;
+  const soMagico = conhecidos >= 4 && temMagico && !temFisico;
+  const linhaFrente = time.filter(
+    (c) =>
+      c.tracos?.includes("tanque") ||
+      ["tanque", "suporte-tanque"].includes(c.arquetipo) ||
+      c.arquetipo?.startsWith("lutador"),
+  );
+  const comCc = time.filter((c) => c.tracos?.includes("cc"));
+  const protetores = aliados.filter(
+    (c) =>
+      c.arquetipo === "suporte-encantador" &&
+      (c.tracos?.includes("escudo") || c.tracos?.includes("cura")),
+  );
+  const quemAntiCura = aliados.filter((c) => GRUPOS_ANTI_CURA.includes(c.grupo));
+  const sustentacao = aliados.filter(
+    (c) => c.tracos?.includes("cura") || c.tracos?.includes("escudo"),
+  );
+  const iniciador = aliados.find(
+    (c) => c.tracos?.includes("tanque") && c.tracos?.includes("cc"),
+  );
+
+  const observacoes = [];
+  const ajustesPeso = {};
+  let problemaDaEquipe = null;
+
+  if (soFisico || soMagico) {
+    const tipo = soFisico ? "físico" : "mágico";
+    const defesa = soFisico ? "armadura" : "resistência mágica";
+    observacoes.push({
+      id: "dano-unico",
+      tipo: "alerta",
+      titulo: `Seu time é quase todo dano ${tipo}`,
+      texto: `${time.map((c) => c.nome).join(", ")} causam dano ${tipo}: o time inimigo pode comprar só ${defesa} e ficar duro de derrubar. Penetração (ignorar defesa) vale ouro nesta partida.`,
+    });
+    if (GRUPOS_DANO.includes(campeao.grupo)) problemaDaEquipe = "muito-tank";
+  } else if (conhecidos >= 4 && temFisico && temMagico) {
+    observacoes.push({
+      id: "dano-equilibrado",
+      tipo: "vantagem",
+      titulo: "Dano bem misturado",
+      texto:
+        "Seu time tem dano físico e mágico: o inimigo não consegue se proteger de tudo com um tipo só de defesa. Foque na sua build normalmente.",
+    });
+  }
+  if (conhecidos >= 4 && linhaFrente.length === 0) {
+    observacoes.push({
+      id: "sem-linha-de-frente",
+      tipo: "alerta",
+      titulo: "Ninguém aguenta dano na frente",
+      texto:
+        "Seu time não tem tanque nem lutador para ficar na frente: jogue mais atrás, espere o inimigo gastar as habilidades principais e só então entre para causar dano. Posicionamento vale mais que item aqui.",
+    });
+  }
+  if (conhecidos >= 4 && comCc.length <= 1) {
+    observacoes.push({
+      id: "pouco-cc",
+      tipo: "alerta",
+      titulo: "Pouco controle no seu time",
+      texto:
+        "Quase ninguém no seu time trava o inimigo (CC): não inicie luta sozinha e tome cuidado com quem avança em você, porque é difícil parar essa pessoa.",
+    });
+  }
+  if (problemasIds.has("muita-cura") && quemAntiCura.length > 0) {
+    observacoes.push({
+      id: "anti-cura-combinavel",
+      tipo: "dica",
+      titulo: "Anti-cura pode ser combinado",
+      texto: `Um item anti-cura por time basta. ${quemAntiCura[0].nome} também consegue fazer esse item: combine com ele(a) — se ele(a) fizer, você pode focar em dano em vez de gastar ouro nisso.`,
+    });
+    ajustesPeso["muita-cura"] = -25;
+  }
+  if (protetores.length > 0) {
+    observacoes.push({
+      id: "protecao-aliada",
+      tipo: "vantagem",
+      titulo: "Você tem proteção",
+      texto: `${protetores.map((c) => c.nome).join(" e ")} protege você com escudo/cura: jogue perto dele(a) nas lutas e pode focar mais em dano, sem tanta pressa por item defensivo.`,
+    });
+    ajustesPeso["assassino-fed"] = -15;
+  }
+  if (iniciador) {
+    observacoes.push({
+      id: "iniciador",
+      tipo: "vantagem",
+      titulo: "Alguém começa a luta por você",
+      texto: `${iniciador.nome} aguenta dano e trava inimigos: espere ele(a) entrar primeiro e cause dano de trás, sem se expor.`,
+    });
+  }
+  if (sustentacao.length >= 2) {
+    observacoes.push({
+      id: "sustentacao",
+      tipo: "vantagem",
+      titulo: "Time que se sustenta",
+      texto: `${sustentacao.map((c) => c.nome).join(", ")} curam ou dão escudo: trocas longas e lutas demoradas favorecem seu time. Não precisa fugir no primeiro dano.`,
+    });
+  }
+  if (comCc.length >= 3) {
+    observacoes.push({
+      id: "muito-cc-aliado",
+      tipo: "vantagem",
+      titulo: "Muito controle no seu time",
+      texto:
+        "Vários aliados travam o inimigo (CC): lutas em grupo são boas para vocês. Fique perto do time e cause dano em quem estiver travado.",
+    });
+  }
+
+  return {
+    observacoes: observacoes.slice(0, 5),
+    ajustesPeso,
+    problemaDaEquipe,
+    resumo: {
+      conhecidos,
+      temFisico,
+      temMagico,
+      linhaFrente: linhaFrente.map((c) => c.nome),
+      comCc: comCc.map((c) => c.nome),
+    },
+  };
+}
+
 // Com o ouro que a pessoa tem agora, o que dá para comprar seguindo a
 // ordem (sem contar componentes já comprados — o app avisa isso).
 export function planejarCompra(ordemCompra, ouro) {
@@ -110,7 +243,14 @@ export function planejarCompra(ordemCompra, ouro) {
 
 export function recomendar(
   dados,
-  { campeaoId, oponenteId = null, inimigosIds = [], problemasMarcados = [], rotaId = null },
+  {
+    campeaoId,
+    oponenteId = null,
+    inimigosIds = [],
+    aliadosIds = [],
+    problemasMarcados = [],
+    rotaId = null,
+  },
 ) {
   const campeao = dados.campeoes.find((c) => c.id === campeaoId);
   if (!campeao) throw new Error(`Campeão desconhecido: ${campeaoId}`);
@@ -120,6 +260,14 @@ export function recomendar(
   // Time inimigo completo: adversário de rota + resto, no máximo 5.
   const idsTime = [...new Set([oponenteId, ...inimigosIds].filter(Boolean))].slice(0, 5);
   const timeInimigo = idsTime
+    .map((id) => dados.campeoes.find((c) => c.id === id))
+    .filter(Boolean);
+  // Sua equipe: você + até 4 aliados, sem repetir e sem misturar com o
+  // time inimigo (a interface já bloqueia; aqui é a rede de segurança).
+  const idsAliados = [...new Set(aliadosIds)]
+    .filter((id) => id && id !== campeaoId && !idsTime.includes(id))
+    .slice(0, 4);
+  const aliados = idsAliados
     .map((id) => dados.campeoes.find((c) => c.id === id))
     .filter(Boolean);
   const composicao = analisarComposicao(timeInimigo);
@@ -138,7 +286,16 @@ export function recomendar(
   for (const p of composicao.problemas) {
     if (!problemas.has(p.id)) problemas.set(p.id, "composicao");
   }
-  const peso = (id) => (PRIORIDADE[id] ?? 0) + (forcaPorProblema.get(id) ?? 0) * 4;
+  const equipe = analisarEquipeAliada(campeao, aliados, new Set(problemas.keys()));
+  if (equipe.problemaDaEquipe && !problemas.has(equipe.problemaDaEquipe)) {
+    problemas.set(equipe.problemaDaEquipe, "equipe");
+  }
+  const peso = (id) =>
+    (PRIORIDADE[id] ?? 0) +
+    (forcaPorProblema.get(id) ?? 0) * 4 +
+    // Cobertura aliada rebaixa, mas não apaga: contra o adversário de
+    // rota a resposta continua sendo sua.
+    (problemas.get(id) === "oponente" ? 0 : (equipe.ajustesPeso[id] ?? 0));
   const ordenados = [...problemas.keys()].sort((a, b) => peso(b) - peso(a));
 
   const nucleo = [...campeao.buildNucleo];
@@ -171,7 +328,9 @@ export function recomendar(
           ? `Contra ${oponente.nome}: `
           : problemas.get(problema) === "composicao"
             ? `Contra o time inimigo inteiro (${(fontesPorProblema.get(problema) ?? []).join(", ")}): `
-            : "") + regra.justificativa,
+            : problemas.get(problema) === "equipe"
+              ? `Pelo seu time (${[campeao, ...aliados].map((c) => c.nome).join(", ")}): `
+              : "") + regra.justificativa,
     });
   }
 
@@ -235,9 +394,17 @@ export function recomendar(
       : null,
     problemas: ordenados.map((id) => ({
       id, rotulo: rotuloProblema(dados, id), origem: problemas.get(id),
-      fontes: fontesPorProblema.get(id) ?? [],
+      fontes:
+        problemas.get(id) === "equipe"
+          ? [campeao, ...aliados].map((c) => c.nome)
+          : (fontesPorProblema.get(id) ?? []),
       explicacao: dados.problemas.find((p) => p.id === id)?.explicacao ?? "",
     })),
+    equipe: {
+      aliados: aliados.map((c) => ({ id: c.id, nome: c.nome })),
+      observacoes: equipe.observacoes,
+      resumo: equipe.resumo,
+    },
     composicao: {
       inimigos: timeInimigo.map((c) => ({ id: c.id, nome: c.nome })),
       problemas: composicao.problemas.map((p) => ({
@@ -253,7 +420,7 @@ export function recomendar(
     itensSemPreco,
     guiaRota,
     situacionais,
-    dicas: dicasPara(dados, campeao, oponente, composicao),
+    dicas: dicasPara(dados, campeao, oponente, composicao, equipe),
     perigosAdversario: oponente
       ? (oponente.tracos ?? [])
           .filter((t) => dados.perigos?.[t])
@@ -280,7 +447,7 @@ export function recomendar(
   };
 }
 
-function dicasPara(dados, campeao, oponente, composicao = { problemas: [] }) {
+function dicasPara(dados, campeao, oponente, composicao = { problemas: [] }, equipe = null) {
   const dicas = [
     "Compre na ordem mostrada: os 2 primeiros itens são o coração da build, não pule.",
     "Item situacional é resposta ao problema da partida: se o problema sumir, volte ao núcleo.",
@@ -322,6 +489,9 @@ function dicasPara(dados, campeao, oponente, composicao = { problemas: [] }) {
     dicas.push(
       `Time inimigo inteiro: ${p.fontes.join(", ")} trazem ${rotuloProblema(dados, p.id).toLowerCase()}. Por isso a build responde a isso mesmo fora da sua rota.`,
     );
+  }
+  for (const o of (equipe?.observacoes ?? []).slice(0, 2)) {
+    dicas.push(`Sua equipe — ${o.titulo.toLowerCase()}: ${o.texto}`);
   }
   return dicas;
 }

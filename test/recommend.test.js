@@ -214,3 +214,78 @@ test("guia de rota: 5 rotas completas e seleção por rota do campeão", () => {
   assert.equal(asheSuporte.guiaRota.rotaId, "suporte");
   assert.match(asheSuporte.guiaRota.rotulo, /Suporte/);
 });
+
+test("equipe aliada: teto 5 (você + 4), sem duplicar nem misturar com inimigos", () => {
+  const r = recomendar(dados, {
+    campeaoId: "jinx",
+    oponenteId: "leona",
+    inimigosIds: ["soraka"],
+    aliadosIds: ["jinx", "leona", "soraka", "lulu", "lulu", "ahri", "lux", "sona", "malphite"],
+  });
+  assert.deepEqual(r.equipe.aliados.map((a) => a.id), ["lulu", "ahri", "lux", "sona"]);
+  assert.equal(r.equipe.resumo.conhecidos, 5);
+});
+
+test("equipe toda dano físico pede penetração com origem equipe", () => {
+  const r = recomendar(dados, {
+    campeaoId: "ashe",
+    aliadosIds: ["darius", "zed", "braum", "yasuo"],
+  });
+  const problema = r.problemas.find((p) => p.id === "muito-tank");
+  assert.equal(problema.origem, "equipe");
+  assert.deepEqual(problema.fontes, ["Ashe", "Darius", "Zed", "Braum", "Yasuo"]);
+  const passo = r.ordemCompra.find((p) => p.itemId === "lembrancas-de-dominik");
+  assert.ok(passo);
+  assert.match(passo.situacional.justificativa, /Pelo seu time \(Ashe, Darius/);
+  assert.ok(r.equipe.observacoes.some((o) => o.id === "dano-unico" && o.tipo === "alerta"));
+  // Com dano mágico no time, o alerta some.
+  const misto = recomendar(dados, {
+    campeaoId: "ashe",
+    aliadosIds: ["darius", "zed", "braum", "ahri"],
+  });
+  assert.ok(!misto.problemas.some((p) => p.origem === "equipe"));
+  assert.ok(misto.equipe.observacoes.some((o) => o.id === "dano-equilibrado"));
+  // Time incompleto (só 3 conhecidos) não conclui dano único.
+  const parcial = recomendar(dados, { campeaoId: "ashe", aliadosIds: ["darius", "zed"] });
+  assert.ok(!parcial.equipe.observacoes.some((o) => o.id === "dano-unico"));
+});
+
+test("equipe toda dano mágico pede penetração mágica", () => {
+  const r = recomendar(dados, {
+    campeaoId: "ahri",
+    aliadosIds: ["lux", "soraka", "sona", "malphite"],
+  });
+  assert.ok(r.equipe.observacoes.some((o) => o.id === "dano-unico"));
+  assert.ok(r.ordemCompra.some((p) => p.itemId === "cajado-do-vazio"));
+});
+
+test("proteção aliada e anti-cura combinável nomeiam os aliados", () => {
+  const r = recomendar(dados, {
+    campeaoId: "jinx",
+    oponenteId: "leona",
+    inimigosIds: ["soraka", "sona"],
+    aliadosIds: ["lulu", "malphite"],
+  });
+  const ids = r.equipe.observacoes.map((o) => o.id);
+  assert.ok(ids.includes("protecao-aliada"));
+  assert.ok(ids.includes("anti-cura-combinavel"));
+  assert.ok(ids.includes("iniciador"));
+  const antiCura = r.equipe.observacoes.find((o) => o.id === "anti-cura-combinavel");
+  assert.match(antiCura.texto, /Lulu|Malphite/);
+  assert.match(antiCura.texto, /Um item anti-cura por time basta/);
+  assert.ok(r.dicas.some((d) => /Sua equipe/.test(d)));
+});
+
+test("sem linha de frente e pouco CC viram alerta de posicionamento", () => {
+  const r = recomendar(dados, {
+    campeaoId: "jinx",
+    aliadosIds: ["ezreal", "kai-sa", "samira"],
+  });
+  const ids = r.equipe.observacoes.map((o) => o.id);
+  assert.ok(ids.includes("sem-linha-de-frente"));
+  assert.ok(ids.includes("pouco-cc"));
+  // Sem aliados escolhidos, nada é presumido.
+  const sozinha = recomendar(dados, { campeaoId: "jinx", oponenteId: "leona" });
+  assert.deepEqual(sozinha.equipe.aliados, []);
+  assert.deepEqual(sozinha.equipe.observacoes, []);
+});

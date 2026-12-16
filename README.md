@@ -2,7 +2,7 @@
 
 Assistente de builds para **League of Legends: Wild Rift** pensado para quem está
 começando: em vez de copiar a build sugerida do jogo sem entender, a pessoa
-escolhe **seu campeão** e o **campeão adversário**, e o app monta a build
+escolhe **seu campeão**, monta as **duas equipes (5 contra 5)** e o app monta a build
 adaptada à partida **explicando o porquê de cada item**, em linguagem simples.
 
 > Projeto de fã, sem afiliação com a Riot Games. League of Legends: Wild Rift é
@@ -12,14 +12,25 @@ adaptada à partida **explicando o porquê de cada item**, em linguagem simples.
 
 ## Como funciona
 
-Fluxo em 3 passos, mobile-first, para a tela de carregamento ou entre partidas:
+Fluxo em 5 passos, mobile-first, para a tela de carregamento ou entre partidas
+(tudo opcional além do seu campeão — quem só quer o básico pula):
 
 1. **Seu campeão** — busca por nome + filtro por rota (Barão, Selva, Meio,
    Dragão/ADC, Suporte). São **144 campeões** do patch 7.3h.
-2. **Campeão adversário** — mesma busca/filtro. O app infere o que ele traz
-   (cura, escudo, controle, tanque, explosão de dano, dano mágico) e adapta.
-3. **Problemas da partida (opcional)** — botões simples: muito tanque, muita
+2. **Sua equipe (opcional)** — adicione até 4 aliados (5 com você, destacado
+   como "Você"). O app lê o que o time já cobre ou falta: dano de um tipo só
+   (pede penetração), ninguém para ficar na frente, pouco controle, proteção
+   de suporte encantador, anti-cura combinável com um aliado.
+3. **Adversários (opcional)** — campeão da sua rota + resto da equipe
+   adversária até 5. O app infere o que eles trazem (cura, escudo, controle,
+   tanque, explosão de dano, dano mágico) e adapta.
+4. **Problemas da partida (opcional)** — botões simples: muito tanque, muita
    cura, assassino forte, muito dano mágico, muito controle, muito escudo.
+5. **Sua build** — com cartão "As duas equipes" (5v5) e observações da sua
+   equipe nomeando aliados (alerta/vantagem/dica, nunca só cor).
+
+Nenhum campeão pode estar nas duas equipes: escolher alguém de um lado bloqueia
+no outro, e trocar seu campeão/adversário limpa conflitos automaticamente.
 
 Resultado: build na **ordem de compra** (botas + 5 itens), itens situacionais
 marcados como "resposta" com justificativa, e **modo iniciante** (ligado por
@@ -29,17 +40,18 @@ Layout responsivo: no **celular**, fluxo em etapas (um passo por tela, barra de
 progresso e resumo das escolhas fixos, voltar/continuar); no **desktop**,
 escolhas à esquerda e build fixa à direita.
 
-Extras: **composição inimiga inteira** (adicione o resto do time inimigo até
-5 campeões; problemas repetidos no time todo — cura, escudo, tanque, CC, dano
-mágico, explosão — ajustam os situacionais com explicação de quem traz cada
-um), **preços dos itens e total da build** com campo "quanto ouro você tem"
+Extras: **composição inimiga inteira** (problemas repetidos no time todo —
+cura, escudo, tanque, CC, dano mágico, explosão — ajustam os situacionais com
+explicação de quem traz cada um) e **leitura da sua equipe** (cobertura aliada
+rebaixa a prioridade do situacional e vira combinação, sem presumir item de
+aliado), **preços dos itens e total da build** com campo "quanto ouro você tem"
 mostrando o que já dá para fechar na ordem e quanto falta para o próximo,
 **guia rápido de rota** (quando avançar/recuar e objetivos, por função),
 cartão **"conheça o adversário"** (perigos em linguagem simples),
 modo **"estou perdendo a lane"** (compras baratas de sobrevivência),
 **runas/feitiços** e **ordem de habilidades** por arquétipo (a validar),
 **favoritos e histórico** no aparelho (localStorage), **compartilhar** por link
-com parâmetros (`?c=jinx&o=leona&e=soraka,sona&p=muito-cc&r=dragao`) e resumo copiável para WhatsApp,
+com parâmetros (`?c=jinx&a=lulu,malphite&o=leona&e=soraka,sona&p=muito-cc&r=dragao` — `a` = aliados, `e` = resto do time inimigo) e resumo copiável para WhatsApp com as duas equipes,
 e **leitura de print** da tela de carregamento com OCR no navegador
 (Tesseract.js sob demanda; precisa de internet na primeira leitura e sempre
 pede confirmação manual — limitação honesta: nomes estilizados podem falhar).

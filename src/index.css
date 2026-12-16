@@ -113,7 +113,7 @@ body {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
 }
 .progresso-item {
@@ -180,7 +180,7 @@ body {
   .layout .painel { display: none; }
   .layout .painel-ativo { display: block; }
   .progresso-item { flex-direction: column; gap: 4px; padding: 8px 2px; }
-  .progresso-rotulo { font-size: 0.78rem; line-height: 1.15; text-align: center; }
+  .progresso-rotulo { font-size: 0.72rem; line-height: 1.15; text-align: center; }
 }
 
 /* Desktop: escolhas à esquerda, build fixa à direita */
@@ -727,3 +727,90 @@ footer p { color: var(--texto-suave); font-size: 0.85rem; max-width: 42rem; marg
 .grade-time { max-height: min(42vh, 420px); }
 .cartao-campeao:disabled { opacity: 0.45; cursor: not-allowed; }
 .cartao-guia .filtros { margin: 0 0 12px; }
+
+/* ---------- Equipes 5v5 ---------- */
+.equipe-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+.slot-equipe {
+  min-height: 56px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  color: var(--texto);
+  font: inherit;
+  border: 1px solid var(--borda);
+  background: rgba(10, 20, 40, 0.6);
+  clip-path: var(--chanfro-pequeno);
+}
+.slot-equipe span { display: flex; flex-direction: column; min-width: 0; }
+.slot-equipe strong { line-height: 1.2; overflow-wrap: anywhere; }
+.slot-equipe small { color: var(--texto-suave); font-size: 0.76rem; line-height: 1.25; }
+.slot-principal {
+  border-color: var(--dourado);
+  background: linear-gradient(180deg, rgba(200, 155, 60, 0.16), rgba(10, 20, 40, 0.65));
+  box-shadow: inset 0 0 0 1px rgba(200, 170, 110, 0.45);
+}
+.slot-principal small { color: var(--dourado-claro); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+button.slot-escolhido { cursor: pointer; border-color: var(--hextech-escuro); }
+button.slot-escolhido:hover { filter: brightness(1.12); }
+.slot-vazio { border-style: dashed; opacity: 0.65; }
+
+.cartao-equipes {
+  padding: 14px;
+  border: 1px solid var(--dourado-escuro);
+  background: rgba(10, 20, 40, 0.6);
+  clip-path: var(--chanfro-pequeno);
+}
+.equipes-5v5 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.equipes-5v5 h4 {
+  margin: 0 0 8px;
+  font-family: var(--fonte-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dourado-claro);
+}
+.lista-equipe { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.membro-equipe {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 5px 8px;
+  border: 1px solid rgba(70, 55, 20, 0.7);
+  background: rgba(1, 10, 19, 0.45);
+  clip-path: var(--chanfro-pequeno);
+}
+.membro-equipe span { display: flex; flex-direction: column; min-width: 0; }
+.membro-equipe strong { line-height: 1.2; overflow-wrap: anywhere; }
+.membro-equipe small { color: var(--dourado-claro); font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.membro-destaque {
+  border-color: var(--dourado);
+  box-shadow: inset 0 0 0 1px rgba(200, 170, 110, 0.45);
+  background: linear-gradient(180deg, rgba(200, 155, 60, 0.14), rgba(1, 10, 19, 0.45));
+}
+.observacoes-equipe { margin-top: 14px; }
+.selo-observacao {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  padding: 2px 10px;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  vertical-align: 1px;
+}
+.selo-observacao-alerta { color: #ffd9d2; background: #6e2a22; }
+.selo-observacao-vantagem { color: var(--fundo); background: linear-gradient(160deg, #7ef0e2, var(--hextech)); }
+.selo-observacao-dica { color: var(--fundo); background: linear-gradient(160deg, var(--dourado-claro), var(--dourado)); }
+.acoes-detectado { flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 420px) {
+  .equipes-5v5 { gap: 9px; }
+  .membro-equipe { padding: 5px 6px; gap: 6px; }
+  .equipe-slots { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+}
