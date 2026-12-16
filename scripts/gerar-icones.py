@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Gera src/data/icones.json mapeando campeões/itens do Wild Rift para ícones
-oficiais da Riot: retratos de campeão da página oficial do Wild Rift
-(wildrift.leagueoflegends.com, imagens em cmsassets.rgpub.io) e ícones de
-item do Data Dragon (CDN público da Riot), por nome normalizado em pt-BR.
+"""Gera src/data/icones.json mapeando campeões/itens do Wild Rift para ícones:
+retratos de campeão da página oficial do Wild Rift
+(wildrift.leagueoflegends.com, imagens em cmsassets.rgpub.io), ícones de
+item do Data Dragon (CDN público da Riot), por nome normalizado em pt-BR, e
+— só para itens exclusivos do WR sem fonte oficial pública — ícones do
+WildRift Alpha (fonte de referência do projeto), conferidos item a item
+contra uma segunda fonte (Wild Rift Meta) em 2026-12-16.
 
 Uso: python3 scripts/gerar-icones.py
-Não baixa nenhuma arte: o app faz hotlink ao CDN oficial e o service worker
+Não baixa nenhuma arte: o app faz hotlink às fontes e o service worker
 cacheia as imagens já vistas. Sem correspondência confiável, o campeão/item
 fica fora do mapa e a interface usa o fallback (inicial em losango).
 """
@@ -28,6 +31,17 @@ APELIDOS_ITEM = {
     "botas-galvanizadas": "3047",       # "Botas Galvanizadas de Aço"
     "lembrancas-de-dominik": "3036",    # "Lembranças do Lorde Dominik"
     "cinzas-predestinadas": "2508",     # Fated Ashes / "Cinzas do Destino" no PC
+    "botas-de-agilidade": "3006",       # Grevas do Berserker (Berserker's Greaves)
+}
+# Itens exclusivos do Wild Rift sem ícone em fonte oficial pública: ícone do
+# WildRift Alpha (wildriftalpha.com, referência do projeto), verificado por
+# curl (200 image/webp 112x112, hotlink permitido) e conferido visualmente
+# contra o mesmo ícone no Wild Rift Meta em 2026-12-16. Nunca adicione
+# palpite aqui: só item cuja página da fonte nomeia o item em inglês.
+ICONES_EXTERNOS_ITEM = {
+    "eco-harmonico": "https://www.wildriftalpha.com/images/items/wr/2155.webp",        # Harmonic Echo
+    "orbe-infinito": "https://www.wildriftalpha.com/images/items/wr/2158.webp",        # Infinity Orb
+    "tridente-das-oceanides": "https://www.wildriftalpha.com/images/items/wr/2170.webp",  # Oceanid's Trident
 }
 # Slug da página oficial do WR -> id nosso, quando difere.
 APELIDOS_SLUG_WR = {"nunu-and-willump": "nunu-willump"}
@@ -99,6 +113,8 @@ def main():
             escolhido = opcoes[0][0] if opcoes else None
         if escolhido and escolhido in itens_dd:
             itens[item_id] = f"{base}/img/item/{itens_dd[escolhido]['image']['full']}"
+        elif item_id in ICONES_EXTERNOS_ITEM:
+            itens[item_id] = ICONES_EXTERNOS_ITEM[item_id]
         else:
             sem_icone_i.append(item["nome"])
 
@@ -110,7 +126,7 @@ def main():
     }
 
     saida = {
-        "fonte": "Retratos de campeão da página oficial do Wild Rift (cmsassets.rgpub.io) e ícones de item do Data Dragon (ddragon.leagueoflegends.com), hotlink aos CDNs oficiais da Riot — nenhuma arte é redistribuída neste repositório.",
+        "fonte": "Retratos de campeão da página oficial do Wild Rift (cmsassets.rgpub.io), ícones de item do Data Dragon (ddragon.leagueoflegends.com) e, para 3 itens exclusivos do WR sem fonte oficial pública, ícones do WildRift Alpha (wildriftalpha.com) conferidos contra o Wild Rift Meta — hotlink às fontes, nenhuma arte é redistribuída neste repositório.",
         "versaoDataDragon": versao,
         "campeoes": campeoes,
         "itens": itens,

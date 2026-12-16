@@ -224,7 +224,7 @@ ITENS = {
  "medalhao-dos-solari-de-ferro": ("Medalhão dos Solari de Ferro", "Escudo para todo o time perto de você."),
  "convergencia-de-zeke": ("Convergência de Zeke", "Sua ult deixa um aliado causando dano extra."),
  "juramento-do-cavaleiro": ("Juramento do Cavaleiro", "Você absorve parte do dano do aliado protegido."),
- "botas-de-agilidade": ("Botas de Agilidade", "Anda e bate mais rápido."),
+ "botas-de-agilidade": ("Grevas do Berserker", "Anda e bate mais rápido; ataques recuperam um pouco de vida."),
  "passos-de-mercurio": ("Passos de Mercúrio", "Defesa mágica e sai mais rápido de stun/lentidão."),
  "botas-galvanizadas": ("Botas Galvanizadas", "Armadura contra dano físico e ataques básicos."),
  "botas-ionianas-da-lucidez": ("Botas Ionianas da Lucidez", "Habilidades voltam mais rápido."),

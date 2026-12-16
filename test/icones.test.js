@@ -16,10 +16,16 @@ const URL_DDRAGON = new RegExp(
 const URL_WR =
   /^https:\/\/cmsassets\.rgpub\.io\/sanity\/images\/dsfx7636\/[a-z_]+\/[a-f0-9]+-285x32[0-9]\.jpg\?accountingTag=WR$/;
 
-test("ícones: URLs só dos CDNs oficiais da Riot (WR + Data Dragon)", () => {
+// Itens exclusivos do WR sem fonte oficial pública: WildRift Alpha,
+// conferidos contra o Wild Rift Meta (2026-12-16). Só estes três arquivos.
+const URL_ALPHA =
+  /^https:\/\/www\.wildriftalpha\.com\/images\/items\/wr\/(2155|2158|2170)\.webp$/;
+
+test("ícones: URLs só das fontes aprovadas (Riot oficial + WildRift Alpha)", () => {
   for (const url of Object.values(icones.campeoes)) assert.match(url, URL_WR);
-  for (const url of [...Object.values(icones.itens), ...Object.values(icones.emergencia)]) {
-    assert.match(url, URL_DDRAGON);
+  for (const url of Object.values(icones.emergencia)) assert.match(url, URL_DDRAGON);
+  for (const url of Object.values(icones.itens)) {
+    assert.ok(URL_DDRAGON.test(url) || URL_ALPHA.test(url), url);
   }
 });
 
@@ -37,7 +43,7 @@ test("ícones: cobertura alta e fallback explícito, sem id desconhecido", () =>
     dados.itens ? Object.keys(dados.itens).length : 0,
   );
   assert.equal(Object.keys(icones.campeoes).length, dados.campeoes.length);
-  assert.ok(Object.keys(icones.itens).length >= 60);
+  assert.equal(Object.keys(icones.itens).length, Object.keys(dados.itens).length);
 });
 
 test("ícones: apelidos conferidos apontam para o arquivo certo", () => {
@@ -48,8 +54,11 @@ test("ícones: apelidos conferidos apontam para o arquivo certo", () => {
   // Norra é exclusiva do Wild Rift: retrato oficial da página do WR.
   assert.match(icones.campeoes.norra, URL_WR);
   assert.ok(icones.itens["cinzas-predestinadas"].endsWith("/item/2508.png"));
-  // Itens só do WR sem fonte oficial pública: fallback, nunca ícone errado.
-  for (const nome of ["Botas de Agilidade", "Eco Harmônico", "Orbe Infinito", "Tridente das Oceânides"]) {
-    assert.ok(icones.semIcone.itens.includes(nome), nome);
-  }
+  // Grevas do Berserker: ícone oficial do Data Dragon.
+  assert.ok(icones.itens["botas-de-agilidade"].endsWith("/item/3006.png"));
+  // Exclusivos do WR via WildRift Alpha, conferidos contra o Wild Rift Meta.
+  assert.match(icones.itens["eco-harmonico"], /\/2155\.webp$/);
+  assert.match(icones.itens["orbe-infinito"], /\/2158\.webp$/);
+  assert.match(icones.itens["tridente-das-oceanides"], /\/2170\.webp$/);
+  assert.deepEqual(icones.semIcone, { campeoes: [], itens: [] });
 });

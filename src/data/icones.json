@@ -149,7 +149,7 @@
   "muito-ap": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1057.png",
   "muito-cc": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1001.png"
  },
- "fonte": "Retratos de campeão da página oficial do Wild Rift (cmsassets.rgpub.io) e ícones de item do Data Dragon (ddragon.leagueoflegends.com), hotlink aos CDNs oficiais da Riot — nenhuma arte é redistribuída neste repositório.",
+ "fonte": "Retratos de campeão da página oficial do Wild Rift (cmsassets.rgpub.io), ícones de item do Data Dragon (ddragon.leagueoflegends.com) e, para 3 itens exclusivos do WR sem fonte oficial pública, ícones do WildRift Alpha (wildriftalpha.com) conferidos contra o Wild Rift Meta — hotlink às fontes, nenhuma arte é redistribuída neste repositório.",
  "itens": {
   "ampulheta-de-zhonya": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3157.png",
   "anjo-guardiao": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3026.png",
@@ -159,6 +159,7 @@
   "armadura-de-warmog": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3083.png",
   "bencao-de-mikael": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3222.png",
   "botas-da-rapidez": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3009.png",
+  "botas-de-agilidade": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3006.png",
   "botas-do-feiticeiro": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3020.png",
   "botas-galvanizadas": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3047.png",
   "botas-ionianas-da-lucidez": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3158.png",
@@ -179,6 +180,7 @@
   "desespero-eterno": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2502.png",
   "eclipse": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6692.png",
   "eco-de-luden": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6655.png",
+  "eco-harmonico": "https://www.wildriftalpha.com/images/items/wr/2155.webp",
   "ecos-de-helia": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6620.png",
   "egide-de-fogo-solar": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3068.png",
   "espada-do-rei-destruido": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3153.png",
@@ -198,6 +200,7 @@
   "mata-craquens": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6672.png",
   "medalhao-dos-solari-de-ferro": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3190.png",
   "morellonomicon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3165.png",
+  "orbe-infinito": "https://www.wildriftalpha.com/images/items/wr/2158.webp",
   "passos-de-mercurio": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3111.png",
   "placa-gargolitica": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/663193.png",
   "presa-da-serpente": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6695.png",
@@ -209,18 +212,14 @@
   "serrespada-quimiopunk": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6609.png",
   "sinal-de-sterak": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3053.png",
   "tormento-de-liandry": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png",
+  "tridente-das-oceanides": "https://www.wildriftalpha.com/images/items/wr/2170.webp",
   "turibulo-ardente": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3504.png",
   "veu-da-banshee": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3102.png",
   "virtude-radiante": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6667.png"
  },
  "semIcone": {
   "campeoes": [],
-  "itens": [
-   "Botas de Agilidade",
-   "Eco Harmônico",
-   "Orbe Infinito",
-   "Tridente das Oceânides"
-  ]
+  "itens": []
  },
  "versaoDataDragon": "16.24.1"
 }

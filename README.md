@@ -116,16 +116,21 @@ Os retratos de campeão vêm por **hotlink da página oficial do Wild Rift**
 (`wildrift.leagueoflegends.com`, imagens em `cmsassets.rgpub.io`) — os
 **144/144 campeões**, incluindo exclusivos como a Norra — e os ícones de
 item do **Data Dragon** (`ddragon.leagueoflegends.com`), o CDN público de
-assets da Riot: **61/65 itens**. Nenhuma arte é baixada ou redistribuída
-neste repositório, e o service worker cacheia as imagens já vistas para uso
-offline. As políticas da Riot para desenvolvedores listam o Data Dragon entre
-os assets que podem ser usados em produtos de fã; o projeto é gratuito, sem
+assets da Riot. Nenhuma arte é baixada ou redistribuída neste repositório,
+e o service worker cacheia as imagens já vistas para uso offline. As
+políticas da Riot para desenvolvedores listam o Data Dragon entre os assets
+que podem ser usados em produtos de fã; o projeto é gratuito, sem
 monetização, e mantém o aviso de não-afiliação. O mapeamento é gerado por
-`scripts/gerar-icones.py` (versão do Data Dragon fixada). Quatro itens só do
-Wild Rift (Botas de Agilidade, Eco Harmônico, Orbe Infinito e Tridente das
-Oceânides) não têm ícone em fonte oficial pública — as notas de patch
-oficiais citam itens só em texto — então a interface mostra a inicial em
-losango, nunca um ícone errado.
+`scripts/gerar-icones.py` (versão do Data Dragon fixada).
+
+Três itens exclusivos do Wild Rift sem ícone em fonte oficial pública —
+Eco Harmônico (Harmonic Echo), Orbe Infinito (Infinity Orb) e Tridente das
+Oceânides (Oceanid's Trident) — usam, com autorização da autora do projeto,
+o ícone do **WildRift Alpha** (`wildriftalpha.com`, fonte de referência do
+projeto) por hotlink, conferido visualmente contra o mesmo ícone no Wild
+Rift Meta em 2026-12-16 (URLs verificadas: 200 `image/webp` 112×112,
+hotlink permitido). Com isso são **65/65 itens** com ícone; a inicial em
+losango continua como fallback automático se alguma imagem falhar.
 
 ## Acessibilidade
 
