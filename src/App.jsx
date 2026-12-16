@@ -44,13 +44,13 @@ const IconeCampeao = ({ campeao, tamanho }) => (
 );
 
 const PASSOS = [
-  { numero: 1, rotulo: "Campeão" },
-  { numero: 2, rotulo: "Rota" },
-  { numero: 3, rotulo: "Equipe" },
-  { numero: 4, rotulo: "Adversário" },
-  { numero: 5, rotulo: "Inimigos" },
-  { numero: 6, rotulo: "Problemas" },
-  { numero: 7, rotulo: "Build" },
+  { numero: 1, rotulo: "Seu campeão", curto: "Você" },
+  { numero: 2, rotulo: "Rota", curto: "Rota" },
+  { numero: 3, rotulo: "Sua equipe", curto: "Time" },
+  { numero: 4, rotulo: "Adversário de rota", curto: "Rival" },
+  { numero: 5, rotulo: "Equipe adversária", curto: "Rivais" },
+  { numero: 6, rotulo: "Problemas da partida", curto: "Problemas" },
+  { numero: 7, rotulo: "Sua build", curto: "Build" },
 ];
 
 
@@ -347,7 +347,7 @@ function ModoRapido({ campeaoId, oponenteId, aoCampeao, aoOponente, prioritarios
   return (
     <section className="painel painel-rapido" aria-labelledby="rapido-titulo">
       <div className="painel-cabecalho">
-        <h2 id="rapido-titulo">⚡ Modo rápido</h2>
+        <h2 id="rapido-titulo">⚡ Rápido</h2>
         <span className="opcional">2 escolhas e pronto</span>
       </div>
       <p className="ajuda">
@@ -712,13 +712,13 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
 
           <div className="acoes-build">
             <button type="button" className="filtro" aria-pressed={favorito} onClick={aoFavoritar}>
-              {favorito ? "★ Favoritada" : "☆ Favoritar build"}
+              {favorito ? "★ Favoritada" : "☆ Favoritar"}
             </button>
-            <button type="button" className="filtro" onClick={aoCompartilhar}>
-              {copiado ? "✓ Resumo copiado" : "Copiar resumo p/ WhatsApp"}
+            <button type="button" className="filtro" onClick={aoCompartilhar} aria-label="Copiar resumo para WhatsApp">
+              {copiado ? "✓ Copiado" : "WhatsApp"}
             </button>
             <button type="button" className="filtro" aria-pressed={perdendoLane} onClick={aoAlternarPerdendo}>
-              Estou perdendo a lane: {perdendoLane ? "ligado" : "desligado"}
+              Perdendo: {perdendoLane ? "sim" : "não"}
             </button>
           </div>
 
@@ -911,7 +911,7 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
                 ? "Build completa! 🎉 Agora é jogar junto com o time."
                 : progresso.feitos > 0
                   ? `${progresso.feitos} de ${progresso.total} itens comprados. Próximo: ${progresso.proximo.nome}.`
-                  : "Comprou um item na loja? Marque “Comprei esse” e o app mostra o próximo."}
+                  : "Marque “Comprei esse” ao comprar na loja."}
             </p>
             <div
               className="barra-progresso" role="progressbar"
@@ -965,14 +965,17 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
                     </p>
                   )}
                   {iniciante && (
-                    <p className="justificativa exemplo-item">
-                      <TextoComGlossario texto={exemploDoItem(passo, {
-                        campeao: resultado.campeao,
-                        oponente: resultado.oponente,
-                        aliados: resultado.equipe.aliados,
-                        inimigos: resultado.composicao.inimigos,
-                      })} />
-                    </p>
+                    <details className="exemplo-detalhes">
+                      <summary>Exemplo nesta partida</summary>
+                      <p className="justificativa exemplo-item">
+                        <TextoComGlossario texto={exemploDoItem(passo, {
+                          campeao: resultado.campeao,
+                          oponente: resultado.oponente,
+                          aliados: resultado.equipe.aliados,
+                          inimigos: resultado.composicao.inimigos,
+                        })} />
+                      </p>
+                    </details>
                   )}
                   <button
                     type="button"
@@ -998,8 +1001,10 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
             </p>
           </div>
 
-          <div className="bloco-dicas cartao-ouro">
-            <h3>Quanto custa a build</h3>
+          <details className="bloco-dicas cartao-ouro">
+            <summary className="resumo-recolhivel">
+              Custo da build: {formatarOuro(resultado.totalBuild)} · quanto ouro tenho?
+            </summary>
             <p className="ajuda">
               <strong>Total: {formatarOuro(resultado.totalBuild)}</strong>
               {resultado.itensSemPreco > 0 &&
@@ -1054,7 +1059,7 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
                 </p>
               </div>
             )}
-          </div>
+          </details>
 
           </>)}
           {aba === "dicas" && resultado.guiaRota && (
@@ -1254,7 +1259,10 @@ export default function App() {
   const [copiado, setCopiado] = useState(false);
   const [favoritos, setFavoritos] = useState(() => lerLocal("buildcerta.favoritos", []));
   const [historico, setHistorico] = useState(() => lerLocal("buildcerta.historico", []));
-  const [passoAtual, setPassoAtual] = useState(1);
+  // Link compartilhado (com campeão) abre direto na build pronta.
+  const [passoAtual, setPassoAtual] = useState(campeaoInicial ? 7 : 1);
+  const [tela, setTela] = useState(params.get("tela") === "ferramentas" ? "ferramentas" : "build");
+  const [ajustesAbertos, setAjustesAbertos] = useState(false);
   const [modoRapido, setModoRapido] = useState(false);
   const [recentes, setRecentes] = useState(() => lerLocal("buildcerta.recentes", []));
   const [compradosPorBuild, setCompradosPorBuild] = useState(() => lerLocal("buildcerta.comprados", {}));
@@ -1460,7 +1468,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="topo">
-        <div className="topo-texto">
+        <div className="topo-linha">
           <div className="topo-marca">
             <span className="emblema" aria-hidden="true">
               <svg viewBox="0 0 48 48" role="presentation">
@@ -1470,90 +1478,89 @@ export default function App() {
             </span>
             <div>
               <h1>BuildCerta <span>WR</span></h1>
-              <p className="topo-slogan">A build certa para cada partida</p>
+              <p className="topo-sub">Patch {dados.patch} · {dados.campeoes.length} campeões</p>
             </div>
           </div>
-          <p>
-            Não sabe o que comprar? Escolha seu campeão, monte as duas equipes
-            (5 contra 5) e a gente monta a build explicando o porquê de cada item.
-          </p>
-          <p className="topo-meta">
-            <span className="meta-chip">Patch {dados.patch}</span>
-            <span className="meta-chip">{dados.campeoes.length} campeões</span>
-            <span className="meta-chip">Todas as rotas</span>
-            <span className="meta-chip">Modo iniciante</span>
-          </p>
-          <div className="seletor-modo">
-            <span className="rotulo-busca" id="rotulo-modo">Modo de jogo</span>
-            <div className="filtros" role="group" aria-labelledby="rotulo-modo">
-              {MODOS_JOGO.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  className="filtro"
-                  aria-pressed={modoId === m.id}
-                  onClick={() => setModoId(m.id)}
-                >
-                  {m.rotulo}
-                </button>
-              ))}
-            </div>
-            <p className="ajuda" aria-live="polite">
-              {MODOS_JOGO.find((m) => m.id === modoId)?.descricao}
-            </p>
-          </div>
+          <button
+            type="button" className="filtro botao-ajustes"
+            aria-expanded={ajustesAbertos}
+            onClick={() => setAjustesAbertos(!ajustesAbertos)}
+          >
+            ⚙ Ajustes
+          </button>
         </div>
-        <div className="controles-topo">
+
+        <div className="topo-acoes">
+          <nav className="nav-telas" aria-label="Áreas do app">
+            <button
+              type="button" aria-current={tela === "build" ? "page" : undefined}
+              className="nav-tela" data-ativa={tela === "build"}
+              onClick={() => setTela("build")}
+            >
+              Montar build
+            </button>
+            <button
+              type="button" aria-current={tela === "ferramentas" ? "page" : undefined}
+              className="nav-tela" data-ativa={tela === "ferramentas"}
+              onClick={() => setTela("ferramentas")}
+            >
+              Ferramentas
+            </button>
+          </nav>
           <button
             type="button" className="filtro filtro-rapido"
             aria-pressed={modoRapido}
-            onClick={() => setModoRapido(!modoRapido)}
+            onClick={() => { setTela("build"); setModoRapido(!modoRapido); }}
           >
-            ⚡ Modo rápido
-            <small>campeão + adversário → build</small>
+            ⚡ Rápido
           </button>
-          <div className="controle-acessibilidade" role="group" aria-label="Tamanho da fonte">
-            <span className="rotulo-busca">Fonte</span>
-            <div className="filtros">
-              {[
-                { id: "normal", rotulo: "A" },
-                { id: "grande", rotulo: "A+" },
-                { id: "muito-grande", rotulo: "A++" },
-              ].map((f) => (
-                <button
-                  key={f.id} type="button" className="filtro"
-                  aria-pressed={preferencias.fonte === f.id}
-                  aria-label={`Fonte ${f.id.replace("-", " ")}`}
-                  onClick={() => setPreferencias({ ...preferencias, fonte: f.id })}
-                >
-                  {f.rotulo}
-                </button>
-              ))}
-            </div>
-          </div>
-          <button
-            type="button" className="filtro"
-            aria-pressed={preferencias.tema === "claro"}
-            onClick={() => setPreferencias({
-              ...preferencias,
-              tema: preferencias.tema === "claro" ? "escuro" : "claro",
-            })}
-          >
-            {preferencias.tema === "claro" ? "🌙 Modo escuro" : "☀️ Modo claro"}
-          </button>
-        <button
-          type="button"
-          className="filtro filtro-iniciante"
-          aria-pressed={iniciante}
-          onClick={() => setIniciante(!iniciante)}
-        >
-          Modo iniciante: {iniciante ? "ligado" : "desligado"}
-          <small>{iniciante ? "explicações completas" : "só a build"}</small>
-        </button>
         </div>
+
+        {ajustesAbertos && (
+          <div className="painel-ajustes">
+            <div className="controle-acessibilidade" role="group" aria-label="Tamanho da fonte">
+              <span className="rotulo-busca">Fonte</span>
+              <div className="filtros">
+                {[
+                  { id: "normal", rotulo: "A" },
+                  { id: "grande", rotulo: "A+" },
+                  { id: "muito-grande", rotulo: "A++" },
+                ].map((f) => (
+                  <button
+                    key={f.id} type="button" className="filtro"
+                    aria-pressed={preferencias.fonte === f.id}
+                    aria-label={`Fonte ${f.id.replace("-", " ")}`}
+                    onClick={() => setPreferencias({ ...preferencias, fonte: f.id })}
+                  >
+                    {f.rotulo}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <button
+              type="button" className="filtro"
+              aria-pressed={preferencias.tema === "claro"}
+              onClick={() => setPreferencias({
+                ...preferencias,
+                tema: preferencias.tema === "claro" ? "escuro" : "claro",
+              })}
+            >
+              {preferencias.tema === "claro" ? "🌙 Modo escuro" : "☀️ Modo claro"}
+            </button>
+            <button
+              type="button"
+              className="filtro filtro-iniciante"
+              aria-pressed={iniciante}
+              onClick={() => setIniciante(!iniciante)}
+            >
+              Modo iniciante: {iniciante ? "ligado" : "desligado"}
+              <small>{iniciante ? "explicações completas" : "só a build"}</small>
+            </button>
+          </div>
+        )}
       </header>
 
-      {modoRapido && (
+      {tela === "build" && modoRapido && (
         <ModoRapido
           campeaoId={campeaoId}
           oponenteId={oponenteId}
@@ -1565,6 +1572,87 @@ export default function App() {
       )}
 
       <div ref={topoRef} className="area-trabalho">
+        {tela === "ferramentas" ? (
+          <section className="ferramentas" aria-label="Ferramentas">
+            <p className="ajuda ferramentas-intro">
+              Apoio para a partida, fora do caminho da build: print da tela de
+              carregamento, builds salvas, temporizadores, frases, glossário e instalação.
+            </p>
+        {(favoritos.length > 0 || historico.length > 0) && (
+          <details className="painel painel-salvas">
+            <summary>Builds salvas e recentes</summary>
+            {favoritos.length > 0 && (
+              <>
+                <h3>★ Favoritas</h3>
+                <div className="lista-salvas">
+                  {favoritos.map((f) => (
+                    <button key={f.chave} type="button" className="filtro filtro-build" onClick={() => aplicarBuild(f)}>
+                      <Icone src={icones.campeoes[f.campeaoId]} nome={nomeCampeao(f.campeaoId)} tamanho="pequeno" />
+                      {nomeCampeao(f.campeaoId)}
+                      {f.oponenteId ? ` × ${nomeCampeao(f.oponenteId)}` : ""}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            {historico.length > 0 && (
+              <>
+                <h3>Recentes</h3>
+                <div className="lista-salvas">
+                  {historico.map((h) => (
+                    <button key={h.chave} type="button" className="filtro filtro-build" onClick={() => aplicarBuild(h)}>
+                      <Icone src={icones.campeoes[h.campeaoId]} nome={nomeCampeao(h.campeaoId)} tamanho="pequeno" />
+                      {nomeCampeao(h.campeaoId)}
+                      {h.oponenteId ? ` × ${nomeCampeao(h.oponenteId)}` : ""}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </details>
+        )}
+
+        <LeituraPrint
+          aoEscolher={(id, destino) => { setTela("build");
+            if (destino === "eu") { selecionarCampeao(id); setPassoAtual(2); }
+            else if (destino === "aliado") {
+              if (id !== campeaoId && id !== oponenteId && !inimigosIds.includes(id) && !aliadosIds.includes(id)) {
+                alternarAliado(id);
+              }
+              setPassoAtual(3);
+            } else if (destino === "inimigo") {
+              if (id !== campeaoId && id !== oponenteId && !aliadosIds.includes(id) && !inimigosIds.includes(id)) {
+                alternarInimigo(id);
+              }
+              setPassoAtual(5);
+            } else { selecionarOponente(id); setPassoAtual(6); }
+          }}
+        />
+
+        <Temporizadores />
+        <FrasesChat />
+        <Glossario />
+        <InstalarApp />
+          </section>
+        ) : (
+          <>
+        <div className="linha-modo">
+          <span className="rotulo-busca" id="rotulo-modo">Modo</span>
+          <div className="filtros filtros-modo" role="group" aria-labelledby="rotulo-modo">
+            {MODOS_JOGO.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                className="filtro"
+                title={m.descricao}
+                aria-pressed={modoId === m.id}
+                onClick={() => setModoId(m.id)}
+              >
+                {m.id === "aram" ? "ARAM" : m.rotulo}
+              </button>
+            ))}
+          </div>
+        </div>
         <nav className="progresso" aria-label="Etapas">
           <ol>
             {PASSOS.map((p) => {
@@ -1580,6 +1668,7 @@ export default function App() {
                   <button
                     type="button"
                     className="progresso-item"
+                    aria-label={`Passo ${p.numero}: ${p.rotulo}`}
                     aria-current={passoAtual === p.numero ? "step" : undefined}
                     data-ativo={passoAtual === p.numero}
                     data-concluido={Boolean(concluido)}
@@ -1588,7 +1677,7 @@ export default function App() {
                     <span className="progresso-numero" aria-hidden="true">
                       {concluido && passoAtual !== p.numero ? "✓" : p.numero}
                     </span>
-                    <span className="progresso-rotulo">{p.rotulo}</span>
+                    <span className="progresso-rotulo">{p.curto}</span>
                   </button>
                 </li>
               );
@@ -1751,62 +1840,6 @@ export default function App() {
           </div>
         </main>
 
-        {(favoritos.length > 0 || historico.length > 0) && (
-          <details className="painel painel-salvas">
-            <summary>Builds salvas e recentes</summary>
-            {favoritos.length > 0 && (
-              <>
-                <h3>★ Favoritas</h3>
-                <div className="lista-salvas">
-                  {favoritos.map((f) => (
-                    <button key={f.chave} type="button" className="filtro filtro-build" onClick={() => aplicarBuild(f)}>
-                      <Icone src={icones.campeoes[f.campeaoId]} nome={nomeCampeao(f.campeaoId)} tamanho="pequeno" />
-                      {nomeCampeao(f.campeaoId)}
-                      {f.oponenteId ? ` × ${nomeCampeao(f.oponenteId)}` : ""}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-            {historico.length > 0 && (
-              <>
-                <h3>Recentes</h3>
-                <div className="lista-salvas">
-                  {historico.map((h) => (
-                    <button key={h.chave} type="button" className="filtro filtro-build" onClick={() => aplicarBuild(h)}>
-                      <Icone src={icones.campeoes[h.campeaoId]} nome={nomeCampeao(h.campeaoId)} tamanho="pequeno" />
-                      {nomeCampeao(h.campeaoId)}
-                      {h.oponenteId ? ` × ${nomeCampeao(h.oponenteId)}` : ""}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </details>
-        )}
-
-        <LeituraPrint
-          aoEscolher={(id, destino) => {
-            if (destino === "eu") { selecionarCampeao(id); setPassoAtual(2); }
-            else if (destino === "aliado") {
-              if (id !== campeaoId && id !== oponenteId && !inimigosIds.includes(id) && !aliadosIds.includes(id)) {
-                alternarAliado(id);
-              }
-              setPassoAtual(3);
-            } else if (destino === "inimigo") {
-              if (id !== campeaoId && id !== oponenteId && !aliadosIds.includes(id) && !inimigosIds.includes(id)) {
-                alternarInimigo(id);
-              }
-              setPassoAtual(5);
-            } else { selecionarOponente(id); setPassoAtual(6); }
-          }}
-        />
-
-        <Temporizadores />
-        <FrasesChat />
-        <Glossario />
-        <InstalarApp />
-
         <div className="navegacao-passos">
           <button
             type="button"
@@ -1835,6 +1868,8 @@ export default function App() {
             </button>
           )}
         </div>
+          </>
+        )}
       </div>
 
       <footer>

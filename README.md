@@ -58,9 +58,17 @@ marcados como "resposta" com justificativa, e **modo iniciante** (ligado por
 padrão) com explicação de cada item e de cada termo (CC, AP, burst, anti-cura…).
 
 Layout responsivo com direção de arte hextech (molduras douradas chanfradas,
-brilhos e profundidade, Cinzel nos títulos): no **celular**, fluxo em etapas
-(um passo por tela, barra de progresso e resumo das escolhas fixos,
-voltar/continuar); no **desktop**, escolhas à esquerda e build fixa à direita.
+brilhos e profundidade, Cinzel nos títulos), simplificado em 2026-12-16 após
+auditoria visual (screenshots 390px/1280px): **topo enxuto** (marca,
+**Montar build | Ferramentas**, modo rápido e **Ajustes** escondendo fonte,
+tema e modo iniciante), modo de jogo em uma linha compacta e etapas com
+rótulos curtos. No **celular**, a grade de campeões já aparece na primeira
+tela e cada passo é uma tela; no **desktop**, escolhas à esquerda e build
+fixa à direita. O secundário saiu do caminho principal: leitura de print,
+builds salvas, temporizadores, frases, glossário e instalação vivem na aba
+**Ferramentas** (`?tela=ferramentas`); no resultado, exemplo de cada item e
+custo/ouro são recolhíveis. Link compartilhado com campeão abre direto na
+build pronta.
 
 **Experiência na partida** (2026-12-16): **modo rápido** (campeão + adversário
 → build direto, sem as 7 etapas), **busca por apelido** (MF, mumu, gata, tf…
