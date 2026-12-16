@@ -29,11 +29,17 @@ Layout responsivo: no **celular**, fluxo em etapas (um passo por tela, barra de
 progresso e resumo das escolhas fixos, voltar/continuar); no **desktop**,
 escolhas à esquerda e build fixa à direita.
 
-Extras: cartão **"conheça o adversário"** (perigos em linguagem simples),
+Extras: **composição inimiga inteira** (adicione o resto do time inimigo até
+5 campeões; problemas repetidos no time todo — cura, escudo, tanque, CC, dano
+mágico, explosão — ajustam os situacionais com explicação de quem traz cada
+um), **preços dos itens e total da build** com campo "quanto ouro você tem"
+mostrando o que já dá para fechar na ordem e quanto falta para o próximo,
+**guia rápido de rota** (quando avançar/recuar e objetivos, por função),
+cartão **"conheça o adversário"** (perigos em linguagem simples),
 modo **"estou perdendo a lane"** (compras baratas de sobrevivência),
 **runas/feitiços** e **ordem de habilidades** por arquétipo (a validar),
 **favoritos e histórico** no aparelho (localStorage), **compartilhar** por link
-com parâmetros (`?c=jinx&o=leona&p=muito-cc`) e resumo copiável para WhatsApp,
+com parâmetros (`?c=jinx&o=leona&e=soraka,sona&p=muito-cc&r=dragao`) e resumo copiável para WhatsApp,
 e **leitura de print** da tela de carregamento com OCR no navegador
 (Tesseract.js sob demanda; precisa de internet na primeira leitura e sempre
 pede confirmação manual — limitação honesta: nomes estilizados podem falhar).
@@ -73,6 +79,14 @@ Fonte: https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-pa
   https://www.wildriftalpha.com/champions · https://gamgem.com/wild-rift/champions
 - Itens e nomes em pt-BR:
   https://www.wildriftmeta.com/pt-br/items/ · https://wildriftcore.com/pt-br/items/
+- Preços (ouro) dos itens, patch 7.3h: páginas de itens da WildRift Alpha
+  (https://www.wildriftalpha.com/items), cruzadas com o catálogo pt-BR do
+  WR-Meta. **64/65 itens com preço confirmado**; só "Botas da Rapidez" ficou
+  sem preço — não existe correspondente na loja atual do Wild Rift (item fora
+  das builds, mantido no catálogo com "preço a conferir"). Nomes pt-BR
+  atualizados conforme a loja: Botas de Mana (bota de mago atual), Clivador
+  Negro, A Sedenta por Sangue, Serrespada Quimiotéc, Orbe do Infinito,
+  Cinzas do Destino.
 
 ### A validar jogando (Larissa + namorada)
 
@@ -141,6 +155,4 @@ respeito a `prefers-reduced-motion`, busca com rótulo e contagem anunciada.
 ## Próximas fases (plano)
 
 - Núcleos específicos para os campeões mais jogados (a partir do uso real).
-- Composição inimiga completa (5 adversários) com inferência somada.
-- Leitura de print da tela de carregamento (com confirmação manual).
 - Runas e feitiços de invocador situacionais.

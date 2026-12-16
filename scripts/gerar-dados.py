@@ -170,7 +170,7 @@ ITENS = {
  "canhao-fumegante": ("Canhão Fumegante", "Alcance extra de vez em quando: bate de mais longe, mais seguro."),
  "gume-do-infinito": ("Gume do Infinito", "Seus acertos críticos (dano extra sorteado) ficam muito mais fortes."),
  "dancarina-fantasma": ("Dançarina Fantasma", "Bate mais rápido e anda mais rápido: bom para fugir e perseguir."),
- "sedenta-por-sangue": ("Sedenta por Sangue", "Roubo de vida: parte do dano que você causa volta como vida sua."),
+ "sedenta-por-sangue": ("A Sedenta por Sangue", "Roubo de vida: parte do dano que você causa volta como vida sua."),
  "espada-do-rei-destruido": ("Espada do Rei Destruído", "Dano baseado na vida do alvo: derrete quem tem muita vida."),
  "lembrancas-de-dominik": ("Lembranças de Dominik", "Penetração de armadura: ignora parte da defesa física inimiga."),
  "lembrete-mortal": ("Lembrete Mortal", "Corta a cura inimiga pela metade (Feridas Dolorosas) e penetra armadura."),
@@ -184,13 +184,13 @@ ITENS = {
  "lamina-fantasma-de-youmuu": ("Lâmina Fantasma de Youmuu", "Letalidade (ignora armadura de alvo frágil) e velocidade para caçar."),
  "eclipse": ("Eclipse", "Dano + escudo ao acertar o mesmo alvo duas vezes."),
  "rancor-de-serylda": ("Rancor de Serylda", "Penetração de armadura e lentidão nas habilidades."),
- "cutelo-negro": ("Cutelo Negro", "Cada golpe reduz a armadura do alvo: ótimo contra tanque e para o time."),
+ "cutelo-negro": ("Clivador Negro", "Cada golpe reduz a armadura do alvo: ótimo contra tanque e para o time."),
  "ruptor-divino": ("Ruptor Divino", "Depois de habilidade, o próximo ataque causa dano baseado na vida do alvo e te cura."),
  "lanca-de-shojin": ("Lança de Shojin", "Suas habilidades voltam mais rápido durante a luta."),
  "sinal-de-sterak": ("Sinal de Sterak", "Escudo grande quando sua vida cai: sobrevive ao foco inimigo."),
  "lamina-da-furia-de-guinsoo": ("Lâmina da Fúria de Guinsoo", "Ataques cada vez mais rápidos com dano extra a cada golpe."),
  "limite-da-razao": ("Limite da Razão", "Defesa mágica + velocidade de ataque e dano mágico nos ataques."),
- "serrespada-quimiopunk": ("Serrespada Quimiopunk", "Corta a cura inimiga pela metade ao causar dano físico."),
+ "serrespada-quimiopunk": ("Serrespada Quimiotéc", "Corta a cura inimiga pela metade ao causar dano físico."),
  "eco-de-luden": ("Eco de Luden", "Sua habilidade explode com dano extra em área."),
  "capuz-da-morte-de-rabadon": ("Capuz da Morte de Rabadon", "Aumenta todo o seu poder mágico de uma vez."),
  "cajado-do-vazio": ("Cajado do Vazio", "Penetração mágica: ignora parte da defesa mágica inimiga."),
@@ -200,7 +200,7 @@ ITENS = {
  "veu-da-banshee": ("Véu da Banshee", "Bloqueia a primeira habilidade inimiga e dá defesa mágica."),
  "impeto-cosmico": ("Ímpeto Cósmico", "Poder mágico, vida e velocidade ao acertar habilidades."),
  "cajado-do-arcanjo": ("Cajado do Arcanjo", "Transforma mana em poder e escudo: margem de erro maior."),
- "orbe-infinito": ("Orbe Infinito", "Crítico mágico contra alvo com vida baixa: finaliza."),
+ "orbe-infinito": ("Orbe do Infinito", "Crítico mágico contra alvo com vida baixa: finaliza."),
  "apice-da-tempestade": ("Ápice da Tempestade", "Explosão de dano mágico cedo, para apagar alvo frágil."),
  "tridente-das-oceanides": ("Tridente das Oceânides", "Reduz escudos inimigos ao causar dano de habilidade."),
  "dente-de-nashor": ("Dente de Na'shor", "Ataques rápidos com dano mágico extra."),
@@ -228,7 +228,7 @@ ITENS = {
  "passos-de-mercurio": ("Passos de Mercúrio", "Defesa mágica e sai mais rápido de stun/lentidão."),
  "botas-galvanizadas": ("Botas Galvanizadas", "Armadura contra dano físico e ataques básicos."),
  "botas-ionianas-da-lucidez": ("Botas Ionianas da Lucidez", "Habilidades voltam mais rápido."),
- "botas-do-feiticeiro": ("Botas do Feiticeiro", "Penetração mágica: suas magias doem mais."),
+ "botas-do-feiticeiro": ("Botas de Mana", "Penetração mágica e mana: suas magias doem mais e você fica mais tempo na rota."),
  "botas-da-rapidez": ("Botas da Rapidez", "Anda muito mais rápido pelo mapa."),
 }
 
@@ -287,7 +287,7 @@ SITUACIONAIS = {
  },
  "muito-tank": {
   "fisico-critico": ("lembrancas-de-dominik","Contra muita vida e armadura, penetração vale mais que dano bruto. As Lembranças ignoram parte da armadura do tanque."),
-  "fisico": ("cutelo-negro","O Cutelo Negro reduz a armadura do alvo a cada golpe: você e seu time inteiro passam a doer mais nele."),
+  "fisico": ("cutelo-negro","O Clivador Negro reduz a armadura do alvo a cada golpe: você e seu time inteiro passam a doer mais nele."),
   "magico": ("cajado-do-vazio","O tanque fez defesa mágica: o Cajado do Vazio ignora parte dela e suas magias voltam a doer."),
   "tanque": ("desespero-eterno","Contra outro tanque, o Desespero Eterno drena a vida de quem está perto e te mantém de pé na luta longa."),
   "suporte-encantador": ("cajado-do-vazio","Seu papel é proteger, mas contra tanque o Cajado do Vazio faz seu dano mágico não ser ignorado. Priorize depois dos itens de suporte."),
@@ -355,7 +355,7 @@ BALANCEAMENTO_ITENS = {
 }
 # Cinzas Predestinadas (Fated Ashes) é componente, não item final: entra no
 # catálogo só para registrar o nerf — nunca é recomendado como compra final.
-ITENS["cinzas-predestinadas"] = ("Cinzas Predestinadas", "Componente mágico. Nerfado neste patch: evite priorizar.")
+ITENS["cinzas-predestinadas"] = ("Cinzas do Destino", "Componente mágico. Nerfado neste patch: evite priorizar.")
 
 # Runas/feitiços e ordem de habilidades por arquétipo (a validar no cliente;
 # nomes genéricos das árvores do Wild Rift, sem prometer meta exato).
@@ -413,6 +413,111 @@ SOBREVIVENCIA = {
  "geral": ("Poção + item de vida/defesa barato", "Pare de tentar ganhar a troca: farme de longe, guarde vida e espere o caçador."),
 }
 
+# Preços (ouro) dos itens no Wild Rift, conferidos em fontes de referência
+# (WildRift Alpha / WR-Meta) em 2026-12-16. Só preço confirmado entra;
+# item sem preço confirmado fica sem o campo e o app mostra "preço a conferir".
+PRECOS = {
+ "ampulheta-de-zhonya": 3300,
+ "anjo-guardiao": 3200,
+ "apice-da-tempestade": 2800,
+ "arco-escudo-imortal": 3000,
+ "armadura-de-espinhos": 2850,
+ "armadura-de-warmog": 2850,
+ "bencao-de-mikael": 2500,
+ "botas-de-agilidade": 1200,
+ "botas-do-feiticeiro": 1200,
+ "botas-galvanizadas": 1200,
+ "botas-ionianas-da-lucidez": 1000,
+ "cajado-aquafluxo": 2400,
+ "cajado-do-arcanjo": 3000,
+ "cajado-do-vazio": 3000,
+ "canhao-fumegante": 2650,
+ "capuz-da-morte-de-rabadon": 3400,
+ "cinzas-predestinadas": 800,
+ "colhedor-de-essencia": 3000,
+ "convergencia-de-zeke": 2400,
+ "coracao-congelado": 2550,
+ "couraca-do-defunto": 2800,
+ "cutelo-negro": 3000,
+ "danca-da-morte": 3300,
+ "dancarina-fantasma": 2650,
+ "dente-de-nashor": 2900,
+ "desespero-eterno": 3000,
+ "eclipse": 2900,
+ "eco-de-luden": 2800,
+ "eco-harmonico": 2500,
+ "ecos-de-helia": 2400,
+ "egide-de-fogo-solar": 2900,
+ "espada-do-rei-destruido": 3100,
+ "forca-da-natureza": 2800,
+ "gume-do-infinito": 3400,
+ "impeto-cosmico": 3000,
+ "juramento-do-cavaleiro": 2450,
+ "lamina-da-furia-de-guinsoo": 3000,
+ "lamina-fantasma-de-youmuu": 2900,
+ "lanca-de-shojin": 3100,
+ "lembrancas-de-dominik": 3300,
+ "lembrete-mortal": 3000,
+ "limiar-da-noite": 3000,
+ "limite-da-razao": 2800,
+ "mandibula-de-malmortius": 3000,
+ "mascara-abissal": 2400,
+ "mata-craquens": 2900,
+ "medalhao-dos-solari-de-ferro": 2500,
+ "morellonomicon": 2550,
+ "orbe-infinito": 3100,
+ "passos-de-mercurio": 1200,
+ "placa-gargolitica": 2900,
+ "presa-da-serpente": 2800,
+ "pressagio-de-randuin": 2800,
+ "rancor-de-serylda": 3100,
+ "redencao": 2450,
+ "ruptor-divino": 3300,
+ "sedenta-por-sangue": 3200,
+ "serrespada-quimiopunk": 2800,
+ "sinal-de-sterak": 3200,
+ "tormento-de-liandry": 3000,
+ "tridente-das-oceanides": 2600,
+ "turibulo-ardente": 2400,
+ "veu-da-banshee": 3000,
+ "virtude-radiante": 2650,
+}
+
+# Guia rápido de rota para iniciante: quando avançar, quando recuar e
+# objetivos, em linguagem simples. Curto de propósito (leitura entre mortes).
+GUIAS_ROTA = {
+ "barao": {
+  "avancar": "Avance quando a onda de minions for sua (mais minions seus) e você souber onde está o caçador inimigo. Empurre a onda até a torre antes de sair da rota.",
+  "recuar": "Recue se o caçador inimigo sumiu do mapa, se você gastou suas habilidades principais ou se sua vida está baixa. Na rota solo, morrer cedo custa a torre.",
+  "objetivos": ["Arauto do Vale (lado do Barão)", "Barão Nashor no fim do jogo", "Torres da rota do Barão"],
+  "dica": "Você joga sozinho por muito tempo: farm seguro e não morrer valem mais que tentar abate arriscado.",
+ },
+ "selva": {
+  "avancar": "Avance para uma rota quando o inimigo estiver avançado demais (perto da torre do seu time) e seu aliado tiver vida e habilidades para ajudar no gank.",
+  "recuar": "Não force gank em rota perdida nem entre na selva inimiga sem visão: farmar seus campos e garantir objetivo também é ajudar.",
+  "objetivos": ["Dragão (priorize com o time)", "Arauto do Vale", "Barão Nashor no fim do jogo"],
+  "dica": "Olhe o minimapa o tempo todo: seu trabalho é aparecer onde o time precisa, não só farmar.",
+ },
+ "meio": {
+  "avancar": "Empurre a onda rápido e, com a rota livre, ajude a selva ou visite a rota do Dragão. Volte antes de perder minions na sua torre.",
+  "recuar": "Recue se o adversário some (ele pode estar emboscando outra rota — avise o time) ou se o caçador inimigo pode estar por perto.",
+  "objetivos": ["Dragão e Arauto (você chega rápido nos dois)", "Torres do meio abrem o mapa"],
+  "dica": "A rota do meio é o centro do mapa: quem empurra primeiro ajuda o time inteiro.",
+ },
+ "dragao": {
+  "avancar": "Avance atrás dos seus minions e do suporte, batendo de longe. Só avance fundo se souber onde estão caçador e meio inimigos.",
+  "recuar": "Recue se o suporte saiu, se sua vida está baixa ou se inimigos sumiram do mapa. Atirador morto não causa dano: sobreviver é seu trabalho.",
+  "objetivos": ["Dragão (perto da sua rota)", "Torre da rota do Dragão", "Barão no fim do jogo, com o time"],
+  "dica": "Farme o máximo que puder sem morrer: seu dano cresce com itens, e item vem de ouro.",
+ },
+ "suporte": {
+  "avancar": "Avance junto do atirador para pressionar e coloque visão (ward) no rio antes do Dragão. Sem visão, não avance no escuro.",
+  "recuar": "Recue se o atirador recuou ou se vocês estão sem vida/habilidades. Não morra tentando salvar uma troca já perdida.",
+  "objetivos": ["Visão para o Dragão", "Proteger o atirador nas lutas", "Barão no fim do jogo, com visão ao redor"],
+  "dica": "Seu ouro vem de ajudar: fique perto do atirador, proteja ele e avise perigos no mapa.",
+ },
+}
+
 campeoes = []
 for linha in C.strip().splitlines():
     nome, rotas, arquetipo, dano, tracos = linha.split("|")
@@ -464,7 +569,9 @@ dados = {
                 for k, v in ARQUETIPOS.items()},
  "perigos": PERIGOS,
  "sobrevivencia": {k: {"compra": v[0], "motivo": v[1]} for k, v in SOBREVIVENCIA.items()},
+ "guiasRota": GUIAS_ROTA,
  "itens": {k: {"nome": v[0], "explicacao": v[1],
+               **({"preco": PRECOS[k]} if k in PRECOS else {}),
                **({"balanceamento": {"tipo": BALANCEAMENTO_ITENS[k][0],
                                       "resumo": BALANCEAMENTO_ITENS[k][1]}}
                   if k in BALANCEAMENTO_ITENS else {})}

@@ -703,3 +703,27 @@ footer p { color: var(--texto-suave); font-size: 0.85rem; max-width: 42rem; marg
   .cartao-campeao .icone-medio, .cartao-campeao .inicial-medio { width: 38px; height: 38px; }
   .cartao-texto strong { overflow-wrap: normal; hyphens: none; }
 }
+
+/* ---------- Composição, preços/ouro e guia de rota ---------- */
+.cartao-composicao, .cartao-ouro, .cartao-guia {
+  padding: 14px;
+  border: 1px solid var(--borda);
+  background: rgba(10, 20, 40, 0.6);
+  clip-path: var(--chanfro-pequeno);
+}
+.cartao-composicao { border-color: var(--dourado-escuro); }
+.cartao-ouro { border-color: var(--hextech-escuro); }
+.preco {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--dourado-claro);
+  border: 1px solid var(--borda);
+  padding: 2px 10px;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  background: rgba(200, 155, 60, 0.10);
+}
+.campo-ouro { margin-top: 14px; max-width: 16rem; }
+.lista-time { margin-top: 14px; }
+.grade-time { max-height: min(42vh, 420px); }
+.cartao-campeao:disabled { opacity: 0.45; cursor: not-allowed; }
+.cartao-guia .filtros { margin: 0 0 12px; }

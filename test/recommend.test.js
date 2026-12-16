@@ -146,3 +146,71 @@ test("perigos, sobrevivência, runas/feitiços e ordem de habilidades presentes"
   assert.ok(lulu.dicas.some((d) => /buffado neste patch/.test(d)));
   assert.ok(lulu.dicas.some((d) => /nerfado neste patch/.test(d)));
 });
+
+test("composição inteira: cura repetida no time traz anti-cura com fontes", () => {
+  const r = recomendar(dados, {
+    campeaoId: "jinx",
+    oponenteId: "leona",
+    inimigosIds: ["soraka", "sona", "malphite", "zed"],
+  });
+  assert.equal(r.composicao.inimigos.length, 5);
+  const cura = r.problemas.find((p) => p.id === "muita-cura");
+  assert.equal(cura.origem, "composicao");
+  assert.deepEqual(cura.fontes, ["Soraka", "Sona"]);
+  const passo = r.ordemCompra.find((p) => p.itemId === "lembrete-mortal");
+  assert.ok(passo);
+  assert.match(passo.situacional.justificativa, /time inimigo inteiro \(Soraka, Sona\)/);
+  assert.ok(r.dicas.some((d) => /Time inimigo inteiro: Soraka, Sona/.test(d)));
+});
+
+test("composição: campeão isolado fora da rota não muda a build; teto de 5", () => {
+  const sozinho = recomendar(dados, {
+    campeaoId: "jinx", oponenteId: "leona", inimigosIds: ["soraka"],
+  });
+  assert.ok(!sozinho.problemas.some((p) => p.id === "muita-cura"));
+  const cheio = recomendar(dados, {
+    campeaoId: "jinx",
+    oponenteId: "leona",
+    inimigosIds: ["soraka", "sona", "malphite", "zed", "ahri", "lux"],
+  });
+  assert.equal(cheio.composicao.inimigos.length, 5);
+});
+
+test("preços: cobertura 64/65, total da build e plano com o ouro atual", async () => {
+  const { planejarCompra } = await import("../src/engine/recommend.js");
+  const comPreco = Object.values(dados.itens).filter((i) => i.preco != null);
+  assert.equal(comPreco.length, 64);
+  assert.equal(dados.itens["botas-da-rapidez"].preco, undefined);
+  for (const c of dados.campeoes) {
+    const r = recomendar(dados, { campeaoId: c.id });
+    assert.equal(r.itensSemPreco, 0, c.nome);
+    assert.equal(
+      r.totalBuild,
+      r.ordemCompra.reduce((s, p) => s + p.preco, 0),
+      c.nome,
+    );
+    assert.ok(r.totalBuild > 10000, c.nome);
+  }
+  const r = recomendar(dados, { campeaoId: "jinx", oponenteId: "leona" });
+  const plano = planejarCompra(r.ordemCompra, 5000);
+  assert.ok(plano.cabem >= 1 && plano.cabem < 6);
+  assert.equal(plano.proximo.nome, r.ordemCompra[plano.cabem].nome);
+  assert.ok(plano.proximo.falta > 0);
+  assert.equal(planejarCompra(r.ordemCompra, 99999).completo, true);
+  assert.equal(planejarCompra(r.ordemCompra, 0).cabem, 0);
+});
+
+test("guia de rota: 5 rotas completas e seleção por rota do campeão", () => {
+  for (const rota of dados.rotas) {
+    const guia = dados.guiasRota[rota.id];
+    assert.ok(guia.avancar.length > 40, rota.id);
+    assert.ok(guia.recuar.length > 40, rota.id);
+    assert.ok(guia.objetivos.length >= 2, rota.id);
+    assert.ok(guia.dica.length > 20, rota.id);
+  }
+  const jinx = recomendar(dados, { campeaoId: "jinx" });
+  assert.equal(jinx.guiaRota.rotaId, "dragao");
+  const asheSuporte = recomendar(dados, { campeaoId: "ashe", rotaId: "suporte" });
+  assert.equal(asheSuporte.guiaRota.rotaId, "suporte");
+  assert.match(asheSuporte.guiaRota.rotulo, /Suporte/);
+});

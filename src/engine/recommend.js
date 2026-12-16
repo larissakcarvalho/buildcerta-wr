@@ -40,21 +40,106 @@ export function problemasDoAdversario(adversario) {
     .slice(0, 3);
 }
 
-export function recomendar(dados, { campeaoId, oponenteId = null, problemasMarcados = [] }) {
+// Composição inimiga inteira: agrega os traços do time todo (até 5
+// campeões, incluindo o adversário de rota). Um problema só vira
+// "da composição" quando aparece em vários inimigos — um campeão isolado
+// fora da sua rota raramente justifica mudar a build.
+const LIMIAR_COMPOSICAO = {
+  "muita-cura": 2,
+  "muito-escudo": 2,
+  "muito-tank": 2,
+  "muito-cc": 3,
+  "assassino-fed": 2,
+  "muito-ap": 2,
+};
+
+export function analisarComposicao(inimigos) {
+  const fontes = new Map(); // problema -> [nomes]
+  const registrar = (problema, nome) => {
+    if (!fontes.has(problema)) fontes.set(problema, []);
+    if (!fontes.get(problema).includes(nome)) fontes.get(problema).push(nome);
+  };
+  for (const inimigo of inimigos) {
+    for (const traco of inimigo.tracos ?? []) {
+      const problema = TRACO_PROBLEMA[traco];
+      if (problema) registrar(problema, inimigo.nome);
+    }
+    if (
+      inimigo.dano === "magico" &&
+      (inimigo.tracos?.includes("explosao") || inimigo.tracos?.includes("poke"))
+    ) {
+      registrar("muito-ap", inimigo.nome);
+    }
+  }
+  const problemas = [...fontes.entries()]
+    .filter(([id, nomes]) => nomes.length >= (LIMIAR_COMPOSICAO[id] ?? 2))
+    .map(([id, nomes]) => ({ id, fontes: nomes, forca: nomes.length }))
+    .sort(
+      (a, b) =>
+        (PRIORIDADE[b.id] ?? 0) + b.forca * 4 - ((PRIORIDADE[a.id] ?? 0) + a.forca * 4),
+    );
+  return { problemas, fontes: Object.fromEntries(fontes) };
+}
+
+// Com o ouro que a pessoa tem agora, o que dá para comprar seguindo a
+// ordem (sem contar componentes já comprados — o app avisa isso).
+export function planejarCompra(ordemCompra, ouro) {
+  const valor = Math.max(0, Math.floor(Number(ouro) || 0));
+  let acumulado = 0;
+  const passos = ordemCompra.map((passo) => {
+    if (passo.preco == null) return { ...passo, acumulado: null, cabe: null, falta: null };
+    acumulado += passo.preco;
+    return {
+      ...passo,
+      acumulado,
+      cabe: acumulado <= valor,
+      falta: Math.max(0, acumulado - valor),
+    };
+  });
+  const proximo = passos.find((p) => p.cabe === false) ?? null;
+  return {
+    ouro: valor,
+    passos,
+    cabem: passos.filter((p) => p.cabe).length,
+    proximo: proximo
+      ? { nome: proximo.nome, preco: proximo.preco, falta: proximo.falta }
+      : null,
+    completo: passos.every((p) => p.cabe),
+  };
+}
+
+export function recomendar(
+  dados,
+  { campeaoId, oponenteId = null, inimigosIds = [], problemasMarcados = [], rotaId = null },
+) {
   const campeao = dados.campeoes.find((c) => c.id === campeaoId);
   if (!campeao) throw new Error(`Campeão desconhecido: ${campeaoId}`);
   const oponente = oponenteId
     ? dados.campeoes.find((c) => c.id === oponenteId) ?? null
     : null;
+  // Time inimigo completo: adversário de rota + resto, no máximo 5.
+  const idsTime = [...new Set([oponenteId, ...inimigosIds].filter(Boolean))].slice(0, 5);
+  const timeInimigo = idsTime
+    .map((id) => dados.campeoes.find((c) => c.id === id))
+    .filter(Boolean);
+  const composicao = analisarComposicao(timeInimigo);
+  const fontesPorProblema = new Map(
+    composicao.problemas.map((p) => [p.id, p.fontes]),
+  );
+  const forcaPorProblema = new Map(
+    composicao.problemas.map((p) => [p.id, p.forca]),
+  );
 
   const problemas = new Map();
   for (const id of problemasMarcados) problemas.set(id, "marcado");
   for (const id of problemasDoAdversario(oponente)) {
     if (!problemas.has(id)) problemas.set(id, "oponente");
   }
-  const ordenados = [...problemas.keys()].sort(
-    (a, b) => (PRIORIDADE[b] ?? 0) - (PRIORIDADE[a] ?? 0),
-  );
+  for (const p of composicao.problemas) {
+    if (!problemas.has(p.id)) problemas.set(p.id, "composicao");
+  }
+  const peso = (id) => (PRIORIDADE[id] ?? 0) + (forcaPorProblema.get(id) ?? 0) * 4;
+  const ordenados = [...problemas.keys()].sort((a, b) => peso(b) - peso(a));
 
   const nucleo = [...campeao.buildNucleo];
   const situacionais = [];
@@ -84,7 +169,9 @@ export function recomendar(dados, { campeaoId, oponenteId = null, problemasMarca
       justificativa:
         (problemas.get(problema) === "oponente" && oponente
           ? `Contra ${oponente.nome}: `
-          : "") + regra.justificativa,
+          : problemas.get(problema) === "composicao"
+            ? `Contra o time inimigo inteiro (${(fontesPorProblema.get(problema) ?? []).join(", ")}): `
+            : "") + regra.justificativa,
     });
   }
 
@@ -113,9 +200,24 @@ export function recomendar(dados, { campeaoId, oponenteId = null, problemasMarca
     ...passo,
     nome: dados.itens[passo.itemId]?.nome ?? passo.itemId,
     explicacao: dados.itens[passo.itemId]?.explicacao ?? "",
+    preco: dados.itens[passo.itemId]?.preco ?? null,
     balanceamento: dados.itens[passo.itemId]?.balanceamento ?? null,
     situacional: situacionais.find((s) => s.itemId === passo.itemId) ?? null,
   }));
+
+  const precosConhecidos = ordemCompra.filter((p) => p.preco != null);
+  const totalBuild = precosConhecidos.reduce((soma, p) => soma + p.preco, 0);
+  const itensSemPreco = ordemCompra.length - precosConhecidos.length;
+
+  const rotaGuia =
+    rotaId && dados.rotas.some((r) => r.id === rotaId) ? rotaId : campeao.rotas[0];
+  const guiaRota = dados.guiasRota?.[rotaGuia]
+    ? {
+        rotaId: rotaGuia,
+        rotulo: dados.rotas.find((r) => r.id === rotaGuia)?.rotulo ?? rotaGuia,
+        ...dados.guiasRota[rotaGuia],
+      }
+    : null;
 
   return {
     patch: dados.patch,
@@ -133,12 +235,25 @@ export function recomendar(dados, { campeaoId, oponenteId = null, problemasMarca
       : null,
     problemas: ordenados.map((id) => ({
       id, rotulo: rotuloProblema(dados, id), origem: problemas.get(id),
+      fontes: fontesPorProblema.get(id) ?? [],
       explicacao: dados.problemas.find((p) => p.id === id)?.explicacao ?? "",
     })),
-    botas: { itemId: botasId, nome: dados.itens[botasId]?.nome ?? botasId, motivo: botasMotivo },
+    composicao: {
+      inimigos: timeInimigo.map((c) => ({ id: c.id, nome: c.nome })),
+      problemas: composicao.problemas.map((p) => ({
+        id: p.id, rotulo: rotuloProblema(dados, p.id), fontes: p.fontes,
+      })),
+    },
+    botas: {
+      itemId: botasId, nome: dados.itens[botasId]?.nome ?? botasId,
+      motivo: botasMotivo, preco: dados.itens[botasId]?.preco ?? null,
+    },
     ordemCompra,
+    totalBuild,
+    itensSemPreco,
+    guiaRota,
     situacionais,
-    dicas: dicasPara(dados, campeao, oponente),
+    dicas: dicasPara(dados, campeao, oponente, composicao),
     perigosAdversario: oponente
       ? (oponente.tracos ?? [])
           .filter((t) => dados.perigos?.[t])
@@ -165,7 +280,7 @@ export function recomendar(dados, { campeaoId, oponenteId = null, problemasMarca
   };
 }
 
-function dicasPara(dados, campeao, oponente) {
+function dicasPara(dados, campeao, oponente, composicao = { problemas: [] }) {
   const dicas = [
     "Compre na ordem mostrada: os 2 primeiros itens são o coração da build, não pule.",
     "Item situacional é resposta ao problema da partida: se o problema sumir, volte ao núcleo.",
@@ -201,6 +316,11 @@ function dicasPara(dados, campeao, oponente) {
       rotulos.length
         ? `${oponente.nome} traz: ${rotulos.join(", ").toLowerCase()}. Os itens marcados como situacionais respondem a isso.`
         : `${oponente.nome} não exige item especial: foque na sua build núcleo e em não morrer cedo.`,
+    );
+  }
+  for (const p of composicao.problemas) {
+    dicas.push(
+      `Time inimigo inteiro: ${p.fontes.join(", ")} trazem ${rotuloProblema(dados, p.id).toLowerCase()}. Por isso a build responde a isso mesmo fora da sua rota.`,
     );
   }
   return dicas;

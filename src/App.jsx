@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import dados from "./data/patch-7.3h.json";
 import icones from "./data/icones.json";
-import { recomendar } from "./engine/recommend.js";
+import { recomendar, planejarCompra } from "./engine/recommend.js";
+
+const formatarOuro = (valor) => `${valor.toLocaleString("pt-BR")} de ouro`;
 
 const normalizar = (texto) =>
   texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -137,6 +139,103 @@ function SeletorCampeao({ id, numero, titulo, ajuda, selecionadoId, aoSelecionar
   );
 }
 
+// Resto do time inimigo (opcional): completa até 5 inimigos contando o
+// adversário de rota, para a build responder à composição inteira.
+function SeletorTimeInimigo({ selecionados, oponenteId, campeaoId, aoAlternar, ativo }) {
+  const [busca, setBusca] = useState("");
+  const total = selecionados.length + (oponenteId ? 1 : 0);
+  const cheio = total >= 5;
+  const lista = useMemo(() => {
+    const termo = normalizar(busca.trim());
+    return dados.campeoes.filter(
+      (c) => !termo || normalizar(c.nome).includes(termo),
+    );
+  }, [busca]);
+
+  return (
+    <section
+      className={`painel painel-seletor${ativo ? " painel-ativo" : ""}`}
+      aria-labelledby="passo2-time"
+      data-passo="2"
+    >
+      <div className="painel-cabecalho">
+        <h2 id="passo2-time">
+          <span className="passo" aria-hidden="true">2</span>
+          Resto do time inimigo
+        </h2>
+        <span className="opcional">opcional · {total}/5</span>
+      </div>
+      <p className="ajuda">
+        Sabe quem mais está no time inimigo? Adicione até completar 5. Se o time
+        inteiro cura, trava ou aguenta muito dano, a build se adapta — não só
+        contra quem está na sua rota.
+      </p>
+      {selecionados.length > 0 && (
+        <div className="lista-salvas lista-time" aria-live="polite">
+          {selecionados.map((id) => (
+            <button key={id} type="button" className="filtro filtro-build" onClick={() => aoAlternar(id)}>
+              <Icone src={icones.campeoes[id]} nome={nomeCampeao(id)} tamanho="pequeno" />
+              {nomeCampeao(id)} ✕
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="barra-busca">
+        <label className="busca">
+          <span className="rotulo-busca">Buscar campeão inimigo</span>
+          <input
+            type="search"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Ex.: Soraka, Malphite, Zed…"
+            autoComplete="off"
+          />
+        </label>
+        <p className="contagem" aria-live="polite">
+          {cheio
+            ? "Time inimigo completo (5). Toque em um nome acima para trocar."
+            : `${lista.length} ${lista.length === 1 ? "campeão" : "campeões"} — toque para adicionar ou remover`}
+        </p>
+      </div>
+      <div className="grade-campeoes grade-time" role="group" aria-label="Resto do time inimigo">
+        {lista.map((c) => {
+          const selecionado = selecionados.includes(c.id);
+          const bloqueado =
+            c.id === oponenteId || c.id === campeaoId || (cheio && !selecionado);
+          return (
+            <button
+              key={c.id}
+              type="button"
+              className="cartao-campeao"
+              aria-pressed={selecionado}
+              disabled={bloqueado}
+              onClick={() => aoAlternar(c.id)}
+            >
+              <IconeCampeao campeao={c} />
+              <span className="cartao-texto">
+                <strong>{c.nome}</strong>
+                <small>
+                  {c.id === oponenteId
+                    ? "já é seu adversário"
+                    : c.id === campeaoId
+                      ? "é o seu campeão"
+                      : c.rotas
+                          .map((r) => dados.rotas.find((x) => x.id === r)?.rotulo)
+                          .join(" · ")}
+                </small>
+                <SeloPatch balanceamento={c.balanceamento} />
+              </span>
+            </button>
+          );
+        })}
+        {lista.length === 0 && (
+          <p className="vazio">Nenhum campeão com esse nome. Confira a escrita.</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function SeloPatch({ balanceamento }) {
   if (!balanceamento) return null;
   return (
@@ -148,7 +247,8 @@ function SeloPatch({ balanceamento }) {
   );
 }
 
-function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerdendo, favorito, aoFavoritar, aoCompartilhar, copiado }) {
+function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerdendo, favorito, aoFavoritar, aoCompartilhar, copiado, ouro, aoMudarOuro, rotaId, aoMudarRota }) {
+  const plano = resultado && ouro !== "" ? planejarCompra(resultado.ordemCompra, ouro) : null;
   return (
     <section
       className={`painel painel-resultado${ativo ? " painel-ativo" : ""}`}
@@ -231,6 +331,30 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
             </div>
           )}
 
+          {resultado.composicao.inimigos.length > 1 && (
+            <div className="bloco-dicas cartao-composicao">
+              <h3>Contra o time inimigo inteiro</h3>
+              <p className="ajuda">
+                {resultado.composicao.inimigos.map((i) => i.nome).join(" · ")}
+              </p>
+              {resultado.composicao.problemas.length > 0 ? (
+                <ul className="dicas">
+                  {resultado.composicao.problemas.map((p) => (
+                    <li key={p.id}>
+                      <strong>{p.rotulo}:</strong> {p.fontes.join(", ")} trazem isso
+                      juntos, então a build responde mesmo fora da sua rota.
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="ajuda">
+                  Nenhum problema se repete no time todo: a build segue focada no
+                  seu adversário de rota.
+                </p>
+              )}
+            </div>
+          )}
+
           {iniciante && resultado.problemas.length > 0 && (
             <div className="bloco-dicas">
               <h3>O que estamos respondendo</h3>
@@ -238,6 +362,8 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
                 {resultado.problemas.map((p) => (
                   <li key={p.id}>
                     <strong>{p.rotulo}:</strong> {p.explicacao}
+                    {p.origem === "composicao" && p.fontes.length > 0 &&
+                      ` (vem do time todo: ${p.fontes.join(", ")})`}
                   </li>
                 ))}
               </ul>
@@ -254,6 +380,9 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
                   <div className="item-linha">
                     <strong>{passo.nome}</strong>
                     <span className="etapa">{passo.etapa}</span>
+                    <span className="preco">
+                      {passo.preco != null ? formatarOuro(passo.preco) : "preço a conferir"}
+                    </span>
                     {passo.situacional && (
                       <span className="selo">
                         resposta · {passo.situacional.rotuloProblema}
@@ -282,6 +411,93 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
               <span className="botas-motivo">{resultado.botas.motivo}</span>
             </p>
           </div>
+
+          <div className="bloco-dicas cartao-ouro">
+            <h3>Quanto custa a build</h3>
+            <p className="ajuda">
+              <strong>Total: {formatarOuro(resultado.totalBuild)}</strong>
+              {resultado.itensSemPreco > 0 &&
+                ` (sem contar ${resultado.itensSemPreco} ${resultado.itensSemPreco === 1 ? "item" : "itens"} com preço a conferir)`}
+              . Preços do Wild Rift, a validar na loja do jogo.
+            </p>
+            <label className="busca campo-ouro">
+              <span className="rotulo-busca">Quanto ouro você tem agora?</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min="0"
+                step="50"
+                value={ouro}
+                onChange={(e) => aoMudarOuro(e.target.value)}
+                placeholder="Ex.: 1500"
+              />
+            </label>
+            {plano && (
+              <div aria-live="polite">
+                {plano.completo ? (
+                  <p className="ajuda">
+                    <strong>Dá para comprar a build inteira</strong> com{" "}
+                    {formatarOuro(plano.ouro)} (sobram{" "}
+                    {formatarOuro(plano.ouro - resultado.totalBuild)}).
+                  </p>
+                ) : plano.cabem > 0 ? (
+                  <p className="ajuda">
+                    Com {formatarOuro(plano.ouro)}, seguindo a ordem, dá para fechar:{" "}
+                    <strong>
+                      {plano.passos.filter((p) => p.cabe).map((p) => p.nome).join(", ")}
+                    </strong>
+                    .
+                  </p>
+                ) : (
+                  <p className="ajuda">
+                    Com {formatarOuro(plano.ouro)} ainda não fecha o primeiro item
+                    inteiro — compre um componente dele na loja e farme mais um pouco.
+                  </p>
+                )}
+                {plano.proximo && (
+                  <p className="ajuda">
+                    Próximo da ordem: <strong>{plano.proximo.nome}</strong> (
+                    {formatarOuro(plano.proximo.preco)}) — faltam{" "}
+                    {formatarOuro(plano.proximo.falta)} para fechar ele junto com os
+                    anteriores.
+                  </p>
+                )}
+                <p className="ajuda">
+                  Conta simples, sem descontar componentes que você já comprou: se já
+                  tem parte do item, falta menos ouro que isso.
+                </p>
+              </div>
+            )}
+          </div>
+
+          {resultado.guiaRota && (
+            <div className="bloco-dicas cartao-guia">
+              <h3>Guia rápido da rota: {resultado.guiaRota.rotulo}</h3>
+              {resultado.campeao.rotas.length > 1 && (
+                <div className="filtros" role="group" aria-label="Sua rota nesta partida">
+                  {resultado.campeao.rotas.map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      className="filtro"
+                      aria-pressed={(rotaId ?? resultado.guiaRota.rotaId) === r}
+                      onClick={() => aoMudarRota(r)}
+                    >
+                      {dados.rotas.find((x) => x.id === r)?.rotulo}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <ul className="dicas">
+                <li><strong>Quando avançar:</strong> {resultado.guiaRota.avancar}</li>
+                <li><strong>Quando recuar:</strong> {resultado.guiaRota.recuar}</li>
+                <li>
+                  <strong>Objetivos:</strong> {resultado.guiaRota.objetivos.join(" · ")}
+                </li>
+                <li><strong>Lembrete:</strong> {resultado.guiaRota.dica}</li>
+              </ul>
+            </div>
+          )}
 
           {resultado.runasFeiticos && (
             <div className="bloco-dicas">
@@ -411,6 +627,13 @@ export default function App() {
   const [problemas, setProblemas] = useState(() =>
     (params.get("p") ?? "").split(",").filter((p) => dados.problemas.some((x) => x.id === p)),
   );
+  const [inimigosIds, setInimigosIds] = useState(() =>
+    (params.get("e") ?? "").split(",").filter(valido).slice(0, 5),
+  );
+  const [rotaId, setRotaId] = useState(() =>
+    dados.rotas.some((r) => r.id === params.get("r")) ? params.get("r") : null,
+  );
+  const [ouro, setOuro] = useState("");
   const [iniciante, setIniciante] = useState(true);
   const [perdendoLane, setPerdendoLane] = useState(false);
   const [copiado, setCopiado] = useState(false);
@@ -420,7 +643,7 @@ export default function App() {
   const topoRef = useRef(null);
 
   const chaveBuild = campeaoId
-    ? `${campeaoId}|${oponenteId ?? ""}|${[...problemas].sort().join(",")}`
+    ? `${campeaoId}|${oponenteId ?? ""}|${[...problemas].sort().join(",")}|${[...inimigosIds].sort().join(",")}`
     : null;
   const favorito = chaveBuild ? favoritos.some((f) => f.chave === chaveBuild) : false;
 
@@ -430,13 +653,16 @@ export default function App() {
     if (oponenteId) url.searchParams.set("o", oponenteId); else url.searchParams.delete("o");
     if (problemas.length) url.searchParams.set("p", problemas.join(","));
     else url.searchParams.delete("p");
+    if (inimigosIds.length) url.searchParams.set("e", inimigosIds.join(","));
+    else url.searchParams.delete("e");
+    if (rotaId) url.searchParams.set("r", rotaId); else url.searchParams.delete("r");
     window.history.replaceState(null, "", url);
-  }, [campeaoId, oponenteId, problemas]);
+  }, [campeaoId, oponenteId, problemas, inimigosIds, rotaId]);
 
   useEffect(() => {
     if (!campeaoId) return;
     setHistorico((atual) => {
-      const entrada = { chave: chaveBuild, campeaoId, oponenteId, problemas };
+      const entrada = { chave: chaveBuild, campeaoId, oponenteId, problemas, inimigosIds };
       const novo = [entrada, ...atual.filter((h) => h.chave !== chaveBuild)].slice(0, 8);
       try { localStorage.setItem("buildcerta.historico", JSON.stringify(novo)); } catch { /* sem armazenamento */ }
       return novo;
@@ -449,7 +675,7 @@ export default function App() {
     setFavoritos((atual) => {
       const novo = favorito
         ? atual.filter((f) => f.chave !== chaveBuild)
-        : [{ chave: chaveBuild, campeaoId, oponenteId, problemas }, ...atual].slice(0, 12);
+        : [{ chave: chaveBuild, campeaoId, oponenteId, problemas, inimigosIds }, ...atual].slice(0, 12);
       try { localStorage.setItem("buildcerta.favoritos", JSON.stringify(novo)); } catch { /* sem armazenamento */ }
       return novo;
     });
@@ -459,6 +685,7 @@ export default function App() {
     setCampeaoId(b.campeaoId);
     setOponenteId(b.oponenteId ?? null);
     setProblemas(b.problemas ?? []);
+    setInimigosIds(b.inimigosIds ?? []);
     setPassoAtual(4);
   };
 
@@ -466,8 +693,11 @@ export default function App() {
     if (!resultado) return;
     const linhas = [
       `BuildCerta WR — ${resultado.campeao.nome}${resultado.oponente ? ` contra ${resultado.oponente.nome}` : ""} (patch ${dados.patch})`,
-      ...resultado.ordemCompra.map((p, i) => `${i + 1}. ${p.nome}${p.situacional ? ` (resposta: ${p.situacional.rotuloProblema})` : ""}`),
-      `Botas: ${resultado.botas.nome}`,
+      ...(resultado.composicao.inimigos.length > 1
+        ? [`Time inimigo: ${resultado.composicao.inimigos.map((i) => i.nome).join(", ")}`]
+        : []),
+      ...resultado.ordemCompra.map((p, i) => `${i + 1}. ${p.nome}${p.preco != null ? ` (${formatarOuro(p.preco)})` : ""}${p.situacional ? ` (resposta: ${p.situacional.rotuloProblema})` : ""}`),
+      `Botas: ${resultado.botas.nome} · Total: ${formatarOuro(resultado.totalBuild)}`,
       window.location.href,
     ];
     try {
@@ -481,8 +711,15 @@ export default function App() {
 
   const resultado = useMemo(() => {
     if (!campeaoId) return null;
-    return recomendar(dados, { campeaoId, oponenteId, problemasMarcados: problemas });
-  }, [campeaoId, oponenteId, problemas]);
+    return recomendar(dados, { campeaoId, oponenteId, inimigosIds, problemasMarcados: problemas, rotaId });
+  }, [campeaoId, oponenteId, inimigosIds, problemas, rotaId]);
+
+  const alternarInimigo = (id) =>
+    setInimigosIds((atual) => {
+      if (atual.includes(id)) return atual.filter((x) => x !== id);
+      const total = atual.length + (oponenteId ? 1 : 0);
+      return total >= 5 ? atual : [...atual, id];
+    });
 
   const alternarProblema = (id) =>
     setProblemas((atual) =>
@@ -556,6 +793,9 @@ export default function App() {
             <p className="resumo-escolhas" aria-live="polite">
               {campeaoId && <span>Você: <strong>{nomeCampeao(campeaoId)}</strong></span>}
               {oponenteId && <span>Adversário: <strong>{nomeCampeao(oponenteId)}</strong></span>}
+              {inimigosIds.length > 0 && (
+                <span>Time inimigo: <strong>{inimigosIds.length + (oponenteId ? 1 : 0)}/5</strong></span>
+              )}
               {problemas.length > 0 && (
                 <span>
                   {problemas.length} {problemas.length === 1 ? "problema marcado" : "problemas marcados"}
@@ -585,6 +825,14 @@ export default function App() {
               selecionadoId={oponenteId}
               aoSelecionar={setOponenteId}
               permitirLimpar
+              ativo={passoAtual === 2}
+            />
+
+            <SeletorTimeInimigo
+              selecionados={inimigosIds}
+              oponenteId={oponenteId}
+              campeaoId={campeaoId}
+              aoAlternar={alternarInimigo}
               ativo={passoAtual === 2}
             />
 
@@ -632,6 +880,10 @@ export default function App() {
               aoFavoritar={alternarFavorito}
               aoCompartilhar={compartilhar}
               copiado={copiado}
+              ouro={ouro}
+              aoMudarOuro={setOuro}
+              rotaId={rotaId}
+              aoMudarRota={setRotaId}
             />
           </div>
         </main>

@@ -3798,34 +3798,92 @@
   "https://www.wildriftmeta.com/pt-br/items/",
   "https://wildriftcore.com/pt-br/items/"
  ],
+ "guiasRota": {
+  "barao": {
+   "avancar": "Avance quando a onda de minions for sua (mais minions seus) e você souber onde está o caçador inimigo. Empurre a onda até a torre antes de sair da rota.",
+   "dica": "Você joga sozinho por muito tempo: farm seguro e não morrer valem mais que tentar abate arriscado.",
+   "objetivos": [
+    "Arauto do Vale (lado do Barão)",
+    "Barão Nashor no fim do jogo",
+    "Torres da rota do Barão"
+   ],
+   "recuar": "Recue se o caçador inimigo sumiu do mapa, se você gastou suas habilidades principais ou se sua vida está baixa. Na rota solo, morrer cedo custa a torre."
+  },
+  "dragao": {
+   "avancar": "Avance atrás dos seus minions e do suporte, batendo de longe. Só avance fundo se souber onde estão caçador e meio inimigos.",
+   "dica": "Farme o máximo que puder sem morrer: seu dano cresce com itens, e item vem de ouro.",
+   "objetivos": [
+    "Dragão (perto da sua rota)",
+    "Torre da rota do Dragão",
+    "Barão no fim do jogo, com o time"
+   ],
+   "recuar": "Recue se o suporte saiu, se sua vida está baixa ou se inimigos sumiram do mapa. Atirador morto não causa dano: sobreviver é seu trabalho."
+  },
+  "meio": {
+   "avancar": "Empurre a onda rápido e, com a rota livre, ajude a selva ou visite a rota do Dragão. Volte antes de perder minions na sua torre.",
+   "dica": "A rota do meio é o centro do mapa: quem empurra primeiro ajuda o time inteiro.",
+   "objetivos": [
+    "Dragão e Arauto (você chega rápido nos dois)",
+    "Torres do meio abrem o mapa"
+   ],
+   "recuar": "Recue se o adversário some (ele pode estar emboscando outra rota — avise o time) ou se o caçador inimigo pode estar por perto."
+  },
+  "selva": {
+   "avancar": "Avance para uma rota quando o inimigo estiver avançado demais (perto da torre do seu time) e seu aliado tiver vida e habilidades para ajudar no gank.",
+   "dica": "Olhe o minimapa o tempo todo: seu trabalho é aparecer onde o time precisa, não só farmar.",
+   "objetivos": [
+    "Dragão (priorize com o time)",
+    "Arauto do Vale",
+    "Barão Nashor no fim do jogo"
+   ],
+   "recuar": "Não force gank em rota perdida nem entre na selva inimiga sem visão: farmar seus campos e garantir objetivo também é ajudar."
+  },
+  "suporte": {
+   "avancar": "Avance junto do atirador para pressionar e coloque visão (ward) no rio antes do Dragão. Sem visão, não avance no escuro.",
+   "dica": "Seu ouro vem de ajudar: fique perto do atirador, proteja ele e avise perigos no mapa.",
+   "objetivos": [
+    "Visão para o Dragão",
+    "Proteger o atirador nas lutas",
+    "Barão no fim do jogo, com visão ao redor"
+   ],
+   "recuar": "Recue se o atirador recuou ou se vocês estão sem vida/habilidades. Não morra tentando salvar uma troca já perdida."
+  }
+ },
  "itens": {
   "ampulheta-de-zhonya": {
    "explicacao": "Você fica invencível e parado por instantes: escapa do foco.",
-   "nome": "Ampulheta de Zhonya"
+   "nome": "Ampulheta de Zhonya",
+   "preco": 3300
   },
   "anjo-guardiao": {
    "explicacao": "Você revive uma vez depois de morrer.",
-   "nome": "Anjo Guardião"
+   "nome": "Anjo Guardião",
+   "preco": 3200
   },
   "apice-da-tempestade": {
    "explicacao": "Explosão de dano mágico cedo, para apagar alvo frágil.",
-   "nome": "Ápice da Tempestade"
+   "nome": "Ápice da Tempestade",
+   "preco": 2800
   },
   "arco-escudo-imortal": {
    "explicacao": "Quando sua vida cai, ganha um escudo que pode te salvar.",
-   "nome": "Arco-escudo Imortal"
+   "nome": "Arco-escudo Imortal",
+   "preco": 3000
   },
   "armadura-de-espinhos": {
    "explicacao": "Devolve dano a quem te ataca e corta a cura dele.",
-   "nome": "Armadura de Espinhos"
+   "nome": "Armadura de Espinhos",
+   "preco": 2850
   },
   "armadura-de-warmog": {
    "explicacao": "Muita vida e regeneração fora de combate.",
-   "nome": "Armadura de Warmog"
+   "nome": "Armadura de Warmog",
+   "preco": 2850
   },
   "bencao-de-mikael": {
    "explicacao": "Remove controle de grupo (stun, enraizamento) de um aliado e cura.",
-   "nome": "Bênção de Mikael"
+   "nome": "Bênção de Mikael",
+   "preco": 2500
   },
   "botas-da-rapidez": {
    "explicacao": "Anda muito mais rápido pelo mapa.",
@@ -3833,39 +3891,48 @@
   },
   "botas-de-agilidade": {
    "explicacao": "Anda e bate mais rápido; ataques recuperam um pouco de vida.",
-   "nome": "Grevas do Berserker"
+   "nome": "Grevas do Berserker",
+   "preco": 1200
   },
   "botas-do-feiticeiro": {
-   "explicacao": "Penetração mágica: suas magias doem mais.",
-   "nome": "Botas do Feiticeiro"
+   "explicacao": "Penetração mágica e mana: suas magias doem mais e você fica mais tempo na rota.",
+   "nome": "Botas de Mana",
+   "preco": 1200
   },
   "botas-galvanizadas": {
    "explicacao": "Armadura contra dano físico e ataques básicos.",
-   "nome": "Botas Galvanizadas"
+   "nome": "Botas Galvanizadas",
+   "preco": 1200
   },
   "botas-ionianas-da-lucidez": {
    "explicacao": "Habilidades voltam mais rápido.",
-   "nome": "Botas Ionianas da Lucidez"
+   "nome": "Botas Ionianas da Lucidez",
+   "preco": 1000
   },
   "cajado-aquafluxo": {
    "explicacao": "Curar/escudar aliado dá poder mágico para vocês dois.",
-   "nome": "Cajado Aquafluxo"
+   "nome": "Cajado Aquafluxo",
+   "preco": 2400
   },
   "cajado-do-arcanjo": {
    "explicacao": "Transforma mana em poder e escudo: margem de erro maior.",
-   "nome": "Cajado do Arcanjo"
+   "nome": "Cajado do Arcanjo",
+   "preco": 3000
   },
   "cajado-do-vazio": {
    "explicacao": "Penetração mágica: ignora parte da defesa mágica inimiga.",
-   "nome": "Cajado do Vazio"
+   "nome": "Cajado do Vazio",
+   "preco": 3000
   },
   "canhao-fumegante": {
    "explicacao": "Alcance extra de vez em quando: bate de mais longe, mais seguro.",
-   "nome": "Canhão Fumegante"
+   "nome": "Canhão Fumegante",
+   "preco": 2650
   },
   "capuz-da-morte-de-rabadon": {
    "explicacao": "Aumenta todo o seu poder mágico de uma vez.",
-   "nome": "Capuz da Morte de Rabadon"
+   "nome": "Capuz da Morte de Rabadon",
+   "preco": 3400
   },
   "cinzas-predestinadas": {
    "balanceamento": {
@@ -3873,63 +3940,78 @@
     "tipo": "nerf"
    },
    "explicacao": "Componente mágico. Nerfado neste patch: evite priorizar.",
-   "nome": "Cinzas Predestinadas"
+   "nome": "Cinzas do Destino",
+   "preco": 800
   },
   "colhedor-de-essencia": {
    "explicacao": "Crítico e mana: você usa habilidades sem ficar sem energia.",
-   "nome": "Colhedor de Essência"
+   "nome": "Colhedor de Essência",
+   "preco": 3000
   },
   "convergencia-de-zeke": {
    "explicacao": "Sua ult deixa um aliado causando dano extra.",
-   "nome": "Convergência de Zeke"
+   "nome": "Convergência de Zeke",
+   "preco": 2400
   },
   "coracao-congelado": {
    "explicacao": "Armadura e reduz a velocidade de ataque de quem está perto.",
-   "nome": "Coração Congelado"
+   "nome": "Coração Congelado",
+   "preco": 2550
   },
   "couraca-do-defunto": {
    "explicacao": "Armadura, vida e velocidade para chegar na luta.",
-   "nome": "Couraça do Defunto"
+   "nome": "Couraça do Defunto",
+   "preco": 2800
   },
   "cutelo-negro": {
    "explicacao": "Cada golpe reduz a armadura do alvo: ótimo contra tanque e para o time.",
-   "nome": "Cutelo Negro"
+   "nome": "Clivador Negro",
+   "preco": 3000
   },
   "danca-da-morte": {
    "explicacao": "Parte do dano que você recebe vira sangramento devagar, dando tempo de reagir.",
-   "nome": "Dança da Morte"
+   "nome": "Dança da Morte",
+   "preco": 3300
   },
   "dancarina-fantasma": {
    "explicacao": "Bate mais rápido e anda mais rápido: bom para fugir e perseguir.",
-   "nome": "Dançarina Fantasma"
+   "nome": "Dançarina Fantasma",
+   "preco": 2650
   },
   "dente-de-nashor": {
    "explicacao": "Ataques rápidos com dano mágico extra.",
-   "nome": "Dente de Na'shor"
+   "nome": "Dente de Na'shor",
+   "preco": 2900
   },
   "desespero-eterno": {
    "explicacao": "Drena vida de inimigos perto e te mantém de pé.",
-   "nome": "Desespero Eterno"
+   "nome": "Desespero Eterno",
+   "preco": 3000
   },
   "eclipse": {
    "explicacao": "Dano + escudo ao acertar o mesmo alvo duas vezes.",
-   "nome": "Eclipse"
+   "nome": "Eclipse",
+   "preco": 2900
   },
   "eco-de-luden": {
    "explicacao": "Sua habilidade explode com dano extra em área.",
-   "nome": "Eco de Luden"
+   "nome": "Eco de Luden",
+   "preco": 2800
   },
   "eco-harmonico": {
    "explicacao": "Sua cura/escudo alcança um aliado extra.",
-   "nome": "Eco Harmônico"
+   "nome": "Eco Harmônico",
+   "preco": 2500
   },
   "ecos-de-helia": {
    "explicacao": "Dano vira cura e cura vira dano: troca constante.",
-   "nome": "Ecos de Helia"
+   "nome": "Ecos de Helia",
+   "preco": 2400
   },
   "egide-de-fogo-solar": {
    "explicacao": "Queima inimigos perto de você e dá armadura e vida.",
-   "nome": "Égide de Fogo Solar"
+   "nome": "Égide de Fogo Solar",
+   "preco": 2900
   },
   "espada-do-rei-destruido": {
    "balanceamento": {
@@ -3937,135 +4019,168 @@
     "tipo": "buff"
    },
    "explicacao": "Dano baseado na vida do alvo: derrete quem tem muita vida.",
-   "nome": "Espada do Rei Destruído"
+   "nome": "Espada do Rei Destruído",
+   "preco": 3100
   },
   "forca-da-natureza": {
    "explicacao": "Defesa mágica que cresce ao receber dano mágico.",
-   "nome": "Força da Natureza"
+   "nome": "Força da Natureza",
+   "preco": 2800
   },
   "gume-do-infinito": {
    "explicacao": "Seus acertos críticos (dano extra sorteado) ficam muito mais fortes.",
-   "nome": "Gume do Infinito"
+   "nome": "Gume do Infinito",
+   "preco": 3400
   },
   "impeto-cosmico": {
    "explicacao": "Poder mágico, vida e velocidade ao acertar habilidades.",
-   "nome": "Ímpeto Cósmico"
+   "nome": "Ímpeto Cósmico",
+   "preco": 3000
   },
   "juramento-do-cavaleiro": {
    "explicacao": "Você absorve parte do dano do aliado protegido.",
-   "nome": "Juramento do Cavaleiro"
+   "nome": "Juramento do Cavaleiro",
+   "preco": 2450
   },
   "lamina-da-furia-de-guinsoo": {
    "explicacao": "Ataques cada vez mais rápidos com dano extra a cada golpe.",
-   "nome": "Lâmina da Fúria de Guinsoo"
+   "nome": "Lâmina da Fúria de Guinsoo",
+   "preco": 3000
   },
   "lamina-fantasma-de-youmuu": {
    "explicacao": "Letalidade (ignora armadura de alvo frágil) e velocidade para caçar.",
-   "nome": "Lâmina Fantasma de Youmuu"
+   "nome": "Lâmina Fantasma de Youmuu",
+   "preco": 2900
   },
   "lanca-de-shojin": {
    "explicacao": "Suas habilidades voltam mais rápido durante a luta.",
-   "nome": "Lança de Shojin"
+   "nome": "Lança de Shojin",
+   "preco": 3100
   },
   "lembrancas-de-dominik": {
    "explicacao": "Penetração de armadura: ignora parte da defesa física inimiga.",
-   "nome": "Lembranças de Dominik"
+   "nome": "Lembranças de Dominik",
+   "preco": 3300
   },
   "lembrete-mortal": {
    "explicacao": "Corta a cura inimiga pela metade (Feridas Dolorosas) e penetra armadura.",
-   "nome": "Lembrete Mortal"
+   "nome": "Lembrete Mortal",
+   "preco": 3000
   },
   "limiar-da-noite": {
    "explicacao": "Bloqueia a primeira habilidade inimiga que te acertaria.",
-   "nome": "Limiar da Noite"
+   "nome": "Limiar da Noite",
+   "preco": 3000
   },
   "limite-da-razao": {
    "explicacao": "Defesa mágica + velocidade de ataque e dano mágico nos ataques.",
-   "nome": "Limite da Razão"
+   "nome": "Limite da Razão",
+   "preco": 2800
   },
   "mandibula-de-malmortius": {
    "explicacao": "Defesa contra dano mágico + escudo mágico automático.",
-   "nome": "Mandíbula de Malmortius"
+   "nome": "Mandíbula de Malmortius",
+   "preco": 3000
   },
   "mascara-abissal": {
    "explicacao": "Defesa mágica e inimigos perto sofrem mais dano mágico.",
-   "nome": "Máscara Abissal"
+   "nome": "Máscara Abissal",
+   "preco": 2400
   },
   "mata-craquens": {
    "explicacao": "A cada 3 ataques, dano extra que cresce contra alvo machucado.",
-   "nome": "Mata-Cráquens"
+   "nome": "Mata-Cráquens",
+   "preco": 2900
   },
   "medalhao-dos-solari-de-ferro": {
    "explicacao": "Escudo para todo o time perto de você.",
-   "nome": "Medalhão dos Solari de Ferro"
+   "nome": "Medalhão dos Solari de Ferro",
+   "preco": 2500
   },
   "morellonomicon": {
    "explicacao": "Corta a cura inimiga pela metade ao causar dano mágico.",
-   "nome": "Morellonomicon"
+   "nome": "Morellonomicon",
+   "preco": 2550
   },
   "orbe-infinito": {
    "explicacao": "Crítico mágico contra alvo com vida baixa: finaliza.",
-   "nome": "Orbe Infinito"
+   "nome": "Orbe do Infinito",
+   "preco": 3100
   },
   "passos-de-mercurio": {
    "explicacao": "Defesa mágica e sai mais rápido de stun/lentidão.",
-   "nome": "Passos de Mercúrio"
+   "nome": "Passos de Mercúrio",
+   "preco": 1200
   },
   "placa-gargolitica": {
    "explicacao": "Escudo enorme na hora do aperto, ideal para iniciar luta.",
-   "nome": "Placa Gargolítica"
+   "nome": "Placa Gargolítica",
+   "preco": 2900
   },
   "presa-da-serpente": {
    "explicacao": "Reduz os escudos inimigos quando você causa dano.",
-   "nome": "Presa da Serpente"
+   "nome": "Presa da Serpente",
+   "preco": 2800
   },
   "pressagio-de-randuin": {
    "explicacao": "Armadura e vida contra críticos e atiradores.",
-   "nome": "Presságio de Randuin"
+   "nome": "Presságio de Randuin",
+   "preco": 2800
   },
   "rancor-de-serylda": {
    "explicacao": "Penetração de armadura e lentidão nas habilidades.",
-   "nome": "Rancor de Serylda"
+   "nome": "Rancor de Serylda",
+   "preco": 3100
   },
   "redencao": {
    "explicacao": "Área que cura aliados depois de um instante: salva a luta.",
-   "nome": "Redenção"
+   "nome": "Redenção",
+   "preco": 2450
   },
   "ruptor-divino": {
    "explicacao": "Depois de habilidade, o próximo ataque causa dano baseado na vida do alvo e te cura.",
-   "nome": "Ruptor Divino"
+   "nome": "Ruptor Divino",
+   "preco": 3300
   },
   "sedenta-por-sangue": {
    "explicacao": "Roubo de vida: parte do dano que você causa volta como vida sua.",
-   "nome": "Sedenta por Sangue"
+   "nome": "A Sedenta por Sangue",
+   "preco": 3200
   },
   "serrespada-quimiopunk": {
    "explicacao": "Corta a cura inimiga pela metade ao causar dano físico.",
-   "nome": "Serrespada Quimiopunk"
+   "nome": "Serrespada Quimiotéc",
+   "preco": 2800
   },
   "sinal-de-sterak": {
    "explicacao": "Escudo grande quando sua vida cai: sobrevive ao foco inimigo.",
-   "nome": "Sinal de Sterak"
+   "nome": "Sinal de Sterak",
+   "preco": 3200
   },
   "tormento-de-liandry": {
    "explicacao": "Queima o alvo aos poucos, baseado na vida dele: anti-tanque mágico.",
-   "nome": "Tormento de Liandry"
+   "nome": "Tormento de Liandry",
+   "preco": 3000
   },
   "tridente-das-oceanides": {
    "explicacao": "Reduz escudos inimigos ao causar dano de habilidade.",
-   "nome": "Tridente das Oceânides"
+   "nome": "Tridente das Oceânides",
+   "preco": 2600
   },
   "turibulo-ardente": {
    "explicacao": "Curar/escudar aliado deixa os ataques dele mais rápidos e fortes.",
-   "nome": "Turíbulo Ardente"
+   "nome": "Turíbulo Ardente",
+   "preco": 2400
   },
   "veu-da-banshee": {
    "explicacao": "Bloqueia a primeira habilidade inimiga e dá defesa mágica.",
-   "nome": "Véu da Banshee"
+   "nome": "Véu da Banshee",
+   "preco": 3000
   },
   "virtude-radiante": {
    "explicacao": "Cura você e aliados ao usar a ult.",
-   "nome": "Virtude Radiante"
+   "nome": "Virtude Radiante",
+   "preco": 2650
   }
  },
  "mudancasPatch": {
@@ -4337,7 +4452,7 @@
   "muito-tank": {
    "fisico": {
     "item": "cutelo-negro",
-    "justificativa": "O Cutelo Negro reduz a armadura do alvo a cada golpe: você e seu time inteiro passam a doer mais nele."
+    "justificativa": "O Clivador Negro reduz a armadura do alvo a cada golpe: você e seu time inteiro passam a doer mais nele."
    },
    "fisico-critico": {
     "item": "lembrancas-de-dominik",
