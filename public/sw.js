@@ -1,5 +1,7 @@
 // Service worker simples: cache do app shell para abrir offline entre partidas.
-const CACHE = "buildcerta-wr-v1";
+const CACHE = "buildcerta-wr-v2";
+// Ícones vêm por hotlink do Data Dragon (CDN da Riot); o cache abaixo guarda
+// as imagens já vistas para o app continuar bonito offline entre partidas.
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

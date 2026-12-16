@@ -674,3 +674,31 @@ footer p { color: var(--texto-suave); font-size: 0.85rem; max-width: 42rem; marg
   clip-path: var(--chanfro-pequeno);
 }
 .lista-detectados span { display: flex; gap: 8px; }
+
+/* ---------- Ícones (Data Dragon) com fallback em losango ---------- */
+.icone {
+  flex: none;
+  object-fit: cover;
+  border: 1px solid var(--borda);
+  background: var(--superficie);
+  clip-path: var(--chanfro-pequeno);
+}
+.icone-pequeno { width: 28px; height: 28px; }
+.icone-medio { width: 44px; height: 44px; }
+.icone-grande { width: 52px; height: 52px; }
+.inicial-pequeno { width: 28px; height: 28px; font-size: 0.8rem; }
+.inicial-medio { width: 44px; height: 44px; }
+.inicial-grande { width: 52px; height: 52px; font-size: 1.2rem; }
+.resumo { align-items: center; }
+.filtro-build { display: inline-flex; align-items: center; gap: 8px; }
+.linha-compra { display: flex; align-items: flex-start; gap: 10px; }
+.lista-detectados li { display: flex; align-items: center; gap: 10px; }
+@media (max-width: 420px) {
+  .icone-grande, .inicial-grande { width: 44px; height: 44px; }
+  .build li { gap: 10px; padding: 12px; }
+}
+@media (max-width: 560px) {
+  .cartao-campeao { padding: 8px 26px 8px 8px; gap: 8px; }
+  .cartao-campeao .icone-medio, .cartao-campeao .inicial-medio { width: 38px; height: 38px; }
+  .cartao-texto strong { overflow-wrap: normal; hyphens: none; }
+}

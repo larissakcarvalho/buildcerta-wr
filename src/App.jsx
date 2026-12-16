@@ -1,11 +1,41 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import dados from "./data/patch-7.3h.json";
+import icones from "./data/icones.json";
 import { recomendar } from "./engine/recommend.js";
 
 const normalizar = (texto) =>
   texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 const nomeCampeao = (id) => dados.campeoes.find((c) => c.id === id)?.nome;
+
+// Ícone do Data Dragon (CDN da Riot) com fallback elegante: sem ícone
+// mapeado ou se a imagem falhar, mostra a inicial em losango.
+function Icone({ src, nome, tamanho = "medio" }) {
+  const [falhou, setFalhou] = useState(false);
+  if (!src || falhou) {
+    return (
+      <span className={`inicial inicial-${tamanho}`} aria-hidden="true">
+        {nome.charAt(0)}
+      </span>
+    );
+  }
+  return (
+    <img
+      className={`icone icone-${tamanho}`}
+      src={src}
+      alt={`Ícone de ${nome}`}
+      width={tamanho === "pequeno" ? 28 : tamanho === "grande" ? 52 : 44}
+      height={tamanho === "pequeno" ? 28 : tamanho === "grande" ? 52 : 44}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFalhou(true)}
+    />
+  );
+}
+
+const IconeCampeao = ({ campeao, tamanho }) => (
+  <Icone src={icones.campeoes[campeao.id]} nome={campeao.nome} tamanho={tamanho} />
+);
 
 const PASSOS = [
   { numero: 1, rotulo: "Seu campeão" },
@@ -87,7 +117,7 @@ function SeletorCampeao({ id, numero, titulo, ajuda, selecionadoId, aoSelecionar
               aoSelecionar(permitirLimpar && selecionadoId === c.id ? null : c.id)
             }
           >
-            <span className="inicial" aria-hidden="true">{c.nome.charAt(0)}</span>
+            <IconeCampeao campeao={c} />
             <span className="cartao-texto">
               <strong>{c.nome}</strong>
               <small>
@@ -147,11 +177,13 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
       {resultado && (
         <>
           <p className="resumo">
+            <IconeCampeao campeao={resultado.campeao} tamanho="grande" />
             <strong>{resultado.campeao.nome}</strong>
             <span className="resumo-tipo">{resultado.campeao.arquetipoRotulo}</span>
             {resultado.oponente && (
               <>
                 <span className="resumo-vs" aria-hidden="true">×</span>
+                <IconeCampeao campeao={resultado.oponente} tamanho="grande" />
                 <strong>{resultado.oponente.nome}</strong>
               </>
             )}
@@ -188,7 +220,12 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
               </p>
               <ul className="dicas">
                 {resultado.sobrevivencia.map((s) => (
-                  <li key={s.problema}><strong>{s.compra}:</strong> {s.motivo}</li>
+                  <li key={s.problema} className="linha-compra">
+                    {icones.emergencia[s.problema] && (
+                      <Icone src={icones.emergencia[s.problema]} nome={s.compra} tamanho="pequeno" />
+                    )}
+                    <span><strong>{s.compra}:</strong> {s.motivo}</span>
+                  </li>
                 ))}
               </ul>
             </div>
@@ -212,6 +249,7 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
             {resultado.ordemCompra.map((passo, indice) => (
               <li key={passo.itemId} className={passo.situacional ? "situacional" : ""}>
                 <span className="slot" aria-hidden="true">{indice + 1}</span>
+                <Icone src={icones.itens[passo.itemId]} nome={passo.nome} tamanho="grande" />
                 <div className="slot-conteudo">
                   <div className="item-linha">
                     <strong>{passo.nome}</strong>
@@ -237,6 +275,7 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
           </ol>
 
           <div className="botas">
+            <Icone src={icones.itens[resultado.botas.itemId]} nome={resultado.botas.nome} tamanho="grande" />
             <span className="botas-rotulo">Botas</span>
             <p>
               <strong>{resultado.botas.nome}</strong>
@@ -334,6 +373,7 @@ function LeituraPrint({ aoEscolher }) {
         <ul className="lista-detectados">
           {detectados.map((c) => (
             <li key={c.id}>
+              <IconeCampeao campeao={c} tamanho="pequeno" />
               <strong>{c.nome}</strong>
               <span>
                 <button type="button" className="filtro" onClick={() => aoEscolher(c.id, "eu")}>
@@ -603,7 +643,8 @@ export default function App() {
                 <h3>★ Favoritas</h3>
                 <div className="lista-salvas">
                   {favoritos.map((f) => (
-                    <button key={f.chave} type="button" className="filtro" onClick={() => aplicarBuild(f)}>
+                    <button key={f.chave} type="button" className="filtro filtro-build" onClick={() => aplicarBuild(f)}>
+                      <Icone src={icones.campeoes[f.campeaoId]} nome={nomeCampeao(f.campeaoId)} tamanho="pequeno" />
                       {nomeCampeao(f.campeaoId)}
                       {f.oponenteId ? ` × ${nomeCampeao(f.oponenteId)}` : ""}
                     </button>
@@ -616,7 +657,8 @@ export default function App() {
                 <h3>Recentes</h3>
                 <div className="lista-salvas">
                   {historico.map((h) => (
-                    <button key={h.chave} type="button" className="filtro" onClick={() => aplicarBuild(h)}>
+                    <button key={h.chave} type="button" className="filtro filtro-build" onClick={() => aplicarBuild(h)}>
+                      <Icone src={icones.campeoes[h.campeaoId]} nome={nomeCampeao(h.campeaoId)} tamanho="pequeno" />
                       {nomeCampeao(h.campeaoId)}
                       {h.oponenteId ? ` × ${nomeCampeao(h.oponenteId)}` : ""}
                     </button>
@@ -667,7 +709,7 @@ export default function App() {
       <footer>
         <p>
           Projeto de fã, sem afiliação com a Riot Games. League of Legends: Wild Rift é
-          marca da Riot Games. Builds núcleo por tipo de campeão, a validar jogando —
+          marca da Riot Games. Ícones de campeões e itens via Data Dragon, CDN público da Riot. Builds núcleo por tipo de campeão, a validar jogando —
           sem estatísticas inventadas, porque a Riot não publica API do Wild Rift.
         </p>
       </footer>
