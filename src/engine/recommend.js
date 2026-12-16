@@ -324,6 +324,88 @@ export function planejarCompra(ordemCompra, ouro) {
   };
 }
 
+
+// Rota escolhida muda a build de verdade (não é só o guia):
+// - Selva: não existe item de selva inicial no Wild Rift — quem faz esse
+//   papel é o feitiço Golpear (Smite), obrigatório, que evolui ao longo
+//   da partida. O 1º item prioriza limpar campos e gankar.
+// - Suporte: item de missão de 500 de ouro logo no início (Escudo
+//   Relíquia ou Foice Espectral), que gera a renda do suporte e evolui
+//   sozinho ao gerar 750 de ouro. Ocupa um espaço da build: entram 4
+//   itens finais em vez de 5, e a economia é de itens de utilidade.
+// - Rota solo (Barão/Meio): sustentação e defesa pesam mais, porque não
+//   há parceiro de rota para proteger.
+// Fontes (patch 7.3h): WildRift Alpha (item de suporte, missão de 750) e
+// Wild Rift Meta pt-BR (nomes/preços); Smite nas notas do patch 7.3.
+export const ROTAS = ["barao", "selva", "meio", "dragao", "suporte"];
+
+const PESO_ROTA = {
+  barao: { "assassino-fed": 8, "muito-cc": 5 },
+  meio: { "assassino-fed": 8, "muito-ap": 5 },
+  selva: { "muito-tank": 5 },
+  dragao: { "assassino-fed": 5 },
+  suporte: { "muita-cura": 8, "muito-escudo": 5 },
+};
+
+export function itemDeSuporte(campeao) {
+  // Quem protege de perto (tanque/encantador/lutador) gera ouro executando
+  // minions com o Escudo; quem causa dano de longe (poke) usa a Foice.
+  const dePerto = ["suporte-tanque", "suporte-encantador", "tanque", "lutador-ad", "lutador-ap"];
+  return dePerto.includes(campeao.arquetipo) ? "escudo-reliquia" : "foice-espectral";
+}
+
+function nucleoParaRota(dados, campeao, rotaId) {
+  // Suporte com campeão que não é suporte de origem: a build vira a de
+  // suporte do perfil dele (utilidade barata), exceto quem é dano de
+  // longe (mago/atirador/assassino), que mantém o núcleo de dano.
+  if (rotaId !== "suporte") return [...campeao.buildNucleo];
+  if (["suporte-encantador", "suporte-tanque"].includes(campeao.arquetipo)) {
+    return [...campeao.buildNucleo];
+  }
+  const dePerto = ["tanque", "lutador-ad", "lutador-ap"].includes(campeao.arquetipo);
+  const arquetipoSuporte = dePerto ? "suporte-tanque" : null;
+  if (arquetipoSuporte && dados.arquetipos?.[arquetipoSuporte]?.buildNucleo) {
+    return [...dados.arquetipos[arquetipoSuporte].buildNucleo];
+  }
+  return [...campeao.buildNucleo];
+}
+
+function ajustesDaRota(dados, campeao, rotaId) {
+  const comum = campeao.rotas.includes(rotaId);
+  const rotulo = dados.rotas.find((r) => r.id === rotaId)?.rotulo ?? rotaId;
+  const ajustes = [];
+  if (!comum) {
+    ajustes.push(
+      `${campeao.nome} não costuma jogar de ${rotulo}: dá para jogar, mas espere trocas mais difíceis no começo e foque em farm seguro.`,
+    );
+  }
+  if (rotaId === "selva") {
+    ajustes.push(
+      "Na selva não há item inicial de selva para comprar: o Golpear (Smite) faz esse papel. Ele causa dano verdadeiro em monstros, te cura e evolui conforme você limpa campos — sem ele, você não disputa Dragão nem Barão.",
+    );
+    ajustes.push(
+      "Prioridade da selva: fechar o 1º item rápido para limpar campos sem perder vida e aparecer nas rotas. Botas cedo ajudam a chegar nos ganks e objetivos.",
+    );
+  } else if (rotaId === "suporte") {
+    const item = dados.itens[itemDeSuporte(campeao)]?.nome ?? "item de suporte";
+    ajustes.push(
+      `Comece com o ${item} (500 de ouro): é ele que gera sua renda, porque suporte não farma minions. Ao gerar 750 de ouro com ele, evolui sozinho e passa a dar ouro e atributos por minuto.`,
+    );
+    ajustes.push(
+      "Economia de suporte: menos ouro que as outras rotas, então itens de utilidade (proteger o time) vêm antes de dano. Sentinela de Controle e visão são parte da sua build — compre sempre que voltar à base.",
+    );
+  } else if (rotaId === "barao" || rotaId === "meio") {
+    ajustes.push(
+      `Na rota solo (${rotulo}), ninguém te protege: sustentação, defesa e não morrer cedo pesam mais que dano puro. A build prioriza sobreviver à troca.`,
+    );
+  } else if (rotaId === "dragao") {
+    ajustes.push(
+      "Na rota do Dragão você joga em dupla com o suporte: foque em farm e dano, e deixe a proteção e a visão para o parceiro de rota.",
+    );
+  }
+  return { id: rotaId, rotulo, comum, ajustes };
+}
+
 export function recomendar(
   dados,
   {
@@ -337,11 +419,15 @@ export function recomendar(
   },
 ) {
   const modo = MODOS_JOGO.find((m) => m.id === modoId) ?? MODOS_JOGO[0];
+  const rotaEscolhida =
+    rotaId && ROTAS.includes(rotaId) ? rotaId : null; // definida após o campeão
   const campeao = dados.campeoes.find((c) => c.id === campeaoId);
   if (!campeao) throw new Error(`Campeão desconhecido: ${campeaoId}`);
   const oponente = oponenteId
     ? dados.campeoes.find((c) => c.id === oponenteId) ?? null
     : null;
+  const rota = rotaEscolhida ?? campeao.rotas[0];
+  const infoRota = ajustesDaRota(dados, campeao, rota);
   // Time inimigo completo: adversário de rota + resto, no máximo 5.
   const idsTime = [...new Set([oponenteId, ...inimigosIds].filter(Boolean))].slice(0, 5);
   const timeInimigo = idsTime
@@ -383,10 +469,10 @@ export function recomendar(
     (problemas.get(id) === "oponente" ? 0 : (equipe.ajustesPeso[id] ?? 0)) +
     (modo.id === "aram"
       ? ({ "muita-cura": 15, "muito-escudo": 10, "muito-cc": 5 }[id] ?? 0)
-      : 0);
+      : (PESO_ROTA[rota]?.[id] ?? 0));
   const ordenados = [...problemas.keys()].sort((a, b) => peso(b) - peso(a));
 
-  const nucleo = [...campeao.buildNucleo];
+  const nucleo = nucleoParaRota(dados, campeao, rota);
   const situacionais = [];
   for (const problema of ordenados) {
     if (situacionais.filter((s) => !s.jaNoNucleo).length >= MAX_SITUACIONAIS) break;
@@ -423,10 +509,14 @@ export function recomendar(
   }
 
   const novos = situacionais.filter((s) => !s.jaNoNucleo).map((s) => s.itemId);
+  const maxFinais = rota === "suporte" && modo.id !== "aram" ? 4 : 5;
   const itensFinais = [
-    ...nucleo.slice(0, Math.max(NUCLEO_INTOCAVEL, nucleo.length - novos.length)),
+    ...nucleo.slice(
+      0,
+      Math.max(NUCLEO_INTOCAVEL, Math.min(nucleo.length, maxFinais) - novos.length),
+    ),
     ...novos,
-  ].slice(0, 5);
+  ].slice(0, maxFinais);
 
   let botasId = campeao.botasPadrao;
   let botasMotivo = "Botas padrão para o seu tipo de campeão.";
@@ -440,6 +530,9 @@ export function recomendar(
   }
 
   const ordemCompra = [
+    ...(rota === "suporte" && modo.id !== "aram"
+      ? [{ itemId: itemDeSuporte(campeao), etapa: "Item de suporte" }]
+      : []),
     { itemId: itensFinais[0], etapa: "1º item" },
     { itemId: botasId, etapa: "Botas" },
     ...itensFinais.slice(1).map((itemId, i) => ({ itemId, etapa: `${i + 2}º item` })),
@@ -456,8 +549,7 @@ export function recomendar(
   const totalBuild = precosConhecidos.reduce((soma, p) => soma + p.preco, 0);
   const itensSemPreco = ordemCompra.length - precosConhecidos.length;
 
-  const rotaGuia =
-    rotaId && dados.rotas.some((r) => r.id === rotaId) ? rotaId : campeao.rotas[0];
+  const rotaGuia = rota;
   const guiaRota = modo.id === "aram"
     ? {
         rotaId: "aram",
@@ -519,6 +611,7 @@ export function recomendar(
       motivo: botasMotivo, preco: dados.itens[botasId]?.preco ?? null,
     },
     ordemCompra,
+    rota: infoRota,
     totalBuild,
     itensSemPreco,
     guiaRota,
@@ -536,7 +629,7 @@ export function recomendar(
           ? "ARAM não tem ban nem escolha de campeão: ele vem aleatório (com rerolls). Foque em montar a build do que cair para você."
           : "Partida normal não tem ban. Estes são os counters para ficar de olho se aparecerem contra você.",
     },
-    dicas: dicasPara(dados, campeao, oponente, composicao, equipe, modo),
+    dicas: dicasPara(dados, campeao, oponente, composicao, equipe, modo, infoRota),
     perigosAdversario: oponente
       ? (oponente.tracos ?? [])
           .filter((t) => dados.perigos?.[t])
@@ -554,8 +647,22 @@ export function recomendar(
     runasFeiticos: dados.arquetipos?.[campeao.arquetipo]
       ? {
           runas: dados.arquetipos[campeao.arquetipo].runas ?? [],
-          feiticos: dados.arquetipos[campeao.arquetipo].feiticos ?? [],
-          motivo: dados.arquetipos[campeao.arquetipo].feiticosMotivo ?? "",
+          // A rota manda nos feitiços: selva exige Golpear; suporte troca
+          // o feitiço de rota solo por proteção/pressão na dupla.
+          feiticos:
+            modo.id !== "aram" && rota === "selva"
+              ? ["Golpear (Smite)", "Flash"]
+              : modo.id !== "aram" && rota === "suporte"
+                ? ["Flash", itemDeSuporte(campeao) === "foice-espectral" ? "Incendiar" : "Exaustão"]
+                : dados.arquetipos[campeao.arquetipo].feiticos ?? [],
+          motivo:
+            modo.id !== "aram" && rota === "selva"
+              ? "Golpear (Smite) é obrigatório na selva: garante os monstros grandes e os objetivos (Dragão, Arauto, Barão) e evolui ao limpar campos. Flash para entrar e sair das lutas."
+              : modo.id !== "aram" && rota === "suporte"
+                ? itemDeSuporte(campeao) === "foice-espectral"
+                  ? "Flash para se posicionar; Incendiar pressiona a dupla inimiga e corta a cura dela na troca."
+                  : "Flash para se posicionar; Exaustão enfraquece quem pular no seu atirador e salva a troca."
+                : dados.arquetipos[campeao.arquetipo].feiticosMotivo ?? "",
           ordemHabilidades: dados.arquetipos[campeao.arquetipo].ordemHabilidades ?? "",
           origem: "arquétipo — a validar no cliente",
           modoNota:
@@ -567,7 +674,7 @@ export function recomendar(
   };
 }
 
-function dicasPara(dados, campeao, oponente, composicao = { problemas: [] }, equipe = null, modo = null) {
+function dicasPara(dados, campeao, oponente, composicao = { problemas: [] }, equipe = null, modo = null, infoRota = null) {
   const dicas = [
     "Compre na ordem mostrada: os 2 primeiros itens são o coração da build, não pule.",
     "Item situacional é resposta ao problema da partida: se o problema sumir, volte ao núcleo.",
@@ -625,6 +732,9 @@ function dicasPara(dados, campeao, oponente, composicao = { problemas: [] }, equ
     dicas.push(
       "Partida normal é para treinar sem medo de perder ponto: teste a build e repare no que funcionou.",
     );
+  }
+  if (infoRota && modo?.id !== "aram") {
+    for (const ajuste of infoRota.ajustes) dicas.push(`Sua rota (${infoRota.rotulo}): ${ajuste}`);
   }
   for (const o of (equipe?.observacoes ?? []).slice(0, 2)) {
     dicas.push(`Sua equipe — ${o.titulo.toLowerCase()}: ${o.texto}`);

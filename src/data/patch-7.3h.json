@@ -1,6 +1,14 @@
 {
  "arquetipos": {
   "assassino-ad": {
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "lamina-fantasma-de-youmuu",
+    "eclipse",
+    "limiar-da-noite",
+    "rancor-de-serylda",
+    "anjo-guardiao"
+   ],
    "feiticos": [
     "Flash",
     "Incendiar"
@@ -17,6 +25,14 @@
    ]
   },
   "assassino-ap": {
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "apice-da-tempestade",
+    "eco-de-luden",
+    "capuz-da-morte-de-rabadon",
+    "ampulheta-de-zhonya",
+    "cajado-do-vazio"
+   ],
    "feiticos": [
     "Flash",
     "Incendiar"
@@ -33,6 +49,14 @@
    ]
   },
   "atirador": {
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
    "feiticos": [
     "Flash",
     "Curar"
@@ -49,6 +73,14 @@
    ]
   },
   "lutador-ad": {
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
    "feiticos": [
     "Flash",
     "Teleporte"
@@ -65,6 +97,14 @@
    ]
   },
   "lutador-ap": {
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "tormento-de-liandry",
+    "impeto-cosmico",
+    "ampulheta-de-zhonya",
+    "capuz-da-morte-de-rabadon",
+    "cajado-do-vazio"
+   ],
    "feiticos": [
     "Flash",
     "Teleporte"
@@ -81,6 +121,14 @@
    ]
   },
   "mago-continuo": {
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "tormento-de-liandry",
+    "capuz-da-morte-de-rabadon",
+    "impeto-cosmico",
+    "cajado-do-vazio"
+   ],
    "feiticos": [
     "Flash",
     "Barreira"
@@ -97,6 +145,14 @@
    ]
   },
   "mago-explosao": {
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "apice-da-tempestade",
+    "capuz-da-morte-de-rabadon",
+    "orbe-infinito",
+    "cajado-do-vazio"
+   ],
    "feiticos": [
     "Flash",
     "Incendiar"
@@ -113,6 +169,14 @@
    ]
   },
   "suporte-encantador": {
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "eco-harmonico",
+    "turibulo-ardente",
+    "cajado-aquafluxo",
+    "redencao",
+    "bencao-de-mikael"
+   ],
    "feiticos": [
     "Flash",
     "Exaustão"
@@ -129,6 +193,14 @@
    ]
   },
   "suporte-tanque": {
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "medalhao-dos-solari-de-ferro",
+    "convergencia-de-zeke",
+    "juramento-do-cavaleiro",
+    "couraca-do-defunto",
+    "forca-da-natureza"
+   ],
    "feiticos": [
     "Flash",
     "Incendiar"
@@ -145,6 +217,14 @@
    ]
   },
   "tanque": {
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "egide-de-fogo-solar",
+    "couraca-do-defunto",
+    "forca-da-natureza",
+    "armadura-de-warmog",
+    "placa-gargolitica"
+   ],
    "feiticos": [
     "Flash",
     "Teleporte"
@@ -3796,7 +3876,9 @@
   "https://www.wildriftalpha.com/champions",
   "https://gamgem.com/wild-rift/champions",
   "https://www.wildriftmeta.com/pt-br/items/",
-  "https://wildriftcore.com/pt-br/items/"
+  "https://wildriftcore.com/pt-br/items/",
+  "https://www.wildriftalpha.com/items/relic-shield",
+  "https://www.wildriftmeta.com/pt-br/items/black-mist-scythe/"
  ],
  "guiasRota": {
   "barao": {
@@ -4013,6 +4095,11 @@
    "nome": "Égide de Fogo Solar",
    "preco": 2900
   },
+  "escudo-reliquia": {
+   "explicacao": "Item de suporte: gera ouro ao executar minions perto de um aliado e te dá vida. Ao gerar 750 de ouro, evolui para Baluarte da Montanha sozinho.",
+   "nome": "Escudo Relíquia",
+   "preco": 500
+  },
   "espada-do-rei-destruido": {
    "balanceamento": {
     "resumo": "Dano contra vida maior para campeões corpo a corpo (8% → 9%).",
@@ -4021,6 +4108,11 @@
    "explicacao": "Dano baseado na vida do alvo: derrete quem tem muita vida.",
    "nome": "Espada do Rei Destruído",
    "preco": 3100
+  },
+  "foice-espectral": {
+   "explicacao": "Item de suporte: gera ouro ao acertar campeões e estruturas perto de um aliado. Ao gerar 750 de ouro, evolui para Foice da Névoa Negra sozinha.",
+   "nome": "Foice Espectral",
+   "preco": 500
   },
   "forca-da-natureza": {
    "explicacao": "Defesa mágica que cresce ao receber dano mágico.",

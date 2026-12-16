@@ -224,6 +224,10 @@ ITENS = {
  "medalhao-dos-solari-de-ferro": ("Medalhão dos Solari de Ferro", "Escudo para todo o time perto de você."),
  "convergencia-de-zeke": ("Convergência de Zeke", "Sua ult deixa um aliado causando dano extra."),
  "juramento-do-cavaleiro": ("Juramento do Cavaleiro", "Você absorve parte do dano do aliado protegido."),
+ # Itens de missão de suporte (500 de ouro; evoluem ao gerar 750 de ouro
+ # com o item — fontes: WildRift Alpha e Wild Rift Meta pt-BR, patch 7.3h).
+ "escudo-reliquia": ("Escudo Relíquia", "Item de suporte: gera ouro ao executar minions perto de um aliado e te dá vida. Ao gerar 750 de ouro, evolui para Baluarte da Montanha sozinho."),
+ "foice-espectral": ("Foice Espectral", "Item de suporte: gera ouro ao acertar campeões e estruturas perto de um aliado. Ao gerar 750 de ouro, evolui para Foice da Névoa Negra sozinha."),
  "botas-de-agilidade": ("Grevas do Berserker", "Anda e bate mais rápido; ataques recuperam um pouco de vida."),
  "passos-de-mercurio": ("Passos de Mercúrio", "Defesa mágica e sai mais rápido de stun/lentidão."),
  "botas-galvanizadas": ("Botas Galvanizadas", "Armadura contra dano físico e ataques básicos."),
@@ -444,11 +448,13 @@ PRECOS = {
  "dente-de-nashor": 2900,
  "desespero-eterno": 3000,
  "eclipse": 2900,
+ "escudo-reliquia": 500,
  "eco-de-luden": 2800,
  "eco-harmonico": 2500,
  "ecos-de-helia": 2400,
  "egide-de-fogo-solar": 2900,
  "espada-do-rei-destruido": 3100,
+ "foice-espectral": 500,
  "forca-da-natureza": 2800,
  "gume-do-infinito": 3400,
  "impeto-cosmico": 3000,
@@ -553,6 +559,8 @@ dados = {
    "https://gamgem.com/wild-rift/champions",
    "https://www.wildriftmeta.com/pt-br/items/",
    "https://wildriftcore.com/pt-br/items/",
+   "https://www.wildriftalpha.com/items/relic-shield",
+   "https://www.wildriftmeta.com/pt-br/items/black-mist-scythe/",
  ],
  "rotas": [
    {"id":"barao","rotulo":"Barão","descricao":"Rota solo de cima"},
@@ -562,7 +570,8 @@ dados = {
    {"id":"suporte","rotulo":"Suporte","descricao":"Protege o atirador e o time"},
  ],
  "problemas": PROBLEMAS,
- "arquetipos": {k: {"rotulo": v[0], "grupo": v[1],
+ "arquetipos": {k: {"rotulo": v[0], "grupo": v[1], "botasPadrao": v[2],
+                    "buildNucleo": v[3],
                     "runas": RUNAS_FEITICOS[k][0], "feiticos": RUNAS_FEITICOS[k][1],
                     "feiticosMotivo": RUNAS_FEITICOS[k][2],
                     "ordemHabilidades": ORDEM_HABILIDADES[k]}

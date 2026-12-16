@@ -176,10 +176,10 @@ test("composição: campeão isolado fora da rota não muda a build; teto de 5",
   assert.equal(cheio.composicao.inimigos.length, 5);
 });
 
-test("preços: cobertura 64/65, total da build e plano com o ouro atual", async () => {
+test("preços: cobertura 66/67, total da build e plano com o ouro atual", async () => {
   const { planejarCompra } = await import("../src/engine/recommend.js");
   const comPreco = Object.values(dados.itens).filter((i) => i.preco != null);
-  assert.equal(comPreco.length, 64);
+  assert.equal(comPreco.length, 66);
   assert.equal(dados.itens["botas-da-rapidez"].preco, undefined);
   for (const c of dados.campeoes) {
     const r = recomendar(dados, { campeaoId: c.id });
@@ -333,4 +333,58 @@ test("ban: top 3 com motivos, exclui você/equipes e valoriza buff do patch", as
   // Campeão buffado da rota aparece com o motivo do patch quando sugerido.
   const todos = sugerirBans(dados, dados.campeoes.find((c) => c.id === "ashe"), {});
   assert.ok(todos.length === 3);
+});
+
+test("rota muda a build: selva exige Golpear e segue guia/ban da selva", () => {
+  const dragao = recomendar(dados, { campeaoId: "jinx", oponenteId: "leona", rotaId: "dragao", modoId: "ranqueada" });
+  const selva = recomendar(dados, { campeaoId: "jinx", oponenteId: "leona", rotaId: "selva", modoId: "ranqueada" });
+  assert.equal(selva.rota.id, "selva");
+  assert.equal(selva.rota.comum, false); // Jinx fora do comum na selva
+  assert.deepEqual(selva.runasFeiticos.feiticos, ["Golpear (Smite)", "Flash"]);
+  assert.match(selva.runasFeiticos.motivo, /obrigatório na selva/);
+  assert.equal(selva.guiaRota.rotaId, "selva");
+  assert.ok(selva.dicas.some((d) => /Sua rota \(Selva\)/.test(d) && /Golpear/.test(d)));
+  assert.ok(!dragao.runasFeiticos.feiticos.some((f) => /Golpear/.test(f)));
+  // Ban segue a rota escolhida: counters da selva, não do Dragão.
+  assert.notDeepEqual(
+    selva.bans.sugestoes.map((b) => b.id),
+    dragao.bans.sugestoes.map((b) => b.id),
+  );
+});
+
+test("rota suporte: item de missão no início, 4 finais e economia própria", () => {
+  const lulu = recomendar(dados, { campeaoId: "lulu", rotaId: "suporte" });
+  assert.equal(lulu.ordemCompra[0].itemId, "escudo-reliquia");
+  assert.equal(lulu.ordemCompra[0].etapa, "Item de suporte");
+  assert.equal(lulu.ordemCompra[0].preco, 500);
+  assert.equal(lulu.ordemCompra.length, 6); // missão + 4 finais + botas
+  assert.deepEqual(lulu.runasFeiticos.feiticos, ["Flash", "Exaustão"]);
+  assert.equal(lulu.guiaRota.rotaId, "suporte");
+  assert.ok(lulu.dicas.some((d) => /750 de ouro/.test(d)));
+
+  // Poke de longe usa a Foice; tanque fora da rota vira build de suporte.
+  const brand = recomendar(dados, { campeaoId: "brand", rotaId: "suporte" });
+  assert.equal(brand.ordemCompra[0].itemId, "foice-espectral");
+  assert.deepEqual(brand.runasFeiticos.feiticos, ["Flash", "Incendiar"]);
+  const malphite = recomendar(dados, { campeaoId: "malphite", rotaId: "suporte" });
+  assert.equal(malphite.ordemCompra[0].itemId, "escudo-reliquia");
+  assert.ok(malphite.ordemCompra.some((p) => p.itemId === "medalhao-dos-solari-de-ferro"));
+
+  // Mesmo campeão, rota padrão: sem item de suporte e com 5 finais.
+  const jinxDragao = recomendar(dados, { campeaoId: "jinx", rotaId: "dragao" });
+  const jinxSuporte = recomendar(dados, { campeaoId: "jinx", rotaId: "suporte" });
+  assert.ok(!jinxDragao.ordemCompra.some((p) => p.etapa === "Item de suporte"));
+  assert.equal(jinxSuporte.ordemCompra[0].etapa, "Item de suporte");
+  assert.ok(jinxSuporte.totalBuild < jinxDragao.totalBuild);
+});
+
+test("rota solo prioriza sobrevivência e rota inválida cai na principal", () => {
+  const barao = recomendar(dados, { campeaoId: "aatrox", rotaId: "barao" });
+  assert.equal(barao.rota.comum, true);
+  assert.ok(barao.dicas.some((d) => /rota solo/i.test(d)));
+  const padrao = recomendar(dados, { campeaoId: "aatrox", rotaId: "rota-inventada" });
+  assert.equal(padrao.rota.id, dados.campeoes.find((c) => c.id === "aatrox").rotas[0]);
+  // ARAM ignora item de suporte e Golpear (uma rota só, sem selva).
+  const aram = recomendar(dados, { campeaoId: "lulu", rotaId: "suporte", modoId: "aram" });
+  assert.ok(!aram.ordemCompra.some((p) => p.etapa === "Item de suporte"));
 });

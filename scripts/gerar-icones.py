@@ -32,6 +32,10 @@ APELIDOS_ITEM = {
     "lembrancas-de-dominik": "3036",    # "Lembranças do Lorde Dominik"
     "cinzas-predestinadas": "2508",     # Fated Ashes / "Cinzas do Destino" no PC
     "botas-de-agilidade": "3006",       # Grevas do Berserker (Berserker's Greaves)
+    "escudo-reliquia": "3858",          # Relic Shield / "Escudo Relicário" no PC
+    "foice-espectral": "3862",          # Spectral Sickle
+    "cutelo-negro": "3071",             # Black Cleaver / "Cutelo Negro" no PC
+    "serrespada-quimiopunk": "6609",    # Chempunk Chainsword / "Serrespada Quimiopunk" no PC
 }
 # Itens exclusivos do Wild Rift sem ícone em fonte oficial pública: ícone do
 # WildRift Alpha (wildriftalpha.com, referência do projeto), verificado por

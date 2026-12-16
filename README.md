@@ -12,21 +12,31 @@ adaptada à partida **explicando o porquê de cada item**, em linguagem simples.
 
 ## Como funciona
 
-Fluxo em 5 passos, mobile-first, para a tela de carregamento ou entre partidas
+Fluxo em 7 passos, mobile-first, para a tela de carregamento ou entre partidas
 (tudo opcional além do seu campeão — quem só quer o básico pula):
 
 1. **Seu campeão** — busca por nome + filtro por rota (Barão, Selva, Meio,
    Dragão/ADC, Suporte). São **144 campeões** do patch 7.3h.
-2. **Sua equipe (opcional)** — adicione até 4 aliados (5 com você, destacado
+2. **Sua rota** — Barão, Selva, Meio, Dragão/ADC ou Suporte, com as rotas
+   comuns do campeão destacadas (rota fora do comum também pode). A rota muda
+   a build de verdade: **selva** exige Golpear (Smite) — no Wild Rift não há
+   item inicial de selva, o feitiço faz esse papel e evolui limpando campos;
+   **suporte** começa com item de missão de 500 de ouro (Escudo Relíquia ou
+   Foice Espectral, que evolui ao gerar 750 de ouro), entra com 4 itens finais
+   e economia de utilidade; **rota solo** (Barão/Meio) prioriza sobrevivência.
+   Guia de rota, feitiços, sugestão de ban e dicas seguem a rota escolhida,
+   que entra no link (`&r=selva`), favoritos/histórico e resumo.
+3. **Sua equipe (opcional)** — adicione até 4 aliados (5 com você, destacado
    como "Você"). O app lê o que o time já cobre ou falta: dano de um tipo só
    (pede penetração), ninguém para ficar na frente, pouco controle, proteção
    de suporte encantador, anti-cura combinável com um aliado.
-3. **Adversários (opcional)** — campeão da sua rota + resto da equipe
-   adversária até 5. O app infere o que eles trazem (cura, escudo, controle,
+4. **Campeão adversário (opcional)** — quem está contra você na rota.
+5. **Equipe adversária (opcional)** — resto do time inimigo até 5, contando o
+   adversário de rota. O app infere o que eles trazem (cura, escudo, controle,
    tanque, explosão de dano, dano mágico) e adapta.
-4. **Problemas da partida (opcional)** — botões simples: muito tanque, muita
+6. **Problemas da partida (opcional)** — botões simples: muito tanque, muita
    cura, assassino forte, muito dano mágico, muito controle, muito escudo.
-5. **Sua build** — com cartão "As duas equipes" (5v5) e observações da sua
+7. **Sua build** — com cartão "As duas equipes" (5v5) e observações da sua
    equipe nomeando aliados (alerta/vantagem/dica, nunca só cor).
 
 Nenhum campeão pode estar nas duas equipes: escolher alguém de um lado bloqueia
@@ -41,13 +51,16 @@ aleatório com rerolls, uma rota só, augments, ritmo acelerado: sem ban, guia
 próprio de ARAM no lugar do guia de rota, anti-cura/escudo priorizados,
 dicas de luta em equipe e nota de feitiços do modo).
 
-Resultado: build na **ordem de compra** (botas + 5 itens), itens situacionais
+Resultado em abas (**Build** | **Equipes e ban** | **Guia e dicas**): build na
+**ordem de compra** como slots de inventário (botas + 5 itens; no suporte,
+item de missão + botas + 4 itens), itens situacionais
 marcados como "resposta" com justificativa, e **modo iniciante** (ligado por
 padrão) com explicação de cada item e de cada termo (CC, AP, burst, anti-cura…).
 
-Layout responsivo: no **celular**, fluxo em etapas (um passo por tela, barra de
-progresso e resumo das escolhas fixos, voltar/continuar); no **desktop**,
-escolhas à esquerda e build fixa à direita.
+Layout responsivo com direção de arte hextech (molduras douradas chanfradas,
+brilhos e profundidade, Cinzel nos títulos): no **celular**, fluxo em etapas
+(um passo por tela, barra de progresso e resumo das escolhas fixos,
+voltar/continuar); no **desktop**, escolhas à esquerda e build fixa à direita.
 
 Extras: **composição inimiga inteira** (problemas repetidos no time todo —
 cura, escudo, tanque, CC, dano mágico, explosão — ajustam os situacionais com

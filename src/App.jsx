@@ -41,12 +41,83 @@ const IconeCampeao = ({ campeao, tamanho }) => (
 
 const PASSOS = [
   { numero: 1, rotulo: "Campeão" },
-  { numero: 2, rotulo: "Sua equipe" },
-  { numero: 3, rotulo: "Adversário" },
-  { numero: 4, rotulo: "Inimigos" },
-  { numero: 5, rotulo: "Problemas" },
-  { numero: 6, rotulo: "Build" },
+  { numero: 2, rotulo: "Rota" },
+  { numero: 3, rotulo: "Equipe" },
+  { numero: 4, rotulo: "Adversário" },
+  { numero: 5, rotulo: "Inimigos" },
+  { numero: 6, rotulo: "Problemas" },
+  { numero: 7, rotulo: "Build" },
 ];
+
+// Ícones simples de rota (SVG próprio, sem arte da Riot).
+const ICONES_ROTA = {
+  barao: "M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6Z",
+  selva: "M5 19C5 10 11 4 20 4c0 9-6 15-15 15Zm0 0c3-6 7-10 12-12",
+  meio: "M12 3l7 9-7 9-7-9Z",
+  dragao: "M4 12h13M13 5l7 7-7 7M4 7v10",
+  suporte: "M12 20s-7-4.3-9-9c-1.2-3 .8-6.5 4-6.5C9.4 4.5 11 6 12 7c1-1 2.6-2.5 5-2.5 3.2 0 5.2 3.5 4 6.5-2 4.7-9 9-9 9Z",
+};
+
+function SeletorRota({ campeao, rotaId, aoSelecionar, ativo }) {
+  const rotaAtual = rotaId ?? campeao?.rotas[0] ?? null;
+  return (
+    <section
+      className={`painel${ativo ? " painel-ativo" : ""}`}
+      aria-labelledby="passo-rota"
+      data-passo="2"
+    >
+      <div className="painel-cabecalho">
+        <h2 id="passo-rota">
+          <span className="passo" aria-hidden="true">2</span>
+          Sua rota
+        </h2>
+        {rotaAtual && (
+          <span className="escolha-atual">
+            ✓ {dados.rotas.find((r) => r.id === rotaAtual)?.rotulo}
+          </span>
+        )}
+      </div>
+      <p className="ajuda">
+        {campeao
+          ? `Em qual rota você vai jogar de ${campeao.nome}? A rota muda a build: selva pede Golpear, suporte começa com item de missão e rota solo pede mais defesa. As rotas marcadas são as mais comuns para ${campeao.nome} — mas pode escolher outra.`
+          : "Escolha seu campeão no passo 1 e depois a rota: ela muda a build (selva, suporte e rota solo jogam diferente)."}
+      </p>
+      <div className="grade-rotas" role="group" aria-label="Sua rota nesta partida">
+        {dados.rotas.map((r) => {
+          const comum = campeao?.rotas.includes(r.id);
+          return (
+            <button
+              key={r.id}
+              type="button"
+              className="cartao-rota"
+              data-comum={Boolean(comum)}
+              aria-pressed={rotaAtual === r.id}
+              onClick={() => aoSelecionar(r.id)}
+            >
+              <span className="rota-icone" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round">
+                  <path d={ICONES_ROTA[r.id]} />
+                </svg>
+              </span>
+              <strong>{r.rotulo}</strong>
+              <small>{comum ? `comum p/ ${campeao.nome}` : r.descricao}</small>
+            </button>
+          );
+        })}
+      </div>
+      {campeao && rotaAtual && (
+        <p className="rota-resumo" aria-live="polite">
+          <span>
+            <strong>{campeao.nome} de {dados.rotas.find((r) => r.id === rotaAtual)?.rotulo}</strong>
+            {campeao.rotas.includes(rotaAtual)
+              ? " — rota comum para esse campeão."
+              : " — rota fora do comum: a build se adapta, mas as trocas podem ser mais difíceis."}
+          </span>
+        </p>
+      )}
+    </section>
+  );
+}
 
 function SeletorCampeao({ id, numero, titulo, ajuda, selecionadoId, aoSelecionar, permitirLimpar, ativo }) {
   const [busca, setBusca] = useState("");
@@ -194,7 +265,7 @@ function SeletorEquipe({
             aria-label={`Remover ${nomeCampeao(selId)} da equipe`}
           >
             <Icone src={icones.campeoes[selId]} nome={nomeCampeao(selId)} tamanho="pequeno" />
-            <span><strong>{nomeCampeao(selId)}</strong><small>toque para remover ✕</small></span>
+            <span><strong>{nomeCampeao(selId)}</strong><small>remover ✕</small></span>
           </button>
         ))}
         {Array.from({ length: vagas }, (_, i) => (
@@ -276,11 +347,11 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
       className={`painel painel-resultado${ativo ? " painel-ativo" : ""}`}
       aria-labelledby="resultado"
       aria-live="polite"
-      data-passo="6"
+      data-passo="7"
     >
       <div className="painel-cabecalho">
         <h2 id="resultado">
-          <span className="passo" aria-hidden="true">6</span>
+          <span className="passo" aria-hidden="true">7</span>
           Sua build
         </h2>
         <span className="patch">Patch {dados.patch}</span>
@@ -298,18 +369,27 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
 
       {resultado && (
         <>
-          <p className="resumo">
-            <IconeCampeao campeao={resultado.campeao} tamanho="grande" />
-            <strong>{resultado.campeao.nome}</strong>
-            <span className="resumo-tipo">{resultado.campeao.arquetipoRotulo}</span>
+          <div className="resumo">
+            <span className="resumo-lado resumo-voce">
+              <IconeCampeao campeao={resultado.campeao} tamanho="grande" />
+              <span className="resumo-nomes">
+                <strong>{resultado.campeao.nome}</strong>
+                <span className="resumo-tipo">Você · {resultado.rota.rotulo}</span>
+              </span>
+            </span>
             {resultado.oponente && (
               <>
-                <span className="resumo-vs" aria-hidden="true">×</span>
-                <IconeCampeao campeao={resultado.oponente} tamanho="grande" />
-                <strong>{resultado.oponente.nome}</strong>
+                <span className="resumo-vs" aria-hidden="true">VS</span>
+                <span className="resumo-lado resumo-adversario">
+                  <span className="resumo-nomes">
+                    <strong>{resultado.oponente.nome}</strong>
+                    <span className="resumo-tipo">Adversário de rota</span>
+                  </span>
+                  <IconeCampeao campeao={resultado.oponente} tamanho="grande" />
+                </span>
               </>
             )}
-          </p>
+          </div>
 
           <div className="acoes-build">
             <button type="button" className="filtro" aria-pressed={favorito} onClick={aoFavoritar}>
@@ -497,12 +577,22 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
           )}
 
           {aba === "build" && (<>
+          {resultado.modo.id !== "aram" && resultado.rota.ajustes.length > 0 && (
+            <div className="rota-resumo">
+              <span>
+                <strong>Build de {resultado.rota.rotulo}:</strong>{" "}
+                {resultado.rota.ajustes[resultado.rota.comum ? 0 : 1] ?? resultado.rota.ajustes[0]}
+              </span>
+            </div>
+          )}
           <h3 className="titulo-ordem">Ordem de compra</h3>
           <ol className="build">
             {resultado.ordemCompra.map((passo, indice) => (
               <li key={passo.itemId} className={passo.situacional ? "situacional" : ""}>
-                <span className="slot" aria-hidden="true">{indice + 1}</span>
-                <Icone src={icones.itens[passo.itemId]} nome={passo.nome} tamanho="grande" />
+                <span className="slot-inventario">
+                  <Icone src={icones.itens[passo.itemId]} nome={passo.nome} tamanho="grande" />
+                  <span className="slot-numero" aria-hidden="true">{indice + 1}</span>
+                </span>
                 <div className="slot-conteudo">
                   <div className="item-linha">
                     <strong>{passo.nome}</strong>
@@ -531,7 +621,9 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
           </ol>
 
           <div className="botas">
-            <Icone src={icones.itens[resultado.botas.itemId]} nome={resultado.botas.nome} tamanho="grande" />
+            <span className="slot-inventario slot-botas">
+              <Icone src={icones.itens[resultado.botas.itemId]} nome={resultado.botas.nome} tamanho="grande" />
+            </span>
             <span className="botas-rotulo">Botas</span>
             <p>
               <strong>{resultado.botas.nome}</strong>
@@ -688,12 +780,12 @@ function LeituraPrint({ aoEscolher }) {
       setMensagem(
         achados.length
           ? `Encontrei ${achados.length} ${achados.length === 1 ? "campeão" : "campeões"} no print. Confirme quem é você, quem está no seu time e quem está no time adversário:`
-          : "Não reconheci nomes de campeões nesse print. Tente a tela de carregamento com os nomes visíveis, ou escolha manualmente nos passos 1 a 3.",
+          : "Não reconheci nomes de campeões nesse print. Tente a tela de carregamento com os nomes visíveis, ou escolha manualmente nos passos 1 a 4.",
       );
     } catch {
       setEstado("erro");
       setMensagem(
-        "Não consegui ler o print aqui (o leitor de texto precisa de internet na primeira vez). Escolha os campeões manualmente nos passos 1 a 3 — leva segundos.",
+        "Não consegui ler o print aqui (o leitor de texto precisa de internet na primeira vez). Escolha os campeões manualmente nos passos 1 a 4 — leva segundos.",
       );
     }
   };
@@ -799,7 +891,7 @@ export default function App() {
   const topoRef = useRef(null);
 
   const chaveBuild = campeaoId
-    ? `${campeaoId}|${oponenteId ?? ""}|${[...problemas].sort().join(",")}|${[...inimigosIds].sort().join(",")}|${[...aliadosIds].sort().join(",")}|${modoId}`
+    ? `${campeaoId}|${oponenteId ?? ""}|${[...problemas].sort().join(",")}|${[...inimigosIds].sort().join(",")}|${[...aliadosIds].sort().join(",")}|${modoId}|${rotaId ?? ""}`
     : null;
   const favorito = chaveBuild ? favoritos.some((f) => f.chave === chaveBuild) : false;
 
@@ -822,7 +914,7 @@ export default function App() {
   useEffect(() => {
     if (!campeaoId) return;
     setHistorico((atual) => {
-      const entrada = { chave: chaveBuild, campeaoId, oponenteId, problemas, inimigosIds, aliadosIds, modoId };
+      const entrada = { chave: chaveBuild, campeaoId, oponenteId, problemas, inimigosIds, aliadosIds, modoId, rotaId };
       const novo = [entrada, ...atual.filter((h) => h.chave !== chaveBuild)].slice(0, 8);
       try { localStorage.setItem("buildcerta.historico", JSON.stringify(novo)); } catch { /* sem armazenamento */ }
       return novo;
@@ -835,7 +927,7 @@ export default function App() {
     setFavoritos((atual) => {
       const novo = favorito
         ? atual.filter((f) => f.chave !== chaveBuild)
-        : [{ chave: chaveBuild, campeaoId, oponenteId, problemas, inimigosIds, aliadosIds, modoId }, ...atual].slice(0, 12);
+        : [{ chave: chaveBuild, campeaoId, oponenteId, problemas, inimigosIds, aliadosIds, modoId, rotaId }, ...atual].slice(0, 12);
       try { localStorage.setItem("buildcerta.favoritos", JSON.stringify(novo)); } catch { /* sem armazenamento */ }
       return novo;
     });
@@ -852,13 +944,14 @@ export default function App() {
         .slice(0, 4),
     );
     if (MODOS_JOGO.some((m) => m.id === b.modoId)) setModoId(b.modoId);
-    setPassoAtual(6);
+    setRotaId(dados.rotas.some((r) => r.id === b.rotaId) ? b.rotaId : null);
+    setPassoAtual(7);
   };
 
   const compartilhar = async () => {
     if (!resultado) return;
     const linhas = [
-      `BuildCerta WR — ${resultado.campeao.nome}${resultado.oponente ? ` contra ${resultado.oponente.nome}` : ""} · ${resultado.modo.rotulo} (patch ${dados.patch})`,
+      `BuildCerta WR — ${resultado.campeao.nome} de ${resultado.rota.rotulo}${resultado.oponente ? ` contra ${resultado.oponente.nome}` : ""} · ${resultado.modo.rotulo} (patch ${dados.patch})`,
       ...(resultado.modo.temBan && resultado.bans.sugestoes.length
         ? [`Ban sugerido: ${resultado.bans.sugestoes.map((b) => b.nome).join(", ")}`]
         : []),
@@ -934,19 +1027,33 @@ export default function App() {
 
   const podeAvancar = passoAtual !== 1 || Boolean(campeaoId);
   const rotuloAvancar =
-    passoAtual === 5 ? "Ver minha build" : "Continuar";
+    passoAtual === 6 ? "Ver minha build" : "Continuar";
 
   return (
     <div className="app">
       <header className="topo">
         <div className="topo-texto">
-          <h1>BuildCerta <span>WR</span></h1>
+          <div className="topo-marca">
+            <span className="emblema" aria-hidden="true">
+              <svg viewBox="0 0 48 48" role="presentation">
+                <path d="M24 3 42 12v14c0 10-8 16-18 19C14 42 6 36 6 26V12Z" fill="none" stroke="currentColor" strokeWidth="2.5" />
+                <path d="M15 24.5 21.5 31 34 17" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="square" />
+              </svg>
+            </span>
+            <div>
+              <h1>BuildCerta <span>WR</span></h1>
+              <p className="topo-slogan">A build certa para cada partida</p>
+            </div>
+          </div>
           <p>
             Não sabe o que comprar? Escolha seu campeão, monte as duas equipes
             (5 contra 5) e a gente monta a build explicando o porquê de cada item.
           </p>
           <p className="topo-meta">
-            Patch {dados.patch} · {dados.campeoes.length} campeões · todas as rotas
+            <span className="meta-chip">Patch {dados.patch}</span>
+            <span className="meta-chip">{dados.campeoes.length} campeões</span>
+            <span className="meta-chip">Todas as rotas</span>
+            <span className="meta-chip">Modo iniciante</span>
           </p>
           <div className="seletor-modo">
             <span className="rotulo-busca" id="rotulo-modo">Modo de jogo</span>
@@ -985,10 +1092,11 @@ export default function App() {
             {PASSOS.map((p) => {
               const concluido =
                 (p.numero === 1 && campeaoId) ||
-                (p.numero === 2 && aliadosIds.length > 0) ||
-                (p.numero === 3 && oponenteId) ||
-                (p.numero === 4 && inimigosIds.length > 0) ||
-                (p.numero === 5 && problemas.length > 0);
+                (p.numero === 2 && rotaId) ||
+                (p.numero === 3 && aliadosIds.length > 0) ||
+                (p.numero === 4 && oponenteId) ||
+                (p.numero === 5 && inimigosIds.length > 0) ||
+                (p.numero === 6 && problemas.length > 0);
               return (
                 <li key={p.numero}>
                   <button
@@ -1012,6 +1120,14 @@ export default function App() {
             <p className="resumo-escolhas" aria-live="polite">
               <span>Modo: <strong>{MODOS_JOGO.find((m) => m.id === modoId)?.rotulo}</strong></span>
               {campeaoId && <span>Você: <strong>{nomeCampeao(campeaoId)}</strong></span>}
+              {campeaoId && (
+                <span>
+                  Rota:{" "}
+                  <strong>
+                    {dados.rotas.find((r) => r.id === (rotaId ?? dados.campeoes.find((c) => c.id === campeaoId)?.rotas[0]))?.rotulo}
+                  </strong>
+                </span>
+              )}
               {aliadosIds.length > 0 && (
                 <span>Sua equipe: <strong>{aliadosIds.length + (campeaoId ? 1 : 0)}/5</strong></span>
               )}
@@ -1040,9 +1156,16 @@ export default function App() {
               ativo={passoAtual === 1}
             />
 
+            <SeletorRota
+              campeao={dados.campeoes.find((c) => c.id === campeaoId) ?? null}
+              rotaId={rotaId}
+              aoSelecionar={setRotaId}
+              ativo={passoAtual === 2}
+            />
+
             <SeletorEquipe
-              id="passo2"
-              numero={2}
+              id="passo3"
+              numero={3}
               titulo="Sua equipe"
               ajuda="Quem está no seu time? Adicione até completar 5 com você. O app vê o que seu time já cobre (proteção, controle, tanque) e o que falta — e ajusta a build e as dicas. Não sabe? Pule."
               selecionados={aliadosIds}
@@ -1055,25 +1178,25 @@ export default function App() {
                 ...Object.fromEntries(inimigosIds.map((id) => [id, "está no time inimigo"])),
               }}
               aoAlternar={alternarAliado}
-              ativo={passoAtual === 2}
+              ativo={passoAtual === 3}
               buscaRotulo="Buscar aliado"
               placeholder="Ex.: Lulu, Malphite, Ahri…"
             />
 
             <SeletorCampeao
-              id="passo3"
-              numero={3}
+              id="passo4"
+              numero={4}
               titulo="Campeão adversário"
               ajuda="Quem está contra você na rota? O app já entende o que ele faz (cura, escudo, controle…) e adapta a build. Toque de novo para limpar."
               selecionadoId={oponenteId}
               aoSelecionar={selecionarOponente}
               permitirLimpar
-              ativo={passoAtual === 3}
+              ativo={passoAtual === 4}
             />
 
             <SeletorEquipe
-              id="passo4"
-              numero={4}
+              id="passo5"
+              numero={5}
               titulo="Equipe adversária"
               ajuda="Complete o time inimigo até 5, contando o adversário da sua rota. Se o time inteiro cura, trava ou aguenta muito dano, a build se adapta — não só contra quem está na sua rota."
               selecionados={inimigosIds}
@@ -1086,19 +1209,19 @@ export default function App() {
                 ...Object.fromEntries(aliadosIds.map((id) => [id, "está no seu time"])),
               }}
               aoAlternar={alternarInimigo}
-              ativo={passoAtual === 4}
+              ativo={passoAtual === 5}
               buscaRotulo="Buscar campeão inimigo"
               placeholder="Ex.: Soraka, Malphite, Zed…"
             />
 
             <section
-              className={`painel${passoAtual === 5 ? " painel-ativo" : ""}`}
-              aria-labelledby="passo5"
-              data-passo="5"
+              className={`painel${passoAtual === 6 ? " painel-ativo" : ""}`}
+              aria-labelledby="passo6"
+              data-passo="6"
             >
               <div className="painel-cabecalho">
-                <h2 id="passo5">
-                  <span className="passo" aria-hidden="true">5</span>
+                <h2 id="passo6">
+                  <span className="passo" aria-hidden="true">6</span>
                   Problemas da partida
                 </h2>
                 <span className="opcional">opcional</span>
@@ -1128,7 +1251,7 @@ export default function App() {
             <Resultado
               resultado={resultado}
               iniciante={iniciante}
-              ativo={passoAtual === 6}
+              ativo={passoAtual === 7}
               perdendoLane={perdendoLane}
               aoAlternarPerdendo={() => setPerdendoLane(!perdendoLane)}
               favorito={favorito}
@@ -1184,13 +1307,13 @@ export default function App() {
               if (id !== campeaoId && id !== oponenteId && !inimigosIds.includes(id) && !aliadosIds.includes(id)) {
                 alternarAliado(id);
               }
-              setPassoAtual(2);
+              setPassoAtual(3);
             } else if (destino === "inimigo") {
               if (id !== campeaoId && id !== oponenteId && !aliadosIds.includes(id) && !inimigosIds.includes(id)) {
                 alternarInimigo(id);
               }
-              setPassoAtual(4);
-            } else { selecionarOponente(id); setPassoAtual(5); }
+              setPassoAtual(5);
+            } else { selecionarOponente(id); setPassoAtual(6); }
           }}
         />
 
@@ -1203,7 +1326,7 @@ export default function App() {
           >
             ← Voltar
           </button>
-          {passoAtual < 6 ? (
+          {passoAtual < 7 ? (
             <button
               type="button"
               className="botao botao-avancar"
