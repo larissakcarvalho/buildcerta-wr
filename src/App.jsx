@@ -2,6 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import dados from "./data/patch-7.3h.json";
 import icones from "./data/icones.json";
 import { recomendar, planejarCompra, MODOS_JOGO } from "./engine/recommend.js";
+import {
+  buscarCampeoes, ordenarPorUso, registrarUso, GLOSSARIO, FRASES_CHAT,
+  OBJETIVOS, formatarTempo, progressoCompra, exemploDoItem,
+} from "./engine/experiencia.js";
 
 const formatarOuro = (valor) => `${valor.toLocaleString("pt-BR")} de ouro`;
 
@@ -48,6 +52,321 @@ const PASSOS = [
   { numero: 6, rotulo: "Problemas" },
   { numero: 7, rotulo: "Build" },
 ];
+
+
+// Termo do glossário tocável: tocar mostra a explicação simples ali mesmo.
+function TermoGlossario({ termo, definicao }) {
+  const [aberto, setAberto] = useState(false);
+  return (
+    <span className="termo-glossario">
+      <button
+        type="button"
+        className="termo-botao"
+        aria-expanded={aberto}
+        aria-label={`O que é ${termo}?`}
+        onClick={() => setAberto(!aberto)}
+      >
+        {termo}
+      </button>
+      {aberto && <span className="termo-definicao" role="note">{definicao}</span>}
+    </span>
+  );
+}
+
+const REGEX_GLOSSARIO = new RegExp(
+  `\\b(${[...GLOSSARIO].sort((a, b) => b.termo.length - a.termo.length)
+    .map((g) => g.termo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join("|")})\\b`,
+  "gi",
+);
+
+// Transforma termos conhecidos do texto em botões do glossário.
+function TextoComGlossario({ texto }) {
+  if (!texto) return null;
+  const partes = String(texto).split(REGEX_GLOSSARIO);
+  return (
+    <>
+      {partes.map((parte, i) => {
+        const entrada = GLOSSARIO.find(
+          (g) => g.termo.toLowerCase() === parte.toLowerCase(),
+        );
+        return entrada ? (
+          <TermoGlossario key={i} termo={parte} definicao={entrada.definicao} />
+        ) : (
+          <span key={i}>{parte}</span>
+        );
+      })}
+    </>
+  );
+}
+
+function Glossario() {
+  const [busca, setBusca] = useState("");
+  const termo = normalizar(busca.trim());
+  const lista = GLOSSARIO.filter(
+    (g) => !termo || normalizar(g.termo).includes(termo) || normalizar(g.definicao).includes(termo),
+  );
+  return (
+    <details className="painel painel-glossario">
+      <summary>Glossário: o que significa isso?</summary>
+      <p className="ajuda">
+        CC, poke, farm, burst… toque num termo sublinhado em qualquer explicação
+        do app, ou procure aqui.
+      </p>
+      <label className="busca">
+        <span className="rotulo-busca">Buscar termo</span>
+        <input
+          type="search" value={busca} onChange={(e) => setBusca(e.target.value)}
+          placeholder="Ex.: CC, farm, gank…" autoComplete="off"
+        />
+      </label>
+      <dl className="lista-glossario">
+        {lista.map((g) => (
+          <div key={g.termo}>
+            <dt>{g.termo}</dt>
+            <dd>{g.definicao}</dd>
+          </div>
+        ))}
+        {lista.length === 0 && <p className="vazio">Nenhum termo com esse nome.</p>}
+      </dl>
+    </details>
+  );
+}
+
+function FrasesChat() {
+  const [copiada, setCopiada] = useState(null);
+  const copiar = async (frase) => {
+    try {
+      await navigator.clipboard.writeText(frase.texto);
+      setCopiada(frase.id);
+      setTimeout(() => setCopiada(null), 2000);
+    } catch { setCopiada(null); }
+  };
+  return (
+    <details className="painel painel-frases">
+      <summary>Frases prontas para o chat do jogo</summary>
+      <p className="ajuda">Toque em copiar e cole no chat da partida. Curtas e educadas funcionam melhor.</p>
+      <ul className="lista-frases">
+        {FRASES_CHAT.map((f) => (
+          <li key={f.id}>
+            <span className="frase-categoria">{f.categoria}</span>
+            <span className="frase-texto">{f.texto}</span>
+            <button type="button" className="filtro" onClick={() => copiar(f)}>
+              {copiada === f.id ? "✓ Copiada" : "Copiar"}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+// Temporizadores manuais de objetivos: os tempos são editáveis porque as
+// fontes divergem entre patches — confira o relógio dentro do jogo.
+function Temporizadores() {
+  const [som, setSom] = useState(false);
+  const [estados, setEstados] = useState(() =>
+    Object.fromEntries(OBJETIVOS.map((o) => [o.id, {
+      restante: o.primeiroSegundos, rodando: false, minutos: o.primeiroSegundos / 60, avisou: false,
+    }])),
+  );
+  useEffect(() => {
+    const id = setInterval(() => {
+      setEstados((atual) => {
+        let mudou = false;
+        const novo = { ...atual };
+        for (const o of OBJETIVOS) {
+          const e = atual[o.id];
+          if (e.rodando && e.restante > 0) {
+            mudou = true;
+            const restante = e.restante - 1;
+            novo[o.id] = { ...e, restante, rodando: restante > 0, avisou: restante === 0 };
+            if (restante === 0) {
+              try { navigator.vibrate?.([200, 100, 200]); } catch { /* sem vibração */ }
+              if (som) {
+                try {
+                  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                  const osc = ctx.createOscillator(); const ganho = ctx.createGain();
+                  osc.frequency.value = 880; ganho.gain.value = 0.12;
+                  osc.connect(ganho); ganho.connect(ctx.destination);
+                  osc.start(); osc.stop(ctx.currentTime + 0.5);
+                } catch { /* sem som */ }
+              }
+            }
+          }
+        }
+        return mudou ? novo : atual;
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [som]);
+
+  const definir = (id, parcial) =>
+    setEstados((atual) => ({ ...atual, [id]: { ...atual[id], ...parcial } }));
+
+  return (
+    <details className="painel painel-timers">
+      <summary>Temporizador de objetivos</summary>
+      <p className="ajuda">
+        Aperte o play quando a partida começar (ou quando o objetivo cair).
+        Os tempos são editáveis: guias de patches diferentes citam horários
+        diferentes, então confira o relógio dentro do jogo e ajuste aqui.
+      </p>
+      <button type="button" className="filtro" aria-pressed={som} onClick={() => setSom(!som)}>
+        Aviso sonoro ao zerar: {som ? "ligado" : "desligado"} (vibração sempre, se o aparelho permitir)
+      </button>
+      <div className="grade-timers">
+        {OBJETIVOS.map((o) => {
+          const e = estados[o.id];
+          const perto = e.restante <= 30 && e.restante > 0;
+          return (
+            <div key={o.id} className={`cartao-timer${perto ? " timer-perto" : ""}${e.avisou && e.restante === 0 ? " timer-zerou" : ""}`}>
+              <h3>{o.rotulo}</h3>
+              <p className="timer-relogio" aria-live={e.restante === 0 ? "polite" : "off"}>
+                {e.restante === 0 ? "Agora!" : formatarTempo(e.restante)}
+              </p>
+              <p className="ajuda">{o.dica}</p>
+              <div className="timer-acoes">
+                <button type="button" className="filtro" onClick={() => definir(o.id, { rodando: !e.rodando, avisou: false })}>
+                  {e.rodando ? "Pausar" : "▶ Começar"}
+                </button>
+                <button type="button" className="filtro" onClick={() => definir(o.id, { restante: Math.round(e.minutos * 60), rodando: false, avisou: false })}>
+                  Reiniciar
+                </button>
+                <button type="button" className="filtro" onClick={() => definir(o.id, { restante: Math.max(0, e.restante - 30) })}>−30s</button>
+                <button type="button" className="filtro" onClick={() => definir(o.id, { restante: e.restante + 30 })}>+30s</button>
+              </div>
+              <div className="timer-presets">
+                <button type="button" className="filtro" onClick={() => definir(o.id, { restante: o.primeiroSegundos, minutos: o.primeiroSegundos / 60, rodando: true, avisou: false })}>
+                  1º {o.rotulo} ({formatarTempo(o.primeiroSegundos)})
+                </button>
+                {o.respawnSegundos && (
+                  <button type="button" className="filtro" onClick={() => definir(o.id, { restante: o.respawnSegundos, minutos: o.respawnSegundos / 60, rodando: true, avisou: false })}>
+                    Caiu agora: volta em {formatarTempo(o.respawnSegundos)}
+                  </button>
+                )}
+              </div>
+              <label className="busca timer-minutos">
+                <span className="rotulo-busca">Minutos (editável)</span>
+                <input
+                  type="number" min="0" step="0.5" value={e.minutos}
+                  onChange={(ev) => {
+                    const minutos = Math.max(0, Number(ev.target.value) || 0);
+                    definir(o.id, { minutos, restante: Math.round(minutos * 60), avisou: false });
+                  }}
+                />
+              </label>
+            </div>
+          );
+        })}
+      </div>
+    </details>
+  );
+}
+
+function InstalarApp() {
+  const [prompt, setPrompt] = useState(null);
+  const [instalado, setInstalado] = useState(() => window.matchMedia("(display-mode: standalone)").matches);
+  useEffect(() => {
+    const aoPrompt = (e) => { e.preventDefault(); setPrompt(e); };
+    const aoInstalar = () => { setInstalado(true); setPrompt(null); };
+    window.addEventListener("beforeinstallprompt", aoPrompt);
+    window.addEventListener("appinstalled", aoInstalar);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", aoPrompt);
+      window.removeEventListener("appinstalled", aoInstalar);
+    };
+  }, []);
+  if (instalado) return null;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  return (
+    <section className="painel painel-instalar" aria-labelledby="instalar-titulo">
+      <div className="painel-cabecalho">
+        <h2 id="instalar-titulo">Instalar como app</h2>
+        <span className="opcional">opcional</span>
+      </div>
+      <p className="ajuda">
+        Na tela inicial, o BuildCerta abre em um toque e funciona offline
+        entre partidas — perfeito para a tela de carregamento.
+      </p>
+      {prompt ? (
+        <button
+          type="button" className="botao botao-avancar botao-instalar"
+          onClick={async () => { await prompt.prompt(); setPrompt(null); }}
+        >
+          Instalar o BuildCerta
+        </button>
+      ) : (
+        <p className="ajuda">
+          {ios
+            ? "No iPhone/iPad: toque em Compartilhar (o quadrado com a seta) e depois em “Adicionar à Tela de Início”."
+            : "No Android/Chrome: toque no menu (⋮) e em “Instalar app” ou “Adicionar à tela inicial”."}
+        </p>
+      )}
+    </section>
+  );
+}
+
+// Modo rápido: campeão + adversário e a build aparece, sem as 7 etapas.
+function BuscaRapida({ rotulo, selecionadoId, aoSelecionar, prioritarios }) {
+  const [busca, setBusca] = useState("");
+  const resultados = useMemo(
+    () => ordenarPorUso(buscarCampeoes(dados.campeoes, busca), prioritarios).slice(0, 8),
+    [busca, prioritarios],
+  );
+  return (
+    <div className="busca-rapida">
+      <label className="busca">
+        <span className="rotulo-busca">{rotulo}</span>
+        <input
+          type="search" value={busca} onChange={(e) => setBusca(e.target.value)}
+          placeholder="Nome ou apelido: MF, mumu, gata…" autoComplete="off"
+        />
+      </label>
+      {selecionadoId && (
+        <p className="escolha-atual">✓ {nomeCampeao(selecionadoId)}</p>
+      )}
+      <div className="grade-rapida" role="group" aria-label={rotulo}>
+        {resultados.map((c) => (
+          <button
+            key={c.id} type="button" className="cartao-campeao"
+            aria-pressed={selecionadoId === c.id}
+            onClick={() => aoSelecionar(c.id)}
+          >
+            <IconeCampeao campeao={c} />
+            <span className="cartao-texto"><strong>{c.nome}</strong></span>
+          </button>
+        ))}
+        {resultados.length === 0 && <p className="vazio">Nenhum campeão com esse nome ou apelido.</p>}
+      </div>
+    </div>
+  );
+}
+
+function ModoRapido({ campeaoId, oponenteId, aoCampeao, aoOponente, prioritarios, aoVerBuild }) {
+  return (
+    <section className="painel painel-rapido" aria-labelledby="rapido-titulo">
+      <div className="painel-cabecalho">
+        <h2 id="rapido-titulo">⚡ Modo rápido</h2>
+        <span className="opcional">2 escolhas e pronto</span>
+      </div>
+      <p className="ajuda">
+        Sem passar por todas as etapas: seu campeão, o adversário da rota e a
+        build aparece. Equipes, rota e problemas continuam no fluxo completo.
+      </p>
+      <div className="grade-modo-rapido">
+        <BuscaRapida rotulo="Seu campeão" selecionadoId={campeaoId} aoSelecionar={aoCampeao} prioritarios={prioritarios} />
+        <BuscaRapida rotulo="Adversário da rota" selecionadoId={oponenteId} aoSelecionar={aoOponente} prioritarios={prioritarios} />
+      </div>
+      <button
+        type="button" className="botao botao-avancar botao-rapido"
+        disabled={!campeaoId} onClick={aoVerBuild}
+      >
+        {campeaoId ? "Ver minha build →" : "Escolha seu campeão"}
+      </button>
+    </section>
+  );
+}
 
 // Ícones simples de rota (SVG próprio, sem arte da Riot).
 const ICONES_ROTA = {
@@ -119,17 +438,16 @@ function SeletorRota({ campeao, rotaId, aoSelecionar, ativo }) {
   );
 }
 
-function SeletorCampeao({ id, numero, titulo, ajuda, selecionadoId, aoSelecionar, permitirLimpar, ativo }) {
+function SeletorCampeao({ id, numero, titulo, ajuda, selecionadoId, aoSelecionar, permitirLimpar, ativo, prioritarios = [] }) {
   const [busca, setBusca] = useState("");
   const [rota, setRota] = useState("todas");
   const lista = useMemo(() => {
-    const termo = normalizar(busca.trim());
-    return dados.campeoes.filter(
-      (c) =>
-        (rota === "todas" || c.rotas.includes(rota)) &&
-        (!termo || normalizar(c.nome).includes(termo)),
+    const achados = buscarCampeoes(dados.campeoes, busca).filter(
+      (c) => rota === "todas" || c.rotas.includes(rota),
     );
-  }, [busca, rota]);
+    // Sem busca, recentes/favoritos primeiro; buscando, o apelido exato manda.
+    return busca.trim() ? achados : ordenarPorUso(achados, prioritarios);
+  }, [busca, rota, prioritarios]);
 
   return (
     <section
@@ -157,7 +475,7 @@ function SeletorCampeao({ id, numero, titulo, ajuda, selecionadoId, aoSelecionar
             type="search"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
-            placeholder="Ex.: Ahri, Lee Sin, Soraka…"
+            placeholder="Nome ou apelido: MF, mumu, gata…"
             autoComplete="off"
           />
         </label>
@@ -205,7 +523,7 @@ function SeletorCampeao({ id, numero, titulo, ajuda, selecionadoId, aoSelecionar
           </button>
         ))}
         {lista.length === 0 && (
-          <p className="vazio">Nenhum campeão com esse nome nessa rota. Confira a escrita.</p>
+          <p className="vazio">Nenhum campeão com esse nome ou apelido nessa rota. Confira a escrita.</p>
         )}
       </div>
     </section>
@@ -321,7 +639,7 @@ function SeletorEquipe({
           );
         })}
         {lista.length === 0 && (
-          <p className="vazio">Nenhum campeão com esse nome. Confira a escrita.</p>
+          <p className="vazio">Nenhum campeão com esse nome ou apelido. Confira a escrita.</p>
         )}
       </div>
     </section>
@@ -339,9 +657,10 @@ function SeloPatch({ balanceamento }) {
   );
 }
 
-function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerdendo, favorito, aoFavoritar, aoCompartilhar, copiado, ouro, aoMudarOuro, rotaId, aoMudarRota }) {
+function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerdendo, favorito, aoFavoritar, aoCompartilhar, copiado, ouro, aoMudarOuro, rotaId, aoMudarRota, comprados = [], aoAlternarComprado, aoDesfazerCompra }) {
   const [aba, setAba] = useState("build");
   const plano = resultado && ouro !== "" ? planejarCompra(resultado.ordemCompra, ouro) : null;
+  const progresso = resultado ? progressoCompra(resultado.ordemCompra, comprados) : null;
   return (
     <section
       className={`painel painel-resultado${ativo ? " painel-ativo" : ""}`}
@@ -427,7 +746,7 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
               <h3>Conheça o adversário: {resultado.oponente.nome}</h3>
               <ul className="dicas">
                 {resultado.perigosAdversario.map((p) => (
-                  <li key={p.traco}>{p.texto}</li>
+                  <li key={p.traco}><TextoComGlossario texto={p.texto} /></li>
                 ))}
               </ul>
             </div>
@@ -500,7 +819,7 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
                       <span className={`selo-observacao selo-observacao-${o.tipo}`}>
                         {o.tipo === "alerta" ? "⚠ Atenção" : o.tipo === "vantagem" ? "✓ Vantagem" : "Dica"}
                       </span>{" "}
-                      <strong>{o.titulo}:</strong> {o.texto}
+                      <strong>{o.titulo}:</strong> <TextoComGlossario texto={o.texto} />
                     </li>
                   ))}
                 </ul>
@@ -565,7 +884,7 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
               <ul className="dicas">
                 {resultado.problemas.map((p) => (
                   <li key={p.id}>
-                    <strong>{p.rotulo}:</strong> {p.explicacao}
+                    <strong>{p.rotulo}:</strong> <TextoComGlossario texto={p.explicacao} />
                     {p.origem === "composicao" && p.fontes.length > 0 &&
                       ` (vem do time todo: ${p.fontes.join(", ")})`}
                     {p.origem === "equipe" &&
@@ -586,12 +905,42 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
             </div>
           )}
           <h3 className="titulo-ordem">Ordem de compra</h3>
+          <div className="progresso-compra">
+            <p aria-live="polite">
+              {progresso.completo
+                ? "Build completa! 🎉 Agora é jogar junto com o time."
+                : progresso.feitos > 0
+                  ? `${progresso.feitos} de ${progresso.total} itens comprados. Próximo: ${progresso.proximo.nome}.`
+                  : "Comprou um item na loja? Marque “Comprei esse” e o app mostra o próximo."}
+            </p>
+            <div
+              className="barra-progresso" role="progressbar"
+              aria-valuenow={progresso.percentual} aria-valuemin="0" aria-valuemax="100"
+              aria-label="Progresso da build"
+            >
+              <span style={{ width: `${progresso.percentual}%` }} />
+            </div>
+            {progresso.feitos > 0 && !progresso.completo && (
+              <button type="button" className="filtro" onClick={aoDesfazerCompra}>
+                Desfazer última marcação
+              </button>
+            )}
+          </div>
           <ol className="build">
             {resultado.ordemCompra.map((passo, indice) => (
-              <li key={passo.itemId} className={passo.situacional ? "situacional" : ""}>
+              <li
+                key={passo.itemId}
+                className={[
+                  passo.situacional ? "situacional" : "",
+                  comprados.includes(passo.itemId) ? "item-comprado" : "",
+                  progresso.proximo?.itemId === passo.itemId ? "item-proximo" : "",
+                ].join(" ").trim()}
+              >
                 <span className="slot-inventario">
                   <Icone src={icones.itens[passo.itemId]} nome={passo.nome} tamanho="grande" />
-                  <span className="slot-numero" aria-hidden="true">{indice + 1}</span>
+                  <span className="slot-numero" aria-hidden="true">
+                    {comprados.includes(passo.itemId) ? "✓" : indice + 1}
+                  </span>
                 </span>
                 <div className="slot-conteudo">
                   <div className="item-linha">
@@ -608,13 +957,31 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
 <SeloPatch balanceamento={passo.balanceamento} />
                   </div>
                   {iniciante && passo.explicacao && (
-                    <p className="justificativa">{passo.explicacao}</p>
+                    <p className="justificativa"><TextoComGlossario texto={passo.explicacao} /></p>
                   )}
                   {passo.situacional && (
                     <p className="justificativa justificativa-resposta">
-                      {passo.situacional.justificativa}
+                      <TextoComGlossario texto={passo.situacional.justificativa} />
                     </p>
                   )}
+                  {iniciante && (
+                    <p className="justificativa exemplo-item">
+                      <TextoComGlossario texto={exemploDoItem(passo, {
+                        campeao: resultado.campeao,
+                        oponente: resultado.oponente,
+                        aliados: resultado.equipe.aliados,
+                        inimigos: resultado.composicao.inimigos,
+                      })} />
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    className="filtro botao-comprei"
+                    aria-pressed={comprados.includes(passo.itemId)}
+                    onClick={() => aoAlternarComprado(passo.itemId)}
+                  >
+                    {comprados.includes(passo.itemId) ? "✓ Comprado — desfazer" : "Comprei esse"}
+                  </button>
                 </div>
               </li>
             ))}
@@ -743,7 +1110,7 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
           <div className="bloco-dicas">
             <h3>Dicas rápidas</h3>
             <ul className="dicas">
-              {resultado.dicas.map((dica) => <li key={dica}>{dica}</li>)}
+              {resultado.dicas.map((dica) => <li key={dica}><TextoComGlossario texto={dica} /></li>)}
             </ul>
           </div>
           )}
@@ -888,12 +1255,67 @@ export default function App() {
   const [favoritos, setFavoritos] = useState(() => lerLocal("buildcerta.favoritos", []));
   const [historico, setHistorico] = useState(() => lerLocal("buildcerta.historico", []));
   const [passoAtual, setPassoAtual] = useState(1);
+  const [modoRapido, setModoRapido] = useState(false);
+  const [recentes, setRecentes] = useState(() => lerLocal("buildcerta.recentes", []));
+  const [compradosPorBuild, setCompradosPorBuild] = useState(() => lerLocal("buildcerta.comprados", {}));
+  const [preferencias, setPreferencias] = useState(() =>
+    lerLocal("buildcerta.preferencias", { fonte: "normal", tema: "escuro" }),
+  );
+
+  // Fonte maior e modo claro, persistidos no aparelho.
+  useEffect(() => {
+    const raiz = document.documentElement;
+    raiz.dataset.tema = preferencias.tema;
+    raiz.style.fontSize =
+      preferencias.fonte === "muito-grande" ? "20px"
+      : preferencias.fonte === "grande" ? "18px" : "16px";
+    try { localStorage.setItem("buildcerta.preferencias", JSON.stringify(preferencias)); } catch { /* sem armazenamento */ }
+  }, [preferencias]);
+
+  const registrarRecente = (id) => {
+    if (!id) return;
+    setRecentes((atual) => {
+      const novo = registrarUso(atual, id);
+      try { localStorage.setItem("buildcerta.recentes", JSON.stringify(novo)); } catch { /* sem armazenamento */ }
+      return novo;
+    });
+  };
   const topoRef = useRef(null);
 
   const chaveBuild = campeaoId
     ? `${campeaoId}|${oponenteId ?? ""}|${[...problemas].sort().join(",")}|${[...inimigosIds].sort().join(",")}|${[...aliadosIds].sort().join(",")}|${modoId}|${rotaId ?? ""}`
     : null;
   const favorito = chaveBuild ? favoritos.some((f) => f.chave === chaveBuild) : false;
+  const prioritarios = useMemo(
+    () => [...new Set([
+      ...favoritos.map((f) => f.campeaoId),
+      ...recentes,
+      ...historico.map((h) => h.campeaoId),
+    ])],
+    [favoritos, recentes, historico],
+  );
+  const comprados = chaveBuild ? (compradosPorBuild[chaveBuild] ?? []) : [];
+  const alternarComprado = (itemId) => {
+    if (!chaveBuild) return;
+    setCompradosPorBuild((atual) => {
+      const lista = atual[chaveBuild] ?? [];
+      const nova = lista.includes(itemId)
+        ? lista.filter((x) => x !== itemId)
+        : [...lista, itemId];
+      const novo = { ...atual, [chaveBuild]: nova };
+      try { localStorage.setItem("buildcerta.comprados", JSON.stringify(novo)); } catch { /* sem armazenamento */ }
+      return novo;
+    });
+  };
+  const desfazerCompra = () => {
+    if (!chaveBuild) return;
+    setCompradosPorBuild((atual) => {
+      const lista = atual[chaveBuild] ?? [];
+      const novo = { ...atual, [chaveBuild]: lista.slice(0, -1) };
+      try { localStorage.setItem("buildcerta.comprados", JSON.stringify(novo)); } catch { /* sem armazenamento */ }
+      return novo;
+    });
+  };
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -981,6 +1403,7 @@ export default function App() {
 
   const selecionarCampeao = (id) => {
     setCampeaoId(id);
+    registrarRecente(id);
     if (id) {
       setAliadosIds((atual) => atual.filter((x) => x !== id));
       setInimigosIds((atual) => atual.filter((x) => x !== id));
@@ -990,13 +1413,15 @@ export default function App() {
 
   const selecionarOponente = (id) => {
     setOponenteId(id);
+    registrarRecente(id);
     if (id) {
       setAliadosIds((atual) => atual.filter((x) => x !== id));
       setInimigosIds((atual) => atual.filter((x) => x !== id));
     }
   };
 
-  const alternarAliado = (id) =>
+  const alternarAliado = (id) => {
+    registrarRecente(id);
     setAliadosIds((atual) =>
       atual.includes(id)
         ? atual.filter((x) => x !== id)
@@ -1004,13 +1429,16 @@ export default function App() {
           ? atual
           : [...atual, id],
     );
+  };
 
-  const alternarInimigo = (id) =>
+  const alternarInimigo = (id) => {
+    registrarRecente(id);
     setInimigosIds((atual) => {
       if (atual.includes(id)) return atual.filter((x) => x !== id);
       const total = atual.length + (oponenteId ? 1 : 0);
       return total >= 5 ? atual : [...atual, id];
     });
+  };
 
   const alternarProblema = (id) =>
     setProblemas((atual) =>
@@ -1075,6 +1503,44 @@ export default function App() {
             </p>
           </div>
         </div>
+        <div className="controles-topo">
+          <button
+            type="button" className="filtro filtro-rapido"
+            aria-pressed={modoRapido}
+            onClick={() => setModoRapido(!modoRapido)}
+          >
+            ⚡ Modo rápido
+            <small>campeão + adversário → build</small>
+          </button>
+          <div className="controle-acessibilidade" role="group" aria-label="Tamanho da fonte">
+            <span className="rotulo-busca">Fonte</span>
+            <div className="filtros">
+              {[
+                { id: "normal", rotulo: "A" },
+                { id: "grande", rotulo: "A+" },
+                { id: "muito-grande", rotulo: "A++" },
+              ].map((f) => (
+                <button
+                  key={f.id} type="button" className="filtro"
+                  aria-pressed={preferencias.fonte === f.id}
+                  aria-label={`Fonte ${f.id.replace("-", " ")}`}
+                  onClick={() => setPreferencias({ ...preferencias, fonte: f.id })}
+                >
+                  {f.rotulo}
+                </button>
+              ))}
+            </div>
+          </div>
+          <button
+            type="button" className="filtro"
+            aria-pressed={preferencias.tema === "claro"}
+            onClick={() => setPreferencias({
+              ...preferencias,
+              tema: preferencias.tema === "claro" ? "escuro" : "claro",
+            })}
+          >
+            {preferencias.tema === "claro" ? "🌙 Modo escuro" : "☀️ Modo claro"}
+          </button>
         <button
           type="button"
           className="filtro filtro-iniciante"
@@ -1084,7 +1550,19 @@ export default function App() {
           Modo iniciante: {iniciante ? "ligado" : "desligado"}
           <small>{iniciante ? "explicações completas" : "só a build"}</small>
         </button>
+        </div>
       </header>
+
+      {modoRapido && (
+        <ModoRapido
+          campeaoId={campeaoId}
+          oponenteId={oponenteId}
+          aoCampeao={selecionarCampeao}
+          aoOponente={selecionarOponente}
+          prioritarios={prioritarios}
+          aoVerBuild={() => { setModoRapido(false); irParaPasso(7); }}
+        />
+      )}
 
       <div ref={topoRef} className="area-trabalho">
         <nav className="progresso" aria-label="Etapas">
@@ -1154,6 +1632,7 @@ export default function App() {
               selecionadoId={campeaoId}
               aoSelecionar={selecionarCampeao}
               ativo={passoAtual === 1}
+              prioritarios={prioritarios}
             />
 
             <SeletorRota
@@ -1179,6 +1658,7 @@ export default function App() {
               }}
               aoAlternar={alternarAliado}
               ativo={passoAtual === 3}
+              prioritarios={prioritarios}
               buscaRotulo="Buscar aliado"
               placeholder="Ex.: Lulu, Malphite, Ahri…"
             />
@@ -1192,6 +1672,7 @@ export default function App() {
               aoSelecionar={selecionarOponente}
               permitirLimpar
               ativo={passoAtual === 4}
+              prioritarios={prioritarios}
             />
 
             <SeletorEquipe
@@ -1210,6 +1691,7 @@ export default function App() {
               }}
               aoAlternar={alternarInimigo}
               ativo={passoAtual === 5}
+              prioritarios={prioritarios}
               buscaRotulo="Buscar campeão inimigo"
               placeholder="Ex.: Soraka, Malphite, Zed…"
             />
@@ -1262,6 +1744,9 @@ export default function App() {
               aoMudarOuro={setOuro}
               rotaId={rotaId}
               aoMudarRota={setRotaId}
+              comprados={comprados}
+              aoAlternarComprado={alternarComprado}
+              aoDesfazerCompra={desfazerCompra}
             />
           </div>
         </main>
@@ -1316,6 +1801,11 @@ export default function App() {
             } else { selecionarOponente(id); setPassoAtual(6); }
           }}
         />
+
+        <Temporizadores />
+        <FrasesChat />
+        <Glossario />
+        <InstalarApp />
 
         <div className="navegacao-passos">
           <button

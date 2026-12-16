@@ -62,6 +62,22 @@ brilhos e profundidade, Cinzel nos títulos): no **celular**, fluxo em etapas
 (um passo por tela, barra de progresso e resumo das escolhas fixos,
 voltar/continuar); no **desktop**, escolhas à esquerda e build fixa à direita.
 
+**Experiência na partida** (2026-12-16): **modo rápido** (campeão + adversário
+→ build direto, sem as 7 etapas), **busca por apelido** (MF, mumu, gata, tf…
+com termo curto casando só apelido exato, sem trazer meio elenco),
+**recentes/favoritos primeiro** nos seletores, **“Comprei esse”** na ordem de
+compra (marca comprados, destaca o próximo, barra de progresso, desfazer;
+persistido por build no aparelho), **temporizador de objetivos**
+(Dragão/Arauto/Barão, manual, tempos editáveis — as fontes divergem entre
+patches: guias antigos citam Dragão 4:00/Barão 10:00 e referências de 2026
+citam 6:00/11:00, então o app avisa para conferir o relógio do jogo; aviso
+visual + vibração e som opcional), **frases prontas para o chat** (copiar e
+colar), **glossário tocável** (termos sublinhados nas explicações abrem a
+definição simples + seção com busca), **“por que esse item?” com exemplo do
+matchup** nomeando adversário/equipes, **fonte maior (A/A+/A++) e modo
+claro** persistidos, e **convite para instalar como app** (prompt do navegador
+quando disponível + instruções iOS/Android).
+
 Extras: **composição inimiga inteira** (problemas repetidos no time todo —
 cura, escudo, tanque, CC, dano mágico, explosão — ajustam os situacionais com
 explicação de quem traz cada um) e **leitura da sua equipe** (cobertura aliada
@@ -157,8 +173,10 @@ src/
   data/patch-7.3h.json     144 campeões, itens, situacionais (gerado)
   data/icones.json         mapa de ícones oficiais Riot + fallback (gerado)
   engine/recommend.js      motor de recomendação puro e testável
+  engine/experiencia.js    apelidos, glossário, frases, timers, progresso
 scripts/gerar-dados.py     fonte editável dos dados
 test/recommend.test.js     testes (cobertura total + arquétipos + inferência)
+test/experiencia.test.js   testes de experiência (apelidos, glossário, timers…)
 public/                    PWA (manifest + service worker + ícone próprio)
 ```
 
@@ -188,7 +206,9 @@ losango continua como fallback automático se alguma imagem falhar.
 
 Alvos de toque de 48px ou mais, contraste alto, seleção por borda + marca ✓
 (nunca só cor), foco visível, `aria-pressed`, resultado em `aria-live`,
-respeito a `prefers-reduced-motion`, busca com rótulo e contagem anunciada.
+respeito a `prefers-reduced-motion`, busca com rótulo e contagem anunciada,
+fonte maior (A/A+/A++) e modo claro para ler no sol — preferências salvas
+no aparelho.
 
 ## Próximas fases (plano)
 
