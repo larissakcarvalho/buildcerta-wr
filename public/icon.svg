@@ -1,16 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="BuildCerta WR">
+  <title>BuildCerta WR</title>
   <defs>
+    <radialGradient id="fundo" cx="50%" cy="32%" r="85%">
+      <stop offset="0" stop-color="#123a52"/>
+      <stop offset="0.45" stop-color="#0a2238"/>
+      <stop offset="1" stop-color="#010a13"/>
+    </radialGradient>
     <linearGradient id="ouro" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#c8aa6e"/>
-      <stop offset="0.55" stop-color="#c89b3c"/>
+      <stop offset="0" stop-color="#f0e6d2"/>
+      <stop offset="0.28" stop-color="#c8aa6e"/>
+      <stop offset="0.58" stop-color="#c89b3c"/>
       <stop offset="1" stop-color="#785a28"/>
     </linearGradient>
+    <linearGradient id="escudo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#12314d"/>
+      <stop offset="0.55" stop-color="#0a1c30"/>
+      <stop offset="1" stop-color="#04101f"/>
+    </linearGradient>
     <linearGradient id="hex" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0ac8b9"/>
+      <stop offset="0" stop-color="#7ff5e8"/>
+      <stop offset="0.45" stop-color="#0ac8b9"/>
       <stop offset="1" stop-color="#0397ab"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" fill="#010a13"/>
-  <path d="M256 64 L400 124 V256 C400 352 340 414 256 448 C172 414 112 352 112 256 V124 Z" fill="#0a1428" stroke="url(#ouro)" stroke-width="30" stroke-linejoin="miter"/>
-  <path d="M186 262 L238 314 L336 200" fill="none" stroke="url(#hex)" stroke-width="40" stroke-linecap="square" stroke-linejoin="miter"/>
+  <rect width="512" height="512" fill="url(#fundo)"/>
+  <!-- losangos decorativos discretos nos cantos -->
+  <g fill="#c89b3c" opacity="0.55">
+    <path d="M52 36 l14 14 -14 14 -14 -14 Z"/>
+    <path d="M460 36 l14 14 -14 14 -14 -14 Z"/>
+    <path d="M52 448 l14 14 -14 14 -14 -14 Z"/>
+    <path d="M460 448 l14 14 -14 14 -14 -14 Z"/>
+  </g>
+  <!-- escudo -->
+  <path d="M256 52 L412 116 V252 C412 362 348 430 256 468 C164 430 100 362 100 252 V116 Z"
+        fill="url(#escudo)" stroke="url(#ouro)" stroke-width="30" stroke-linejoin="miter"/>
+  <path d="M256 92 L376 142 V252 C376 338 328 394 256 426 C184 394 136 338 136 252 V142 Z"
+        fill="none" stroke="#c8aa6e" stroke-width="6" opacity="0.75"/>
+  <!-- gema hextech no topo do escudo -->
+  <path d="M256 108 l26 30 -26 30 -26 -30 Z" fill="url(#hex)" stroke="#f0e6d2" stroke-width="5" stroke-linejoin="miter"/>
+  <!-- check: o "certa" do BuildCerta -->
+  <path d="M172 268 L232 328 L348 198" fill="none" stroke="#010a13" stroke-width="62"
+        stroke-linecap="square" stroke-linejoin="miter" opacity="0.45"/>
+  <path d="M172 260 L232 320 L348 190" fill="none" stroke="url(#hex)" stroke-width="52"
+        stroke-linecap="square" stroke-linejoin="miter"/>
 </svg>

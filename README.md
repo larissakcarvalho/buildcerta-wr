@@ -177,6 +177,7 @@ npm run lint
 npm run build   # produção em dist/
 python3 scripts/gerar-dados.py   # regera os dados do patch
 python3 scripts/gerar-icones.py  # regera o mapa de ícones (WR oficial + Data Dragon)
+python3 scripts/gerar-icones-app.py  # regera o ícone do app (favicon/PWA)
 ```
 
 ## Estrutura
@@ -193,6 +194,16 @@ test/recommend.test.js     testes (cobertura total + arquétipos + inferência)
 test/experiencia.test.js   testes de experiência (apelidos, glossário, frases…)
 public/                    PWA (manifest + service worker + ícone próprio)
 ```
+
+## Ícone do app (favicon e PWA)
+
+Desenho próprio, sem arte da Riot: escudo dourado com gema e check hextech
+sobre azul profundo (`public/icon.svg`). Os tamanhos binários — favicon
+16/32 + `.ico`, apple-touch-icon 180, PWA 192/512 e maskable 512 — são
+gerados por `scripts/gerar-icones-app.py` e emitidos no build pelo plugin
+`scripts/favicon-vite-plugin.js` a partir de `scripts/icones-app-dados.js`
+(o conector do GitHub só transporta texto, por isso os PNG/ICO não ficam
+no repositório).
 
 ## Ícones de campeões e itens
 

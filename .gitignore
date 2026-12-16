@@ -25,3 +25,13 @@ dist-ssr
 
 # Screenshot local de preview
 preview-visual-hextech.png
+
+# Ícones binários gerados por scripts/gerar-icones-app.py (o build os emite
+# a partir de scripts/icones-app-dados.js; ver scripts/favicon-vite-plugin.js)
+public/favicon-16x16.png
+public/favicon-32x32.png
+public/favicon.ico
+public/apple-touch-icon.png
+public/icon-192.png
+public/icon-512.png
+public/icon-maskable-512.png
