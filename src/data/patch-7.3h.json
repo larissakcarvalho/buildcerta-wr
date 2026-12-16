@@ -1,0 +1,4118 @@
+{
+ "arquetipos": {
+  "assassino-ad": {
+   "grupo": "fisico",
+   "rotulo": "Assassino físico (apaga alvo frágil)"
+  },
+  "assassino-ap": {
+   "grupo": "magico",
+   "rotulo": "Assassino mágico"
+  },
+  "atirador": {
+   "grupo": "fisico-critico",
+   "rotulo": "Atirador (dano de longe)"
+  },
+  "lutador-ad": {
+   "grupo": "fisico",
+   "rotulo": "Lutador físico (dano + resistência)"
+  },
+  "lutador-ap": {
+   "grupo": "magico",
+   "rotulo": "Lutador mágico (dano + resistência)"
+  },
+  "mago-continuo": {
+   "grupo": "magico",
+   "rotulo": "Mago de dano contínuo"
+  },
+  "mago-explosao": {
+   "grupo": "magico",
+   "rotulo": "Mago de explosão (dano rápido)"
+  },
+  "suporte-encantador": {
+   "grupo": "suporte-encantador",
+   "rotulo": "Suporte encantador (cura e escudo)"
+  },
+  "suporte-tanque": {
+   "grupo": "suporte-tanque",
+   "rotulo": "Suporte tanque (protege e inicia)"
+  },
+  "tanque": {
+   "grupo": "tanque",
+   "rotulo": "Tanque (linha de frente)"
+  }
+ },
+ "atualizadoEm": "2026-12-16",
+ "aviso": "Builds núcleo por arquétipo/classe (salvo pool ADC específica) — a validar pela Larissa e pela namorada jogando, no cliente do jogo.",
+ "botasPorProblema": {
+  "assassino-fed": {
+   "item": "botas-galvanizadas",
+   "motivo": "Botas Galvanizadas: armadura contra o dano físico do assassino."
+  },
+  "muito-ap": {
+   "item": "passos-de-mercurio",
+   "motivo": "Passos de Mercúrio: defesa mágica extra contra as magias."
+  },
+  "muito-cc": {
+   "item": "passos-de-mercurio",
+   "motivo": "Passos de Mercúrio: você sai mais rápido de stun e lentidão."
+  }
+ },
+ "campeoes": [
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "aatrox",
+   "nome": "Aatrox",
+   "rotas": [
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "mago-explosao",
+   "arquetipoRotulo": "Mago de explosão (dano rápido)",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "apice-da-tempestade",
+    "capuz-da-morte-de-rabadon",
+    "orbe-infinito",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "ahri",
+   "nome": "Ahri",
+   "rotas": [
+    "meio",
+    "suporte"
+   ],
+   "tracos": [
+    "cc",
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "assassino-ap",
+   "arquetipoRotulo": "Assassino mágico",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "apice-da-tempestade",
+    "eco-de-luden",
+    "capuz-da-morte-de-rabadon",
+    "ampulheta-de-zhonya",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "akali",
+   "nome": "Akali",
+   "rotas": [
+    "meio",
+    "barao"
+   ],
+   "tracos": [
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "akshan",
+   "nome": "Akshan",
+   "rotas": [
+    "meio",
+    "selva"
+   ],
+   "tracos": [
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "suporte-tanque",
+   "arquetipoRotulo": "Suporte tanque (protege e inicia)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "medalhao-dos-solari-de-ferro",
+    "convergencia-de-zeke",
+    "juramento-do-cavaleiro",
+    "couraca-do-defunto",
+    "forca-da-natureza"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "suporte-tanque",
+   "id": "alistar",
+   "nome": "Alistar",
+   "rotas": [
+    "suporte",
+    "meio"
+   ],
+   "tracos": [
+    "cc",
+    "tanque",
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "ambessa",
+   "nome": "Ambessa",
+   "rotas": [
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "escudo",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "tanque",
+   "arquetipoRotulo": "Tanque (linha de frente)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "egide-de-fogo-solar",
+    "couraca-do-defunto",
+    "forca-da-natureza",
+    "armadura-de-warmog",
+    "placa-gargolitica"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "tanque",
+   "id": "amumu",
+   "nome": "Amumu",
+   "rotas": [
+    "selva"
+   ],
+   "tracos": [
+    "cc",
+    "tanque"
+   ]
+  },
+  {
+   "arquetipo": "mago-explosao",
+   "arquetipoRotulo": "Mago de explosão (dano rápido)",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "apice-da-tempestade",
+    "capuz-da-morte-de-rabadon",
+    "orbe-infinito",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "annie",
+   "nome": "Annie",
+   "rotas": [
+    "meio"
+   ],
+   "tracos": [
+    "cc",
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "ashe",
+   "nome": "Ashe",
+   "rotas": [
+    "dragao",
+    "suporte",
+    "barao"
+   ],
+   "tracos": [
+    "cc",
+    "poke"
+   ]
+  },
+  {
+   "arquetipo": "mago-continuo",
+   "arquetipoRotulo": "Mago de dano contínuo",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "tormento-de-liandry",
+    "capuz-da-morte-de-rabadon",
+    "impeto-cosmico",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "aurelion-sol",
+   "nome": "Aurelion Sol",
+   "rotas": [
+    "meio"
+   ],
+   "tracos": [
+    "poke"
+   ]
+  },
+  {
+   "arquetipo": "mago-explosao",
+   "arquetipoRotulo": "Mago de explosão (dano rápido)",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "apice-da-tempestade",
+    "capuz-da-morte-de-rabadon",
+    "orbe-infinito",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "aurora",
+   "nome": "Aurora",
+   "rotas": [
+    "barao",
+    "meio",
+    "selva"
+   ],
+   "tracos": [
+    "explosao",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "suporte-encantador",
+   "arquetipoRotulo": "Suporte encantador (cura e escudo)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "eco-harmonico",
+    "turibulo-ardente",
+    "cajado-aquafluxo",
+    "redencao",
+    "bencao-de-mikael"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "suporte-encantador",
+   "id": "bard",
+   "nome": "Bard",
+   "rotas": [
+    "suporte"
+   ],
+   "tracos": [
+    "cc",
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "suporte-tanque",
+   "arquetipoRotulo": "Suporte tanque (protege e inicia)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "medalhao-dos-solari-de-ferro",
+    "convergencia-de-zeke",
+    "juramento-do-cavaleiro",
+    "couraca-do-defunto",
+    "forca-da-natureza"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "suporte-tanque",
+   "id": "blitzcrank",
+   "nome": "Blitzcrank",
+   "rotas": [
+    "suporte"
+   ],
+   "tracos": [
+    "cc",
+    "tanque",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "mago-continuo",
+   "arquetipoRotulo": "Mago de dano contínuo",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "tormento-de-liandry",
+    "capuz-da-morte-de-rabadon",
+    "impeto-cosmico",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "brand",
+   "nome": "Brand",
+   "rotas": [
+    "meio",
+    "suporte",
+    "selva"
+   ],
+   "tracos": [
+    "poke",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "suporte-tanque",
+   "arquetipoRotulo": "Suporte tanque (protege e inicia)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "medalhao-dos-solari-de-ferro",
+    "convergencia-de-zeke",
+    "juramento-do-cavaleiro",
+    "couraca-do-defunto",
+    "forca-da-natureza"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "suporte-tanque",
+   "id": "braum",
+   "nome": "Braum",
+   "rotas": [
+    "suporte"
+   ],
+   "tracos": [
+    "cc",
+    "tanque",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "caitlyn",
+   "nome": "Caitlyn",
+   "rotas": [
+    "dragao"
+   ],
+   "tracos": [
+    "poke",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "camille",
+   "nome": "Camille",
+   "rotas": [
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "cc",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "tanque",
+   "arquetipoRotulo": "Tanque (linha de frente)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "egide-de-fogo-solar",
+    "couraca-do-defunto",
+    "forca-da-natureza",
+    "armadura-de-warmog",
+    "placa-gargolitica"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "tanque",
+   "id": "cho-gath",
+   "nome": "Cho'Gath",
+   "rotas": [
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "cc",
+    "tanque",
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "misto",
+   "grupo": "fisico-critico",
+   "id": "corki",
+   "nome": "Corki",
+   "rotas": [
+    "dragao",
+    "meio",
+    "selva",
+    "barao"
+   ],
+   "tracos": [
+    "poke"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "darius",
+   "nome": "Darius",
+   "rotas": [
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ap",
+   "arquetipoRotulo": "Lutador mágico (dano + resistência)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "tormento-de-liandry",
+    "impeto-cosmico",
+    "ampulheta-de-zhonya",
+    "capuz-da-morte-de-rabadon",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "diana",
+   "nome": "Diana",
+   "rotas": [
+    "meio",
+    "selva"
+   ],
+   "tracos": [
+    "escudo",
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "tanque",
+   "arquetipoRotulo": "Tanque (linha de frente)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "egide-de-fogo-solar",
+    "couraca-do-defunto",
+    "forca-da-natureza",
+    "armadura-de-warmog",
+    "placa-gargolitica"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "tanque",
+   "id": "dr-mundo",
+   "nome": "Dr. Mundo",
+   "rotas": [
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "cura",
+    "tanque"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "draven",
+   "nome": "Draven",
+   "rotas": [
+    "dragao"
+   ],
+   "tracos": [
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "assassino-ap",
+   "arquetipoRotulo": "Assassino mágico",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "apice-da-tempestade",
+    "eco-de-luden",
+    "capuz-da-morte-de-rabadon",
+    "ampulheta-de-zhonya",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "ekko",
+   "nome": "Ekko",
+   "rotas": [
+    "meio",
+    "selva"
+   ],
+   "tracos": [
+    "explosao",
+    "cc",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "assassino-ap",
+   "arquetipoRotulo": "Assassino mágico",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "apice-da-tempestade",
+    "eco-de-luden",
+    "capuz-da-morte-de-rabadon",
+    "ampulheta-de-zhonya",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "evelynn",
+   "nome": "Evelynn",
+   "rotas": [
+    "selva"
+   ],
+   "tracos": [
+    "explosao",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "ezreal",
+   "nome": "Ezreal",
+   "rotas": [
+    "dragao",
+    "selva"
+   ],
+   "tracos": [
+    "poke"
+   ]
+  },
+  {
+   "arquetipo": "mago-continuo",
+   "arquetipoRotulo": "Mago de dano contínuo",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "tormento-de-liandry",
+    "capuz-da-morte-de-rabadon",
+    "impeto-cosmico",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "fiddlesticks",
+   "nome": "Fiddlesticks",
+   "rotas": [
+    "selva",
+    "suporte"
+   ],
+   "tracos": [
+    "cc",
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "fiora",
+   "nome": "Fiora",
+   "rotas": [
+    "barao"
+   ],
+   "tracos": [
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "assassino-ap",
+   "arquetipoRotulo": "Assassino mágico",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "apice-da-tempestade",
+    "eco-de-luden",
+    "capuz-da-morte-de-rabadon",
+    "ampulheta-de-zhonya",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "fizz",
+   "nome": "Fizz",
+   "rotas": [
+    "meio",
+    "selva"
+   ],
+   "tracos": [
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "tanque",
+   "arquetipoRotulo": "Tanque (linha de frente)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "egide-de-fogo-solar",
+    "couraca-do-defunto",
+    "forca-da-natureza",
+    "armadura-de-warmog",
+    "placa-gargolitica"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "tanque",
+   "id": "galio",
+   "nome": "Galio",
+   "rotas": [
+    "meio",
+    "suporte",
+    "selva"
+   ],
+   "tracos": [
+    "cc",
+    "tanque",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "garen",
+   "nome": "Garen",
+   "rotas": [
+    "barao"
+   ],
+   "tracos": [
+    "cura",
+    "tanque"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "gnar",
+   "nome": "Gnar",
+   "rotas": [
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "cc",
+    "tanque"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ap",
+   "arquetipoRotulo": "Lutador mágico (dano + resistência)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "tormento-de-liandry",
+    "impeto-cosmico",
+    "ampulheta-de-zhonya",
+    "capuz-da-morte-de-rabadon",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "gragas",
+   "nome": "Gragas",
+   "rotas": [
+    "selva",
+    "barao",
+    "meio",
+    "suporte"
+   ],
+   "tracos": [
+    "cc",
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "graves",
+   "nome": "Graves",
+   "rotas": [
+    "selva"
+   ],
+   "tracos": [
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ap",
+   "arquetipoRotulo": "Lutador mágico (dano + resistência)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "tormento-de-liandry",
+    "impeto-cosmico",
+    "ampulheta-de-zhonya",
+    "capuz-da-morte-de-rabadon",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "gwen",
+   "nome": "Gwen",
+   "rotas": [
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "cura",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "hecarim",
+   "nome": "Hecarim",
+   "rotas": [
+    "selva"
+   ],
+   "tracos": [
+    "cura",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "mago-continuo",
+   "arquetipoRotulo": "Mago de dano contínuo",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "tormento-de-liandry",
+    "capuz-da-morte-de-rabadon",
+    "impeto-cosmico",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "heimerdinger",
+   "nome": "Heimerdinger",
+   "rotas": [
+    "meio"
+   ],
+   "tracos": [
+    "poke",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "mago-continuo",
+   "arquetipoRotulo": "Mago de dano contínuo",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "tormento-de-liandry",
+    "capuz-da-morte-de-rabadon",
+    "impeto-cosmico",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "hwei",
+   "nome": "Hwei",
+   "rotas": [
+    "meio",
+    "suporte"
+   ],
+   "tracos": [
+    "poke",
+    "cc",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "irelia",
+   "nome": "Irelia",
+   "rotas": [
+    "meio",
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "cura",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "suporte-encantador",
+   "arquetipoRotulo": "Suporte encantador (cura e escudo)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "eco-harmonico",
+    "turibulo-ardente",
+    "cajado-aquafluxo",
+    "redencao",
+    "bencao-de-mikael"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "suporte-encantador",
+   "id": "janna",
+   "nome": "Janna",
+   "rotas": [
+    "suporte"
+   ],
+   "tracos": [
+    "escudo",
+    "cc",
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "jarvan-iv",
+   "nome": "Jarvan IV",
+   "rotas": [
+    "selva",
+    "barao",
+    "suporte"
+   ],
+   "tracos": [
+    "cc",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "jax",
+   "nome": "Jax",
+   "rotas": [
+    "selva",
+    "barao"
+   ],
+   "tracos": [
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "jayce",
+   "nome": "Jayce",
+   "rotas": [
+    "barao",
+    "meio",
+    "selva"
+   ],
+   "tracos": [
+    "poke",
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "jhin",
+   "nome": "Jhin",
+   "rotas": [
+    "dragao"
+   ],
+   "tracos": [
+    "poke",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue",
+    "lembrancas-de-dominik"
+   ],
+   "buildOrigem": "especifica",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "jinx",
+   "nome": "Jinx",
+   "rotas": [
+    "dragao"
+   ],
+   "tracos": [
+    "poke"
+   ]
+  },
+  {
+   "arquetipo": "tanque",
+   "arquetipoRotulo": "Tanque (linha de frente)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "egide-de-fogo-solar",
+    "couraca-do-defunto",
+    "forca-da-natureza",
+    "armadura-de-warmog",
+    "placa-gargolitica"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "tanque",
+   "id": "k-sante",
+   "nome": "K'Sante",
+   "rotas": [
+    "barao"
+   ],
+   "tracos": [
+    "cc",
+    "tanque",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "misto",
+   "grupo": "fisico-critico",
+   "id": "kai-sa",
+   "nome": "Kai'Sa",
+   "rotas": [
+    "dragao"
+   ],
+   "tracos": [
+    "explosao",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "kalista",
+   "nome": "Kalista",
+   "rotas": [
+    "dragao",
+    "barao"
+   ],
+   "tracos": []
+  },
+  {
+   "arquetipo": "suporte-encantador",
+   "arquetipoRotulo": "Suporte encantador (cura e escudo)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "eco-harmonico",
+    "turibulo-ardente",
+    "cajado-aquafluxo",
+    "redencao",
+    "bencao-de-mikael"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "suporte-encantador",
+   "id": "karma",
+   "nome": "Karma",
+   "rotas": [
+    "suporte",
+    "meio"
+   ],
+   "tracos": [
+    "escudo",
+    "poke",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "assassino-ap",
+   "arquetipoRotulo": "Assassino mágico",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "apice-da-tempestade",
+    "eco-de-luden",
+    "capuz-da-morte-de-rabadon",
+    "ampulheta-de-zhonya",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "kassadin",
+   "nome": "Kassadin",
+   "rotas": [
+    "meio",
+    "selva"
+   ],
+   "tracos": [
+    "explosao",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "assassino-ap",
+   "arquetipoRotulo": "Assassino mágico",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "apice-da-tempestade",
+    "eco-de-luden",
+    "capuz-da-morte-de-rabadon",
+    "ampulheta-de-zhonya",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "katarina",
+   "nome": "Katarina",
+   "rotas": [
+    "meio"
+   ],
+   "tracos": [
+    "explosao",
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "misto",
+   "grupo": "fisico-critico",
+   "id": "kayle",
+   "nome": "Kayle",
+   "rotas": [
+    "barao",
+    "meio",
+    "selva",
+    "suporte"
+   ],
+   "tracos": [
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "assassino-ad",
+   "arquetipoRotulo": "Assassino físico (apaga alvo frágil)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "lamina-fantasma-de-youmuu",
+    "eclipse",
+    "limiar-da-noite",
+    "rancor-de-serylda",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "kayn",
+   "nome": "Kayn",
+   "rotas": [
+    "selva"
+   ],
+   "tracos": [
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "mago-explosao",
+   "arquetipoRotulo": "Mago de explosão (dano rápido)",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "apice-da-tempestade",
+    "capuz-da-morte-de-rabadon",
+    "orbe-infinito",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "kennen",
+   "nome": "Kennen",
+   "rotas": [
+    "barao",
+    "meio",
+    "dragao",
+    "selva"
+   ],
+   "tracos": [
+    "cc",
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "assassino-ad",
+   "arquetipoRotulo": "Assassino físico (apaga alvo frágil)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "lamina-fantasma-de-youmuu",
+    "eclipse",
+    "limiar-da-noite",
+    "rancor-de-serylda",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "kha-zix",
+   "nome": "Kha'Zix",
+   "rotas": [
+    "selva"
+   ],
+   "tracos": [
+    "explosao",
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "kindred",
+   "nome": "Kindred",
+   "rotas": [
+    "selva"
+   ],
+   "tracos": [
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "misto",
+   "grupo": "fisico-critico",
+   "id": "kog-maw",
+   "nome": "Kog'Maw",
+   "rotas": [
+    "dragao"
+   ],
+   "tracos": [
+    "poke"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "lee-sin",
+   "nome": "Lee Sin",
+   "rotas": [
+    "selva"
+   ],
+   "tracos": [
+    "escudo",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "suporte-tanque",
+   "arquetipoRotulo": "Suporte tanque (protege e inicia)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "medalhao-dos-solari-de-ferro",
+    "convergencia-de-zeke",
+    "juramento-do-cavaleiro",
+    "couraca-do-defunto",
+    "forca-da-natureza"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "suporte-tanque",
+   "id": "leona",
+   "nome": "Leona",
+   "rotas": [
+    "suporte"
+   ],
+   "tracos": [
+    "cc",
+    "tanque"
+   ]
+  },
+  {
+   "arquetipo": "mago-continuo",
+   "arquetipoRotulo": "Mago de dano contínuo",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "tormento-de-liandry",
+    "capuz-da-morte-de-rabadon",
+    "impeto-cosmico",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "lillia",
+   "nome": "Lillia",
+   "rotas": [
+    "selva",
+    "barao"
+   ],
+   "tracos": [
+    "cc",
+    "poke",
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "mago-explosao",
+   "arquetipoRotulo": "Mago de explosão (dano rápido)",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "apice-da-tempestade",
+    "capuz-da-morte-de-rabadon",
+    "orbe-infinito",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "lissandra",
+   "nome": "Lissandra",
+   "rotas": [
+    "meio"
+   ],
+   "tracos": [
+    "cc",
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "lucian",
+   "nome": "Lucian",
+   "rotas": [
+    "dragao",
+    "selva"
+   ],
+   "tracos": [
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "suporte-encantador",
+   "arquetipoRotulo": "Suporte encantador (cura e escudo)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "eco-harmonico",
+    "turibulo-ardente",
+    "cajado-aquafluxo",
+    "redencao",
+    "bencao-de-mikael"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "suporte-encantador",
+   "id": "lulu",
+   "nome": "Lulu",
+   "rotas": [
+    "suporte"
+   ],
+   "tracos": [
+    "escudo",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "mago-explosao",
+   "arquetipoRotulo": "Mago de explosão (dano rápido)",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "apice-da-tempestade",
+    "capuz-da-morte-de-rabadon",
+    "orbe-infinito",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "lux",
+   "nome": "Lux",
+   "rotas": [
+    "suporte",
+    "meio"
+   ],
+   "tracos": [
+    "cc",
+    "escudo",
+    "poke"
+   ]
+  },
+  {
+   "arquetipo": "tanque",
+   "arquetipoRotulo": "Tanque (linha de frente)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "egide-de-fogo-solar",
+    "couraca-do-defunto",
+    "forca-da-natureza",
+    "armadura-de-warmog",
+    "placa-gargolitica"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "tanque",
+   "id": "malphite",
+   "nome": "Malphite",
+   "rotas": [
+    "suporte",
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "cc",
+    "tanque",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "tanque",
+   "arquetipoRotulo": "Tanque (linha de frente)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "egide-de-fogo-solar",
+    "couraca-do-defunto",
+    "forca-da-natureza",
+    "armadura-de-warmog",
+    "placa-gargolitica"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "tanque",
+   "id": "maokai",
+   "nome": "Maokai",
+   "rotas": [
+    "selva",
+    "barao",
+    "suporte"
+   ],
+   "tracos": [
+    "cc",
+    "tanque",
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "master-yi",
+   "nome": "Master Yi",
+   "rotas": [
+    "selva"
+   ],
+   "tracos": [
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "mago-continuo",
+   "arquetipoRotulo": "Mago de dano contínuo",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "tormento-de-liandry",
+    "capuz-da-morte-de-rabadon",
+    "impeto-cosmico",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "mel",
+   "nome": "Mel",
+   "rotas": [
+    "meio"
+   ],
+   "tracos": [
+    "poke",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "suporte-encantador",
+   "arquetipoRotulo": "Suporte encantador (cura e escudo)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "eco-harmonico",
+    "turibulo-ardente",
+    "cajado-aquafluxo",
+    "redencao",
+    "bencao-de-mikael"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "suporte-encantador",
+   "id": "milio",
+   "nome": "Milio",
+   "rotas": [
+    "suporte"
+   ],
+   "tracos": [
+    "escudo",
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "lembrancas-de-dominik",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "especifica",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "miss-fortune",
+   "nome": "Miss Fortune",
+   "rotas": [
+    "dragao"
+   ],
+   "tracos": [
+    "poke"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ap",
+   "arquetipoRotulo": "Lutador mágico (dano + resistência)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "tormento-de-liandry",
+    "impeto-cosmico",
+    "ampulheta-de-zhonya",
+    "capuz-da-morte-de-rabadon",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "mordekaiser",
+   "nome": "Mordekaiser",
+   "rotas": [
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "escudo",
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "mago-continuo",
+   "arquetipoRotulo": "Mago de dano contínuo",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "tormento-de-liandry",
+    "capuz-da-morte-de-rabadon",
+    "impeto-cosmico",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "morgana",
+   "nome": "Morgana",
+   "rotas": [
+    "suporte",
+    "meio",
+    "selva"
+   ],
+   "tracos": [
+    "cc",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "suporte-encantador",
+   "arquetipoRotulo": "Suporte encantador (cura e escudo)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "eco-harmonico",
+    "turibulo-ardente",
+    "cajado-aquafluxo",
+    "redencao",
+    "bencao-de-mikael"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "suporte-encantador",
+   "id": "nami",
+   "nome": "Nami",
+   "rotas": [
+    "suporte"
+   ],
+   "tracos": [
+    "cura",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "nasus",
+   "nome": "Nasus",
+   "rotas": [
+    "barao",
+    "meio",
+    "selva"
+   ],
+   "tracos": [
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "suporte-tanque",
+   "arquetipoRotulo": "Suporte tanque (protege e inicia)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "medalhao-dos-solari-de-ferro",
+    "convergencia-de-zeke",
+    "juramento-do-cavaleiro",
+    "couraca-do-defunto",
+    "forca-da-natureza"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "suporte-tanque",
+   "id": "nautilus",
+   "nome": "Nautilus",
+   "rotas": [
+    "suporte",
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "cc",
+    "tanque",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "mago-explosao",
+   "arquetipoRotulo": "Mago de explosão (dano rápido)",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "apice-da-tempestade",
+    "capuz-da-morte-de-rabadon",
+    "orbe-infinito",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "nidalee",
+   "nome": "Nidalee",
+   "rotas": [
+    "selva",
+    "barao",
+    "suporte"
+   ],
+   "tracos": [
+    "poke",
+    "cura",
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "nilah",
+   "nome": "Nilah",
+   "rotas": [
+    "dragao",
+    "selva"
+   ],
+   "tracos": [
+    "escudo",
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "assassino-ad",
+   "arquetipoRotulo": "Assassino físico (apaga alvo frágil)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "lamina-fantasma-de-youmuu",
+    "eclipse",
+    "limiar-da-noite",
+    "rancor-de-serylda",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "nocturne",
+   "nome": "Nocturne",
+   "rotas": [
+    "selva"
+   ],
+   "tracos": [
+    "cc",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "mago-explosao",
+   "arquetipoRotulo": "Mago de explosão (dano rápido)",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "apice-da-tempestade",
+    "capuz-da-morte-de-rabadon",
+    "orbe-infinito",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "norra",
+   "nome": "Norra",
+   "rotas": [
+    "meio"
+   ],
+   "tracos": [
+    "poke",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "tanque",
+   "arquetipoRotulo": "Tanque (linha de frente)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "egide-de-fogo-solar",
+    "couraca-do-defunto",
+    "forca-da-natureza",
+    "armadura-de-warmog",
+    "placa-gargolitica"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "tanque",
+   "id": "nunu-willump",
+   "nome": "Nunu & Willump",
+   "rotas": [
+    "selva"
+   ],
+   "tracos": [
+    "cc",
+    "tanque",
+    "cura",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "olaf",
+   "nome": "Olaf",
+   "rotas": [
+    "selva",
+    "barao"
+   ],
+   "tracos": [
+    "cura",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "mago-continuo",
+   "arquetipoRotulo": "Mago de dano contínuo",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "tormento-de-liandry",
+    "capuz-da-morte-de-rabadon",
+    "impeto-cosmico",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "orianna",
+   "nome": "Orianna",
+   "rotas": [
+    "meio",
+    "suporte"
+   ],
+   "tracos": [
+    "cc",
+    "escudo",
+    "poke"
+   ]
+  },
+  {
+   "arquetipo": "tanque",
+   "arquetipoRotulo": "Tanque (linha de frente)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "egide-de-fogo-solar",
+    "couraca-do-defunto",
+    "forca-da-natureza",
+    "armadura-de-warmog",
+    "placa-gargolitica"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "tanque",
+   "id": "ornn",
+   "nome": "Ornn",
+   "rotas": [
+    "barao",
+    "suporte"
+   ],
+   "tracos": [
+    "cc",
+    "tanque",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "pantheon",
+   "nome": "Pantheon",
+   "rotas": [
+    "barao",
+    "selva",
+    "suporte"
+   ],
+   "tracos": [
+    "cc",
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "tanque",
+   "arquetipoRotulo": "Tanque (linha de frente)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "egide-de-fogo-solar",
+    "couraca-do-defunto",
+    "forca-da-natureza",
+    "armadura-de-warmog",
+    "placa-gargolitica"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "tanque",
+   "id": "poppy",
+   "nome": "Poppy",
+   "rotas": [
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "cc",
+    "tanque",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "assassino-ad",
+   "arquetipoRotulo": "Assassino físico (apaga alvo frágil)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "lamina-fantasma-de-youmuu",
+    "eclipse",
+    "limiar-da-noite",
+    "rancor-de-serylda",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "pyke",
+   "nome": "Pyke",
+   "rotas": [
+    "suporte",
+    "meio"
+   ],
+   "tracos": [
+    "cc",
+    "explosao",
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "suporte-encantador",
+   "arquetipoRotulo": "Suporte encantador (cura e escudo)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "eco-harmonico",
+    "turibulo-ardente",
+    "cajado-aquafluxo",
+    "redencao",
+    "bencao-de-mikael"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "suporte-encantador",
+   "id": "rakan",
+   "nome": "Rakan",
+   "rotas": [
+    "suporte"
+   ],
+   "tracos": [
+    "cc",
+    "escudo",
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "tanque",
+   "arquetipoRotulo": "Tanque (linha de frente)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "egide-de-fogo-solar",
+    "couraca-do-defunto",
+    "forca-da-natureza",
+    "armadura-de-warmog",
+    "placa-gargolitica"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "tanque",
+   "id": "rammus",
+   "nome": "Rammus",
+   "rotas": [
+    "selva"
+   ],
+   "tracos": [
+    "cc",
+    "tanque"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "rek-sai",
+   "nome": "Rek'Sai",
+   "rotas": [
+    "selva"
+   ],
+   "tracos": [
+    "cura",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "suporte-tanque",
+   "arquetipoRotulo": "Suporte tanque (protege e inicia)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "medalhao-dos-solari-de-ferro",
+    "convergencia-de-zeke",
+    "juramento-do-cavaleiro",
+    "couraca-do-defunto",
+    "forca-da-natureza"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "suporte-tanque",
+   "id": "rell",
+   "nome": "Rell",
+   "rotas": [
+    "suporte"
+   ],
+   "tracos": [
+    "cc",
+    "tanque",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "renekton",
+   "nome": "Renekton",
+   "rotas": [
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "cura",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "assassino-ad",
+   "arquetipoRotulo": "Assassino físico (apaga alvo frágil)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "lamina-fantasma-de-youmuu",
+    "eclipse",
+    "limiar-da-noite",
+    "rancor-de-serylda",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "rengar",
+   "nome": "Rengar",
+   "rotas": [
+    "selva",
+    "barao"
+   ],
+   "tracos": [
+    "explosao",
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "riven",
+   "nome": "Riven",
+   "rotas": [
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "escudo",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "mago-continuo",
+   "arquetipoRotulo": "Mago de dano contínuo",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "tormento-de-liandry",
+    "capuz-da-morte-de-rabadon",
+    "impeto-cosmico",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "rumble",
+   "nome": "Rumble",
+   "rotas": [
+    "barao",
+    "meio",
+    "selva"
+   ],
+   "tracos": [
+    "poke",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "mago-continuo",
+   "arquetipoRotulo": "Mago de dano contínuo",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "tormento-de-liandry",
+    "capuz-da-morte-de-rabadon",
+    "impeto-cosmico",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "ryze",
+   "nome": "Ryze",
+   "rotas": [
+    "meio",
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "cc",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "sedenta-por-sangue",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "lembrancas-de-dominik",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "especifica",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "samira",
+   "nome": "Samira",
+   "rotas": [
+    "dragao"
+   ],
+   "tracos": [
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "senna",
+   "nome": "Senna",
+   "rotas": [
+    "dragao",
+    "suporte"
+   ],
+   "tracos": [
+    "cura",
+    "cc",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "suporte-encantador",
+   "arquetipoRotulo": "Suporte encantador (cura e escudo)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "eco-harmonico",
+    "turibulo-ardente",
+    "cajado-aquafluxo",
+    "redencao",
+    "bencao-de-mikael"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "suporte-encantador",
+   "id": "seraphine",
+   "nome": "Seraphine",
+   "rotas": [
+    "suporte",
+    "meio"
+   ],
+   "tracos": [
+    "escudo",
+    "cura",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "sett",
+   "nome": "Sett",
+   "rotas": [
+    "barao",
+    "suporte"
+   ],
+   "tracos": [
+    "escudo",
+    "cc",
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "tanque",
+   "arquetipoRotulo": "Tanque (linha de frente)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "egide-de-fogo-solar",
+    "couraca-do-defunto",
+    "forca-da-natureza",
+    "armadura-de-warmog",
+    "placa-gargolitica"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "tanque",
+   "id": "shen",
+   "nome": "Shen",
+   "rotas": [
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "cc",
+    "tanque",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ap",
+   "arquetipoRotulo": "Lutador mágico (dano + resistência)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "tormento-de-liandry",
+    "impeto-cosmico",
+    "ampulheta-de-zhonya",
+    "capuz-da-morte-de-rabadon",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "shyvana",
+   "nome": "Shyvana",
+   "rotas": [
+    "selva"
+   ],
+   "tracos": [
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "tanque",
+   "arquetipoRotulo": "Tanque (linha de frente)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "egide-de-fogo-solar",
+    "couraca-do-defunto",
+    "forca-da-natureza",
+    "armadura-de-warmog",
+    "placa-gargolitica"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "tanque",
+   "id": "singed",
+   "nome": "Singed",
+   "rotas": [
+    "barao",
+    "selva",
+    "suporte",
+    "meio"
+   ],
+   "tracos": [
+    "cc",
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "tanque",
+   "arquetipoRotulo": "Tanque (linha de frente)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "egide-de-fogo-solar",
+    "couraca-do-defunto",
+    "forca-da-natureza",
+    "armadura-de-warmog",
+    "placa-gargolitica"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "tanque",
+   "id": "sion",
+   "nome": "Sion",
+   "rotas": [
+    "barao"
+   ],
+   "tracos": [
+    "cc",
+    "tanque",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "especifica",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "sivir",
+   "nome": "Sivir",
+   "rotas": [
+    "dragao"
+   ],
+   "tracos": [
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "tanque",
+   "arquetipoRotulo": "Tanque (linha de frente)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "egide-de-fogo-solar",
+    "couraca-do-defunto",
+    "forca-da-natureza",
+    "armadura-de-warmog",
+    "placa-gargolitica"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "tanque",
+   "id": "skarner",
+   "nome": "Skarner",
+   "rotas": [
+    "barao",
+    "selva",
+    "suporte"
+   ],
+   "tracos": [
+    "cc",
+    "tanque",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "smolder",
+   "nome": "Smolder",
+   "rotas": [
+    "dragao"
+   ],
+   "tracos": [
+    "poke"
+   ]
+  },
+  {
+   "arquetipo": "suporte-encantador",
+   "arquetipoRotulo": "Suporte encantador (cura e escudo)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "eco-harmonico",
+    "turibulo-ardente",
+    "cajado-aquafluxo",
+    "redencao",
+    "bencao-de-mikael"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "suporte-encantador",
+   "id": "sona",
+   "nome": "Sona",
+   "rotas": [
+    "suporte"
+   ],
+   "tracos": [
+    "cura",
+    "escudo",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "suporte-encantador",
+   "arquetipoRotulo": "Suporte encantador (cura e escudo)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "eco-harmonico",
+    "turibulo-ardente",
+    "cajado-aquafluxo",
+    "redencao",
+    "bencao-de-mikael"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "suporte-encantador",
+   "id": "soraka",
+   "nome": "Soraka",
+   "rotas": [
+    "suporte"
+   ],
+   "tracos": [
+    "cura",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "mago-continuo",
+   "arquetipoRotulo": "Mago de dano contínuo",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "tormento-de-liandry",
+    "capuz-da-morte-de-rabadon",
+    "impeto-cosmico",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "swain",
+   "nome": "Swain",
+   "rotas": [
+    "meio",
+    "suporte",
+    "barao"
+   ],
+   "tracos": [
+    "cura",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ap",
+   "arquetipoRotulo": "Lutador mágico (dano + resistência)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "tormento-de-liandry",
+    "impeto-cosmico",
+    "ampulheta-de-zhonya",
+    "capuz-da-morte-de-rabadon",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "sylas",
+   "nome": "Sylas",
+   "rotas": [
+    "meio",
+    "selva",
+    "barao"
+   ],
+   "tracos": [
+    "cura",
+    "cc",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "mago-explosao",
+   "arquetipoRotulo": "Mago de explosão (dano rápido)",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "apice-da-tempestade",
+    "capuz-da-morte-de-rabadon",
+    "orbe-infinito",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "syndra",
+   "nome": "Syndra",
+   "rotas": [
+    "meio",
+    "suporte"
+   ],
+   "tracos": [
+    "cc",
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "mago-continuo",
+   "arquetipoRotulo": "Mago de dano contínuo",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "tormento-de-liandry",
+    "capuz-da-morte-de-rabadon",
+    "impeto-cosmico",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "taliyah",
+   "nome": "Taliyah",
+   "rotas": [
+    "meio",
+    "selva",
+    "suporte"
+   ],
+   "tracos": [
+    "cc",
+    "poke"
+   ]
+  },
+  {
+   "arquetipo": "assassino-ad",
+   "arquetipoRotulo": "Assassino físico (apaga alvo frágil)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "lamina-fantasma-de-youmuu",
+    "eclipse",
+    "limiar-da-noite",
+    "rancor-de-serylda",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "talon",
+   "nome": "Talon",
+   "rotas": [
+    "meio",
+    "selva"
+   ],
+   "tracos": [
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "mago-continuo",
+   "arquetipoRotulo": "Mago de dano contínuo",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "tormento-de-liandry",
+    "capuz-da-morte-de-rabadon",
+    "impeto-cosmico",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "teemo",
+   "nome": "Teemo",
+   "rotas": [
+    "barao",
+    "meio"
+   ],
+   "tracos": [
+    "poke",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "suporte-tanque",
+   "arquetipoRotulo": "Suporte tanque (protege e inicia)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "medalhao-dos-solari-de-ferro",
+    "convergencia-de-zeke",
+    "juramento-do-cavaleiro",
+    "couraca-do-defunto",
+    "forca-da-natureza"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "suporte-tanque",
+   "id": "thresh",
+   "nome": "Thresh",
+   "rotas": [
+    "suporte"
+   ],
+   "tracos": [
+    "cc",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "tristana",
+   "nome": "Tristana",
+   "rotas": [
+    "dragao",
+    "selva"
+   ],
+   "tracos": [
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "tryndamere",
+   "nome": "Tryndamere",
+   "rotas": [
+    "selva",
+    "barao"
+   ],
+   "tracos": [
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "mago-explosao",
+   "arquetipoRotulo": "Mago de explosão (dano rápido)",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "apice-da-tempestade",
+    "capuz-da-morte-de-rabadon",
+    "orbe-infinito",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "twisted-fate",
+   "nome": "Twisted Fate",
+   "rotas": [
+    "meio",
+    "selva"
+   ],
+   "tracos": [
+    "cc",
+    "poke"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "twitch",
+   "nome": "Twitch",
+   "rotas": [
+    "dragao",
+    "selva"
+   ],
+   "tracos": [
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "urgot",
+   "nome": "Urgot",
+   "rotas": [
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "escudo",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "espada-do-rei-destruido",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "lembrancas-de-dominik",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "especifica",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "varus",
+   "nome": "Varus",
+   "rotas": [
+    "dragao"
+   ],
+   "tracos": [
+    "poke",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "vayne",
+   "nome": "Vayne",
+   "rotas": [
+    "dragao",
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "mago-explosao",
+   "arquetipoRotulo": "Mago de explosão (dano rápido)",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "apice-da-tempestade",
+    "capuz-da-morte-de-rabadon",
+    "orbe-infinito",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "veigar",
+   "nome": "Veigar",
+   "rotas": [
+    "meio",
+    "suporte"
+   ],
+   "tracos": [
+    "cc",
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "mago-continuo",
+   "arquetipoRotulo": "Mago de dano contínuo",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "tormento-de-liandry",
+    "capuz-da-morte-de-rabadon",
+    "impeto-cosmico",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "vel-koz",
+   "nome": "Vel'Koz",
+   "rotas": [
+    "meio",
+    "suporte"
+   ],
+   "tracos": [
+    "poke",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "mago-explosao",
+   "arquetipoRotulo": "Mago de explosão (dano rápido)",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "apice-da-tempestade",
+    "capuz-da-morte-de-rabadon",
+    "orbe-infinito",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "vex",
+   "nome": "Vex",
+   "rotas": [
+    "meio"
+   ],
+   "tracos": [
+    "cc",
+    "explosao",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "vi",
+   "nome": "Vi",
+   "rotas": [
+    "selva"
+   ],
+   "tracos": [
+    "cc",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "viego",
+   "nome": "Viego",
+   "rotas": [
+    "selva",
+    "barao"
+   ],
+   "tracos": [
+    "cura",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "mago-continuo",
+   "arquetipoRotulo": "Mago de dano contínuo",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "tormento-de-liandry",
+    "capuz-da-morte-de-rabadon",
+    "impeto-cosmico",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "viktor",
+   "nome": "Viktor",
+   "rotas": [
+    "meio"
+   ],
+   "tracos": [
+    "poke",
+    "cc",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "mago-continuo",
+   "arquetipoRotulo": "Mago de dano contínuo",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "tormento-de-liandry",
+    "capuz-da-morte-de-rabadon",
+    "impeto-cosmico",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "vladimir",
+   "nome": "Vladimir",
+   "rotas": [
+    "meio",
+    "barao"
+   ],
+   "tracos": [
+    "cura"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "volibear",
+   "nome": "Volibear",
+   "rotas": [
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "cura",
+    "cc",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "warwick",
+   "nome": "Warwick",
+   "rotas": [
+    "selva",
+    "barao"
+   ],
+   "tracos": [
+    "cura",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "wukong",
+   "nome": "Wukong",
+   "rotas": [
+    "selva",
+    "barao",
+    "suporte"
+   ],
+   "tracos": [
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "xayah",
+   "nome": "Xayah",
+   "rotas": [
+    "dragao"
+   ],
+   "tracos": [
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "xin-zhao",
+   "nome": "Xin Zhao",
+   "rotas": [
+    "selva"
+   ],
+   "tracos": [
+    "cura",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "yasuo",
+   "nome": "Yasuo",
+   "rotas": [
+    "meio",
+    "barao"
+   ],
+   "tracos": [
+    "escudo",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "lutador-ad",
+   "arquetipoRotulo": "Lutador físico (dano + resistência)",
+   "botasPadrao": "botas-galvanizadas",
+   "buildNucleo": [
+    "cutelo-negro",
+    "ruptor-divino",
+    "danca-da-morte",
+    "sinal-de-sterak",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "yone",
+   "nome": "Yone",
+   "rotas": [
+    "meio",
+    "barao",
+    "selva"
+   ],
+   "tracos": [
+    "cc",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "yunara",
+   "nome": "Yunara",
+   "rotas": [
+    "dragao"
+   ],
+   "tracos": []
+  },
+  {
+   "arquetipo": "suporte-encantador",
+   "arquetipoRotulo": "Suporte encantador (cura e escudo)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "eco-harmonico",
+    "turibulo-ardente",
+    "cajado-aquafluxo",
+    "redencao",
+    "bencao-de-mikael"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "suporte-encantador",
+   "id": "yuumi",
+   "nome": "Yuumi",
+   "rotas": [
+    "suporte"
+   ],
+   "tracos": [
+    "cura",
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "assassino-ad",
+   "arquetipoRotulo": "Assassino físico (apaga alvo frágil)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "lamina-fantasma-de-youmuu",
+    "eclipse",
+    "limiar-da-noite",
+    "rancor-de-serylda",
+    "anjo-guardiao"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico",
+   "id": "zed",
+   "nome": "Zed",
+   "rotas": [
+    "meio",
+    "selva"
+   ],
+   "tracos": [
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "atirador",
+   "arquetipoRotulo": "Atirador (dano de longe)",
+   "botasPadrao": "botas-de-agilidade",
+   "buildNucleo": [
+    "colhedor-de-essencia",
+    "canhao-fumegante",
+    "gume-do-infinito",
+    "dancarina-fantasma",
+    "sedenta-por-sangue"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "fisico",
+   "grupo": "fisico-critico",
+   "id": "zeri",
+   "nome": "Zeri",
+   "rotas": [
+    "dragao"
+   ],
+   "tracos": [
+    "escudo"
+   ]
+  },
+  {
+   "arquetipo": "mago-explosao",
+   "arquetipoRotulo": "Mago de explosão (dano rápido)",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "apice-da-tempestade",
+    "capuz-da-morte-de-rabadon",
+    "orbe-infinito",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "ziggs",
+   "nome": "Ziggs",
+   "rotas": [
+    "meio"
+   ],
+   "tracos": [
+    "poke",
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "suporte-encantador",
+   "arquetipoRotulo": "Suporte encantador (cura e escudo)",
+   "botasPadrao": "botas-ionianas-da-lucidez",
+   "buildNucleo": [
+    "eco-harmonico",
+    "turibulo-ardente",
+    "cajado-aquafluxo",
+    "redencao",
+    "bencao-de-mikael"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "suporte-encantador",
+   "id": "zilean",
+   "nome": "Zilean",
+   "rotas": [
+    "suporte"
+   ],
+   "tracos": [
+    "cc"
+   ]
+  },
+  {
+   "arquetipo": "mago-explosao",
+   "arquetipoRotulo": "Mago de explosão (dano rápido)",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "apice-da-tempestade",
+    "capuz-da-morte-de-rabadon",
+    "orbe-infinito",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "zoe",
+   "nome": "Zoe",
+   "rotas": [
+    "meio"
+   ],
+   "tracos": [
+    "poke",
+    "cc",
+    "explosao"
+   ]
+  },
+  {
+   "arquetipo": "mago-continuo",
+   "arquetipoRotulo": "Mago de dano contínuo",
+   "botasPadrao": "botas-do-feiticeiro",
+   "buildNucleo": [
+    "eco-de-luden",
+    "tormento-de-liandry",
+    "capuz-da-morte-de-rabadon",
+    "impeto-cosmico",
+    "cajado-do-vazio"
+   ],
+   "buildOrigem": "arquetipo",
+   "dano": "magico",
+   "grupo": "magico",
+   "id": "zyra",
+   "nome": "Zyra",
+   "rotas": [
+    "suporte",
+    "meio",
+    "selva"
+   ],
+   "tracos": [
+    "cc",
+    "poke"
+   ]
+  }
+ ],
+ "fontes": [
+  "https://www.wildriftalpha.com/champions",
+  "https://gamgem.com/wild-rift/champions",
+  "https://www.wildriftmeta.com/pt-br/items/",
+  "https://wildriftcore.com/pt-br/items/"
+ ],
+ "itens": {
+  "ampulheta-de-zhonya": {
+   "explicacao": "Você fica invencível e parado por instantes: escapa do foco.",
+   "nome": "Ampulheta de Zhonya"
+  },
+  "anjo-guardiao": {
+   "explicacao": "Você revive uma vez depois de morrer.",
+   "nome": "Anjo Guardião"
+  },
+  "apice-da-tempestade": {
+   "explicacao": "Explosão de dano mágico cedo, para apagar alvo frágil.",
+   "nome": "Ápice da Tempestade"
+  },
+  "arco-escudo-imortal": {
+   "explicacao": "Quando sua vida cai, ganha um escudo que pode te salvar.",
+   "nome": "Arco-escudo Imortal"
+  },
+  "armadura-de-espinhos": {
+   "explicacao": "Devolve dano a quem te ataca e corta a cura dele.",
+   "nome": "Armadura de Espinhos"
+  },
+  "armadura-de-warmog": {
+   "explicacao": "Muita vida e regeneração fora de combate.",
+   "nome": "Armadura de Warmog"
+  },
+  "bencao-de-mikael": {
+   "explicacao": "Remove controle de grupo (stun, enraizamento) de um aliado e cura.",
+   "nome": "Bênção de Mikael"
+  },
+  "botas-da-rapidez": {
+   "explicacao": "Anda muito mais rápido pelo mapa.",
+   "nome": "Botas da Rapidez"
+  },
+  "botas-de-agilidade": {
+   "explicacao": "Anda e bate mais rápido.",
+   "nome": "Botas de Agilidade"
+  },
+  "botas-do-feiticeiro": {
+   "explicacao": "Penetração mágica: suas magias doem mais.",
+   "nome": "Botas do Feiticeiro"
+  },
+  "botas-galvanizadas": {
+   "explicacao": "Armadura contra dano físico e ataques básicos.",
+   "nome": "Botas Galvanizadas"
+  },
+  "botas-ionianas-da-lucidez": {
+   "explicacao": "Habilidades voltam mais rápido.",
+   "nome": "Botas Ionianas da Lucidez"
+  },
+  "cajado-aquafluxo": {
+   "explicacao": "Curar/escudar aliado dá poder mágico para vocês dois.",
+   "nome": "Cajado Aquafluxo"
+  },
+  "cajado-do-arcanjo": {
+   "explicacao": "Transforma mana em poder e escudo: margem de erro maior.",
+   "nome": "Cajado do Arcanjo"
+  },
+  "cajado-do-vazio": {
+   "explicacao": "Penetração mágica: ignora parte da defesa mágica inimiga.",
+   "nome": "Cajado do Vazio"
+  },
+  "canhao-fumegante": {
+   "explicacao": "Alcance extra de vez em quando: bate de mais longe, mais seguro.",
+   "nome": "Canhão Fumegante"
+  },
+  "capuz-da-morte-de-rabadon": {
+   "explicacao": "Aumenta todo o seu poder mágico de uma vez.",
+   "nome": "Capuz da Morte de Rabadon"
+  },
+  "colhedor-de-essencia": {
+   "explicacao": "Crítico e mana: você usa habilidades sem ficar sem energia.",
+   "nome": "Colhedor de Essência"
+  },
+  "convergencia-de-zeke": {
+   "explicacao": "Sua ult deixa um aliado causando dano extra.",
+   "nome": "Convergência de Zeke"
+  },
+  "coracao-congelado": {
+   "explicacao": "Armadura e reduz a velocidade de ataque de quem está perto.",
+   "nome": "Coração Congelado"
+  },
+  "couraca-do-defunto": {
+   "explicacao": "Armadura, vida e velocidade para chegar na luta.",
+   "nome": "Couraça do Defunto"
+  },
+  "cutelo-negro": {
+   "explicacao": "Cada golpe reduz a armadura do alvo: ótimo contra tanque e para o time.",
+   "nome": "Cutelo Negro"
+  },
+  "danca-da-morte": {
+   "explicacao": "Parte do dano que você recebe vira sangramento devagar, dando tempo de reagir.",
+   "nome": "Dança da Morte"
+  },
+  "dancarina-fantasma": {
+   "explicacao": "Bate mais rápido e anda mais rápido: bom para fugir e perseguir.",
+   "nome": "Dançarina Fantasma"
+  },
+  "dente-de-nashor": {
+   "explicacao": "Ataques rápidos com dano mágico extra.",
+   "nome": "Dente de Na'shor"
+  },
+  "desespero-eterno": {
+   "explicacao": "Drena vida de inimigos perto e te mantém de pé.",
+   "nome": "Desespero Eterno"
+  },
+  "eclipse": {
+   "explicacao": "Dano + escudo ao acertar o mesmo alvo duas vezes.",
+   "nome": "Eclipse"
+  },
+  "eco-de-luden": {
+   "explicacao": "Sua habilidade explode com dano extra em área.",
+   "nome": "Eco de Luden"
+  },
+  "eco-harmonico": {
+   "explicacao": "Sua cura/escudo alcança um aliado extra.",
+   "nome": "Eco Harmônico"
+  },
+  "ecos-de-helia": {
+   "explicacao": "Dano vira cura e cura vira dano: troca constante.",
+   "nome": "Ecos de Helia"
+  },
+  "egide-de-fogo-solar": {
+   "explicacao": "Queima inimigos perto de você e dá armadura e vida.",
+   "nome": "Égide de Fogo Solar"
+  },
+  "espada-do-rei-destruido": {
+   "explicacao": "Dano baseado na vida do alvo: derrete quem tem muita vida.",
+   "nome": "Espada do Rei Destruído"
+  },
+  "forca-da-natureza": {
+   "explicacao": "Defesa mágica que cresce ao receber dano mágico.",
+   "nome": "Força da Natureza"
+  },
+  "gume-do-infinito": {
+   "explicacao": "Seus acertos críticos (dano extra sorteado) ficam muito mais fortes.",
+   "nome": "Gume do Infinito"
+  },
+  "impeto-cosmico": {
+   "explicacao": "Poder mágico, vida e velocidade ao acertar habilidades.",
+   "nome": "Ímpeto Cósmico"
+  },
+  "juramento-do-cavaleiro": {
+   "explicacao": "Você absorve parte do dano do aliado protegido.",
+   "nome": "Juramento do Cavaleiro"
+  },
+  "lamina-da-furia-de-guinsoo": {
+   "explicacao": "Ataques cada vez mais rápidos com dano extra a cada golpe.",
+   "nome": "Lâmina da Fúria de Guinsoo"
+  },
+  "lamina-fantasma-de-youmuu": {
+   "explicacao": "Letalidade (ignora armadura de alvo frágil) e velocidade para caçar.",
+   "nome": "Lâmina Fantasma de Youmuu"
+  },
+  "lanca-de-shojin": {
+   "explicacao": "Suas habilidades voltam mais rápido durante a luta.",
+   "nome": "Lança de Shojin"
+  },
+  "lembrancas-de-dominik": {
+   "explicacao": "Penetração de armadura: ignora parte da defesa física inimiga.",
+   "nome": "Lembranças de Dominik"
+  },
+  "lembrete-mortal": {
+   "explicacao": "Corta a cura inimiga pela metade (Feridas Dolorosas) e penetra armadura.",
+   "nome": "Lembrete Mortal"
+  },
+  "limiar-da-noite": {
+   "explicacao": "Bloqueia a primeira habilidade inimiga que te acertaria.",
+   "nome": "Limiar da Noite"
+  },
+  "limite-da-razao": {
+   "explicacao": "Defesa mágica + velocidade de ataque e dano mágico nos ataques.",
+   "nome": "Limite da Razão"
+  },
+  "mandibula-de-malmortius": {
+   "explicacao": "Defesa contra dano mágico + escudo mágico automático.",
+   "nome": "Mandíbula de Malmortius"
+  },
+  "mascara-abissal": {
+   "explicacao": "Defesa mágica e inimigos perto sofrem mais dano mágico.",
+   "nome": "Máscara Abissal"
+  },
+  "mata-craquens": {
+   "explicacao": "A cada 3 ataques, dano extra que cresce contra alvo machucado.",
+   "nome": "Mata-Cráquens"
+  },
+  "medalhao-dos-solari-de-ferro": {
+   "explicacao": "Escudo para todo o time perto de você.",
+   "nome": "Medalhão dos Solari de Ferro"
+  },
+  "morellonomicon": {
+   "explicacao": "Corta a cura inimiga pela metade ao causar dano mágico.",
+   "nome": "Morellonomicon"
+  },
+  "orbe-infinito": {
+   "explicacao": "Crítico mágico contra alvo com vida baixa: finaliza.",
+   "nome": "Orbe Infinito"
+  },
+  "passos-de-mercurio": {
+   "explicacao": "Defesa mágica e sai mais rápido de stun/lentidão.",
+   "nome": "Passos de Mercúrio"
+  },
+  "placa-gargolitica": {
+   "explicacao": "Escudo enorme na hora do aperto, ideal para iniciar luta.",
+   "nome": "Placa Gargolítica"
+  },
+  "presa-da-serpente": {
+   "explicacao": "Reduz os escudos inimigos quando você causa dano.",
+   "nome": "Presa da Serpente"
+  },
+  "pressagio-de-randuin": {
+   "explicacao": "Armadura e vida contra críticos e atiradores.",
+   "nome": "Presságio de Randuin"
+  },
+  "rancor-de-serylda": {
+   "explicacao": "Penetração de armadura e lentidão nas habilidades.",
+   "nome": "Rancor de Serylda"
+  },
+  "redencao": {
+   "explicacao": "Área que cura aliados depois de um instante: salva a luta.",
+   "nome": "Redenção"
+  },
+  "ruptor-divino": {
+   "explicacao": "Depois de habilidade, o próximo ataque causa dano baseado na vida do alvo e te cura.",
+   "nome": "Ruptor Divino"
+  },
+  "sedenta-por-sangue": {
+   "explicacao": "Roubo de vida: parte do dano que você causa volta como vida sua.",
+   "nome": "Sedenta por Sangue"
+  },
+  "serrespada-quimiopunk": {
+   "explicacao": "Corta a cura inimiga pela metade ao causar dano físico.",
+   "nome": "Serrespada Quimiopunk"
+  },
+  "sinal-de-sterak": {
+   "explicacao": "Escudo grande quando sua vida cai: sobrevive ao foco inimigo.",
+   "nome": "Sinal de Sterak"
+  },
+  "tormento-de-liandry": {
+   "explicacao": "Queima o alvo aos poucos, baseado na vida dele: anti-tanque mágico.",
+   "nome": "Tormento de Liandry"
+  },
+  "tridente-das-oceanides": {
+   "explicacao": "Reduz escudos inimigos ao causar dano de habilidade.",
+   "nome": "Tridente das Oceânides"
+  },
+  "turibulo-ardente": {
+   "explicacao": "Curar/escudar aliado deixa os ataques dele mais rápidos e fortes.",
+   "nome": "Turíbulo Ardente"
+  },
+  "veu-da-banshee": {
+   "explicacao": "Bloqueia a primeira habilidade inimiga e dá defesa mágica.",
+   "nome": "Véu da Banshee"
+  },
+  "virtude-radiante": {
+   "explicacao": "Cura você e aliados ao usar a ult.",
+   "nome": "Virtude Radiante"
+  }
+ },
+ "patch": "7.3h",
+ "problemas": [
+  {
+   "descricao": "Inimigo com muita vida/defesa, difícil de derrubar.",
+   "explicacao": "Tanque é quem aguenta muito dano na frente do time. Contra ele, penetração (ignorar defesa) vale mais que dano bruto.",
+   "id": "muito-tank",
+   "rotulo": "Muito tanque"
+  },
+  {
+   "descricao": "Eles recuperam vida o tempo todo nas trocas.",
+   "explicacao": "Item anti-cura aplica Feridas Dolorosas: corta a cura inimiga pela metade. Um por time basta.",
+   "id": "muita-cura",
+   "rotulo": "Muita cura"
+  },
+  {
+   "descricao": "Alguém apaga você em segundos (burst).",
+   "explicacao": "Burst é dano muito rápido. Escudo, defesa ou reviver compram tempo para seu time reagir.",
+   "id": "assassino-fed",
+   "rotulo": "Assassino forte"
+  },
+  {
+   "descricao": "Magias inimigas doendo demais.",
+   "explicacao": "AP é poder de habilidade (dano mágico). Resistência mágica reduz esse dano.",
+   "id": "muito-ap",
+   "rotulo": "Muito dano mágico"
+  },
+  {
+   "descricao": "Stun, enraizamento e lentidão em cadeia.",
+   "explicacao": "CC é controle de grupo: efeitos que te travam. Tenacidade faz você sair deles mais rápido.",
+   "id": "muito-cc",
+   "rotulo": "Muito controle (CC)"
+  },
+  {
+   "descricao": "Escudos protegendo os alvos o tempo todo.",
+   "explicacao": "Escudo é vida temporária extra. Itens anti-escudo reduzem essa proteção ao causar dano.",
+   "id": "muito-escudo",
+   "rotulo": "Muito escudo"
+  }
+ ],
+ "rotas": [
+  {
+   "descricao": "Rota solo de cima",
+   "id": "barao",
+   "rotulo": "Barão"
+  },
+  {
+   "descricao": "Caça monstros e ajuda as rotas",
+   "id": "selva",
+   "rotulo": "Selva"
+  },
+  {
+   "descricao": "Rota solo do centro",
+   "id": "meio",
+   "rotulo": "Meio"
+  },
+  {
+   "descricao": "Atirador da rota de baixo",
+   "id": "dragao",
+   "rotulo": "Dragão / ADC"
+  },
+  {
+   "descricao": "Protege o atirador e o time",
+   "id": "suporte",
+   "rotulo": "Suporte"
+  }
+ ],
+ "situacionais": {
+  "assassino-fed": {
+   "fisico": {
+    "item": "danca-da-morte",
+    "justificativa": "A Dança da Morte espalha o dano recebido ao longo do tempo: o assassino não te apaga de uma vez."
+   },
+   "fisico-critico": {
+    "item": "arco-escudo-imortal",
+    "justificativa": "Você está morrendo antes de bater. O escudo do Arco-escudo compra segundos para o time reagir, sem atrasar seu crítico."
+   },
+   "magico": {
+    "item": "ampulheta-de-zhonya",
+    "justificativa": "Quando o assassino pular em você, ative a Ampulheta: invencível por instantes, ele perde o alvo e seu time chega."
+   },
+   "suporte-encantador": {
+    "item": "medalhao-dos-solari-de-ferro",
+    "justificativa": "O Medalhão dá escudo para você e o time na hora do salto do assassino."
+   },
+   "suporte-tanque": {
+    "item": "medalhao-dos-solari-de-ferro",
+    "justificativa": "Escudo em área do Medalhão protege você e o atirador do burst inicial."
+   },
+   "tanque": {
+    "item": "pressagio-de-randuin",
+    "justificativa": "Contra dano físico e crítico, o Presságio de Randuin te deixa muito mais duro de derrubar."
+   }
+  },
+  "muita-cura": {
+   "fisico": {
+    "item": "serrespada-quimiopunk",
+    "justificativa": "Você causa dano físico de perto: a Serrespada corta a cura inimiga pela metade sem você perder dano nem vida."
+   },
+   "fisico-critico": {
+    "item": "lembrete-mortal",
+    "justificativa": "A cura inimiga está decidindo as trocas. O Lembrete Mortal corta essa cura pela metade e ainda penetra armadura, então seu dano continua forte."
+   },
+   "magico": {
+    "item": "morellonomicon",
+    "justificativa": "Seu dano é mágico: o Morellonomicon corta a cura inimiga pela metade sempre que sua magia acerta."
+   },
+   "suporte-encantador": {
+    "item": "morellonomicon",
+    "justificativa": "Mesmo de suporte, seu dano mágico pode cortar a cura inimiga com o Morellonomicon. Combine com o time: um anti-cura basta."
+   },
+   "suporte-tanque": {
+    "item": "armadura-de-espinhos",
+    "justificativa": "Você absorve os ataques: a Armadura de Espinhos corta a cura de quem bate em você e te deixa mais tanque."
+   },
+   "tanque": {
+    "item": "armadura-de-espinhos",
+    "justificativa": "Você fica na frente apanhando: a Armadura de Espinhos corta a cura de quem te ataca e devolve dano."
+   }
+  },
+  "muito-ap": {
+   "fisico": {
+    "item": "limite-da-razao",
+    "justificativa": "Defesa mágica com velocidade de ataque: o Limite da Razão te protege e mantém seu dano."
+   },
+   "fisico-critico": {
+    "item": "mandibula-de-malmortius",
+    "justificativa": "Dano mágico te apagando: a Mandíbula dá defesa mágica e escudo automático, sem abandonar seu dano."
+   },
+   "magico": {
+    "item": "veu-da-banshee",
+    "justificativa": "O Véu bloqueia a primeira magia inimiga e dá defesa mágica: sobrevive ao combo inicial."
+   },
+   "suporte-encantador": {
+    "item": "bencao-de-mikael",
+    "justificativa": "A Bênção de Mikael dá defesa mágica, cura e ainda remove controle de um aliado."
+   },
+   "suporte-tanque": {
+    "item": "mascara-abissal",
+    "justificativa": "Defesa mágica barata e inimigos perto sofrem mais dano mágico do seu time."
+   },
+   "tanque": {
+    "item": "forca-da-natureza",
+    "justificativa": "A Força da Natureza é a maior defesa mágica: quanto mais magia você recebe, mais duro fica."
+   }
+  },
+  "muito-cc": {
+   "fisico": {
+    "item": "limiar-da-noite",
+    "justificativa": "O escudo de feitiço do Limiar bloqueia o primeiro controle e te deixa continuar lutando."
+   },
+   "fisico-critico": {
+    "item": "limiar-da-noite",
+    "justificativa": "Um stun em você é morte. O Limiar bloqueia a primeira habilidade que te travaria. Combine com Passos de Mercúrio."
+   },
+   "magico": {
+    "item": "veu-da-banshee",
+    "justificativa": "O Véu bloqueia a primeira habilidade de controle. Com Passos de Mercúrio, você sai rápido do resto."
+   },
+   "suporte-encantador": {
+    "item": "bencao-de-mikael",
+    "justificativa": "A Bênção de Mikael remove o controle de um aliado na hora: salva quem foi pego."
+   },
+   "suporte-tanque": {
+    "item": "medalhao-dos-solari-de-ferro",
+    "justificativa": "Depois do controle em área, o escudo do Medalhão segura o dano seguinte do time."
+   },
+   "tanque": {
+    "item": "placa-gargolitica",
+    "justificativa": "Você vai tomar o controle na frente: a Placa Gargolítica dá um escudo enorme para aguentar o foco."
+   }
+  },
+  "muito-escudo": {
+   "fisico": {
+    "item": "presa-da-serpente",
+    "justificativa": "Dano físico com anti-escudo: a Presa da Serpente derrete a proteção dos alvos."
+   },
+   "fisico-critico": {
+    "item": "presa-da-serpente",
+    "justificativa": "Os escudos anulam seu dano. A Presa da Serpente reduz escudos ao causar dano e abre caminho para finalizar."
+   },
+   "magico": {
+    "item": "tridente-das-oceanides",
+    "justificativa": "Suas magias passam a reduzir escudos inimigos com o Tridente das Oceânides."
+   },
+   "suporte-encantador": {
+    "item": "tridente-das-oceanides",
+    "justificativa": "Seu dano de habilidade reduz os escudos inimigos, ajudando seu time a finalizar."
+   },
+   "suporte-tanque": {
+    "item": "presa-da-serpente",
+    "justificativa": "Ao causar dano físico, você reduz escudos inimigos para o time finalizar. Se seu dano for mágico, use o Tridente das Oceânides."
+   },
+   "tanque": {
+    "item": "presa-da-serpente",
+    "justificativa": "Mesmo tanque, se seu dano é físico a Presa ajuda o time a furar escudos. Se for mágico, troque pelo Tridente das Oceânides."
+   }
+  },
+  "muito-tank": {
+   "fisico": {
+    "item": "cutelo-negro",
+    "justificativa": "O Cutelo Negro reduz a armadura do alvo a cada golpe: você e seu time inteiro passam a doer mais nele."
+   },
+   "fisico-critico": {
+    "item": "lembrancas-de-dominik",
+    "justificativa": "Contra muita vida e armadura, penetração vale mais que dano bruto. As Lembranças ignoram parte da armadura do tanque."
+   },
+   "magico": {
+    "item": "cajado-do-vazio",
+    "justificativa": "O tanque fez defesa mágica: o Cajado do Vazio ignora parte dela e suas magias voltam a doer."
+   },
+   "suporte-encantador": {
+    "item": "cajado-do-vazio",
+    "justificativa": "Seu papel é proteger, mas contra tanque o Cajado do Vazio faz seu dano mágico não ser ignorado. Priorize depois dos itens de suporte."
+   },
+   "suporte-tanque": {
+    "item": "desespero-eterno",
+    "justificativa": "Na linha de frente contra tanque, drenar vida com Desespero Eterno te mantém vivo e pressionando."
+   },
+   "tanque": {
+    "item": "desespero-eterno",
+    "justificativa": "Contra outro tanque, o Desespero Eterno drena a vida de quem está perto e te mantém de pé na luta longa."
+   }
+  }
+ }
+}

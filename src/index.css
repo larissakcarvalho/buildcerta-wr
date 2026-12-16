@@ -1,0 +1,251 @@
+/* BuildCerta WR — visual inspirado na estética hextech/Runeterra:
+   azul-marinho profundo, dourado envelhecido e azul-ciano hextech,
+   painéis chanfrados estilo cliente. Inspiração apenas: nenhum asset,
+   logo, ícone ou fonte oficial da Riot é usado aqui. */
+
+:root {
+  --fundo: #010a13;
+  --superficie: #0a1428;
+  --superficie-2: #0f1d33;
+  --painel: #091428;
+  --texto: #f0e6d2;
+  --texto-suave: #a09b8c;
+  --dourado: #c89b3c;
+  --dourado-claro: #c8aa6e;
+  --dourado-escuro: #785a28;
+  --hextech: #0ac8b9;
+  --hextech-escuro: #0397ab;
+  --borda: #463714;
+  --foco: #0ac8b9;
+  --fonte-display: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --chanfro: polygon(
+    12px 0, 100% 0, 100% calc(100% - 12px),
+    calc(100% - 12px) 100%, 0 100%, 0 12px
+  );
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  background:
+    radial-gradient(ellipse 90% 420px at 50% -80px, rgba(10, 200, 185, 0.14), transparent 65%),
+    radial-gradient(ellipse 70% 360px at 50% 0, rgba(200, 155, 60, 0.10), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(200, 170, 110, 0.025) 0 1px, transparent 1px 14px),
+    linear-gradient(180deg, #04101f 0, var(--fundo) 340px);
+  background-color: var(--fundo);
+  min-height: 100vh;
+}
+
+.app { max-width: 720px; margin: 0 auto; padding: 16px 16px 40px; }
+
+/* ---------- Topo ---------- */
+.topo { padding: 32px 0 10px; text-align: center; }
+.topo h1 {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 9vw, 2.9rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #f0e6d2 15%, var(--dourado-claro) 55%, var(--dourado) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.topo h1 span {
+  background: linear-gradient(180deg, #cdfaf3 10%, var(--hextech) 60%, var(--hextech-escuro) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.topo p { color: var(--texto-suave); margin: 8px auto 0; max-width: 34rem; }
+.topo::after {
+  content: "";
+  display: block;
+  width: min(420px, 80%);
+  height: 9px;
+  margin: 18px auto 0;
+  background:
+    linear-gradient(90deg, transparent, var(--dourado-escuro) 18%, var(--dourado) 50%, var(--dourado-escuro) 82%, transparent)
+      center / 100% 1px no-repeat;
+  /* losango central sobre a linha */
+  clip-path: polygon(0 44%, calc(50% - 7px) 44%, 50% 0, calc(50% + 7px) 44%, 100% 44%, 100% 56%, calc(50% + 7px) 56%, 50% 100%, calc(50% - 7px) 56%, 0 56%);
+  background-color: var(--dourado);
+}
+
+/* ---------- Painéis / seções ---------- */
+section {
+  margin-top: 26px;
+  padding: 18px 16px 20px;
+  background:
+    linear-gradient(180deg, rgba(10, 200, 185, 0.05), transparent 90px),
+    linear-gradient(180deg, var(--superficie-2), var(--painel) 70%);
+  border: 1px solid var(--borda);
+  box-shadow: inset 0 0 0 1px rgba(200, 170, 110, 0.14), 0 10px 28px rgba(0, 0, 0, 0.45);
+  clip-path: var(--chanfro);
+}
+h2 {
+  font-family: var(--fonte-display);
+  font-weight: 700;
+  font-size: 1.12rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--texto);
+  display: flex; align-items: center; gap: 12px;
+  margin: 0 0 6px;
+}
+h3 {
+  font-family: var(--fonte-display);
+  font-weight: 600;
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dourado-claro);
+  margin: 18px 0 8px;
+}
+.passo {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; flex: none;
+  font-family: var(--fonte-display);
+  font-weight: 700; font-size: 0.95rem;
+  color: var(--fundo);
+  background: linear-gradient(160deg, var(--dourado-claro), var(--dourado) 60%, var(--dourado-escuro));
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.ajuda { color: var(--texto-suave); margin: 4px 0 12px; }
+
+/* ---------- Cartões / botões ---------- */
+.grade { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.grade-compacta { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+@media (min-width: 560px) { .grade { grid-template-columns: 1fr 1fr; } }
+
+.cartao {
+  position: relative;
+  min-height: 56px; padding: 12px 34px 12px 14px; text-align: left;
+  color: var(--texto);
+  font: inherit; cursor: pointer;
+  display: flex; flex-direction: column; gap: 2px; justify-content: center;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, #0d1b30, var(--superficie)) padding-box,
+    linear-gradient(160deg, var(--dourado-escuro), #2c2410 55%, var(--dourado-escuro)) border-box;
+  clip-path: var(--chanfro);
+}
+.cartao strong { font-weight: 650; letter-spacing: 0.01em; }
+.cartao small { color: var(--texto-suave); }
+.cartao-nome {
+  align-items: center; text-align: center; font-weight: 600;
+  min-height: 48px; padding-right: 14px;
+}
+.cartao:hover {
+  background:
+    linear-gradient(180deg, #122540, #0c1a30) padding-box,
+    linear-gradient(160deg, var(--dourado), var(--dourado-escuro) 60%, var(--dourado)) border-box;
+}
+.cartao[aria-pressed="true"] {
+  background:
+    linear-gradient(180deg, rgba(10, 200, 185, 0.16), rgba(10, 200, 185, 0.05) 55%, var(--superficie-2)) padding-box,
+    linear-gradient(160deg, var(--dourado-claro), var(--dourado) 50%, var(--dourado-claro)) border-box;
+  box-shadow: inset 0 0 0 1px rgba(10, 200, 185, 0.55), inset 0 0 22px rgba(10, 200, 185, 0.14);
+}
+/* Seleção nunca é só cor: selo ✓ dourado no canto */
+.cartao[aria-pressed="true"]::after {
+  content: "✓";
+  position: absolute; top: 6px; right: 6px;
+  width: 22px; height: 22px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; font-weight: 800; color: var(--fundo);
+  background: linear-gradient(160deg, var(--dourado-claro), var(--dourado));
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+button:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px var(--foco), inset 0 0 18px rgba(10, 200, 185, 0.35);
+}
+
+/* ---------- Resultado / build ---------- */
+.resumo { font-size: 1.05rem; }
+.resumo strong { color: var(--dourado-claro); }
+.build { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; }
+.build li {
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-left: 3px solid var(--dourado-escuro);
+  background:
+    linear-gradient(180deg, #0c1a30, var(--superficie)) padding-box,
+    linear-gradient(160deg, #3a2f14, #1c1608) border-box;
+  clip-path: var(--chanfro);
+}
+.build li.situacional {
+  border-left-color: var(--hextech);
+  background:
+    linear-gradient(180deg, rgba(10, 200, 185, 0.12), var(--superficie) 70%) padding-box,
+    linear-gradient(160deg, var(--dourado), var(--dourado-escuro)) border-box;
+}
+.item-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.etapa {
+  color: var(--dourado-claro);
+  font-family: var(--fonte-display);
+  font-size: 0.8rem; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  min-width: 84px;
+}
+.selo {
+  font-size: 0.76rem; font-weight: 700; letter-spacing: 0.02em;
+  color: var(--fundo);
+  background: linear-gradient(160deg, #7ef0e2, var(--hextech) 60%, var(--hextech-escuro));
+  padding: 3px 12px;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+.justificativa { margin: 8px 0 0; color: var(--texto-suave); }
+.dicas { padding-left: 20px; color: var(--texto-suave); }
+.dicas li { margin: 6px 0; }
+.dicas li::marker { color: var(--dourado); }
+
+footer {
+  margin-top: 40px; padding-top: 16px; text-align: center;
+  border-top: 1px solid var(--borda);
+}
+footer p { color: var(--texto-suave); font-size: 0.85rem; max-width: 36rem; margin: 0 auto; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cartao { transition: box-shadow 0.15s ease, filter 0.15s ease; }
+  .cartao:hover { filter: brightness(1.08); }
+}
+
+/* ---------- Busca, filtros e grade de campeões ---------- */
+.busca { display: grid; gap: 6px; margin: 10px 0; color: var(--texto-suave); }
+.busca input {
+  min-height: 52px; padding: 12px 14px; font: inherit; color: var(--texto);
+  background: var(--superficie); border: 1px solid var(--dourado-escuro);
+  clip-path: var(--chanfro);
+}
+.busca input:focus-visible {
+  outline: none; box-shadow: inset 0 0 0 3px var(--foco);
+}
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.filtro {
+  min-height: 48px; padding: 10px 16px; font: inherit; font-weight: 650;
+  color: var(--texto); cursor: pointer;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, #0d1b30, var(--superficie)) padding-box,
+    linear-gradient(160deg, var(--dourado-escuro), #2c2410 55%, var(--dourado-escuro)) border-box;
+  clip-path: var(--chanfro);
+}
+.filtro[aria-pressed="true"] {
+  background:
+    linear-gradient(180deg, rgba(10, 200, 185, 0.18), var(--superficie-2)) padding-box,
+    linear-gradient(160deg, var(--dourado-claro), var(--dourado)) border-box;
+  box-shadow: inset 0 0 0 1px rgba(10, 200, 185, 0.55);
+}
+.filtro-iniciante { margin-top: 16px; }
+.grade-campeoes {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  max-height: 420px; overflow-y: auto; padding-right: 4px;
+}
+.cartao-campeao { min-height: 64px; }

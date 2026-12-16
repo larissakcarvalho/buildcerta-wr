@@ -1,0 +1,381 @@
+#!/usr/bin/env python3
+"""Gera src/data/patch-7.3h.json — todos os campeões/rotas do Wild Rift.
+
+Lista de campeões e rotas: WildRift Alpha (patch 7.3h, 144 campeões),
+conferida em 2026-12-16. Builds núcleo por arquétipo/classe (não por
+campeão, salvo a pool ADC da Larissa) — tudo marcado "a validar" no
+cliente do jogo. Rode: python3 scripts/gerar-dados.py
+"""
+import json, re, unicodedata
+from pathlib import Path
+
+# nome | rotas (B=Barão J=Selva M=Meio D=Dragão S=Suporte) | arquétipo | dano | traços
+# traços: cura, escudo, cc, tanque, explosao, poke
+C = """
+Aatrox|BJ|lutador-ad|fisico|cura
+Ahri|MS|mago-explosao|magico|cc,explosao
+Akali|MB|assassino-ap|magico|explosao
+Akshan|MJ|atirador|fisico|explosao
+Alistar|SM|suporte-tanque|magico|cc,tanque,cura
+Ambessa|BJ|lutador-ad|fisico|escudo,cc
+Amumu|J|tanque|magico|cc,tanque
+Annie|M|mago-explosao|magico|cc,explosao
+Ashe|DSB|atirador|fisico|cc,poke
+Aurelion Sol|M|mago-continuo|magico|poke
+Aurora|BMJ|mago-explosao|magico|explosao,cc
+Bard|S|suporte-encantador|magico|cc,cura
+Blitzcrank|S|suporte-tanque|magico|cc,tanque,escudo
+Brand|MSJ|mago-continuo|magico|poke,cc
+Braum|S|suporte-tanque|fisico|cc,tanque,escudo
+Caitlyn|D|atirador|fisico|poke,cc
+Camille|BJ|lutador-ad|fisico|cc,escudo
+Cho'Gath|BJ|tanque|magico|cc,tanque,cura
+Corki|DMJB|atirador|misto|poke
+Darius|BJ|lutador-ad|fisico|cura
+Diana|MJ|lutador-ap|magico|escudo,explosao
+Dr. Mundo|BJ|tanque|fisico|cura,tanque
+Draven|D|atirador|fisico|explosao
+Ekko|MJ|assassino-ap|magico|explosao,cc,escudo
+Evelynn|J|assassino-ap|magico|explosao,cc
+Ezreal|DJ|atirador|fisico|poke
+Fiddlesticks|JS|mago-continuo|magico|cc,cura
+Fiora|B|lutador-ad|fisico|cura
+Fizz|MJ|assassino-ap|magico|explosao
+Galio|MSJ|tanque|magico|cc,tanque,escudo
+Garen|B|lutador-ad|fisico|cura,tanque
+Gnar|BJ|lutador-ad|fisico|cc,tanque
+Gragas|JBMS|lutador-ap|magico|cc,cura
+Graves|J|atirador|fisico|explosao
+Gwen|BJ|lutador-ap|magico|cura,escudo
+Hecarim|J|lutador-ad|fisico|cura,cc
+Heimerdinger|M|mago-continuo|magico|poke,cc
+Hwei|MS|mago-continuo|magico|poke,cc,escudo
+Irelia|MBJ|lutador-ad|fisico|cura,cc
+Janna|S|suporte-encantador|magico|escudo,cc,cura
+Jarvan IV|JBS|lutador-ad|fisico|cc,escudo
+Jax|JB|lutador-ad|fisico|cc
+Jayce|BMJ|lutador-ad|fisico|poke,explosao
+Jhin|D|atirador|fisico|poke,cc
+Jinx|D|atirador|fisico|poke
+K'Sante|B|tanque|fisico|cc,tanque,escudo
+Kai'Sa|D|atirador|misto|explosao,escudo
+Kalista|DB|atirador|fisico|
+Karma|SM|suporte-encantador|magico|escudo,poke,cc
+Kassadin|MJ|assassino-ap|magico|explosao,escudo
+Katarina|M|assassino-ap|magico|explosao,cura
+Kayle|BMJS|atirador|misto|cura
+Kayn|J|assassino-ad|fisico|cura
+Kennen|BMDJ|mago-explosao|magico|cc,explosao
+Kha'Zix|J|assassino-ad|fisico|explosao,cura
+Kindred|J|atirador|fisico|cura
+Kog'Maw|D|atirador|misto|poke
+Lee Sin|J|lutador-ad|fisico|escudo,cc
+Leona|S|suporte-tanque|magico|cc,tanque
+Lillia|JB|mago-continuo|magico|cc,poke,cura
+Lissandra|M|mago-explosao|magico|cc,explosao
+Lucian|DJ|atirador|fisico|explosao
+Lulu|S|suporte-encantador|magico|escudo,cc
+Lux|SM|mago-explosao|magico|cc,escudo,poke
+Malphite|SBJ|tanque|magico|cc,tanque,escudo
+Maokai|JBS|tanque|magico|cc,tanque,cura
+Master Yi|J|lutador-ad|fisico|cura
+Mel|M|mago-continuo|magico|poke,escudo
+Milio|S|suporte-encantador|magico|escudo,cura
+Miss Fortune|D|atirador|fisico|poke
+Mordekaiser|BJ|lutador-ap|magico|escudo,cura
+Morgana|SMJ|mago-continuo|magico|cc,escudo
+Nami|S|suporte-encantador|magico|cura,cc
+Nasus|BMJ|lutador-ad|fisico|cura
+Nautilus|SBJ|suporte-tanque|magico|cc,tanque,escudo
+Nidalee|JBS|mago-explosao|magico|poke,cura,explosao
+Nilah|DJ|atirador|fisico|escudo,cura
+Nocturne|J|assassino-ad|fisico|cc,escudo
+Norra|M|mago-explosao|magico|poke,cc
+Nunu & Willump|J|tanque|magico|cc,tanque,cura,escudo
+Olaf|JB|lutador-ad|fisico|cura,escudo
+Orianna|MS|mago-continuo|magico|cc,escudo,poke
+Ornn|BS|tanque|magico|cc,tanque,escudo
+Pantheon|BJS|lutador-ad|fisico|cc,explosao
+Poppy|BJ|tanque|fisico|cc,tanque,escudo
+Pyke|SM|assassino-ad|fisico|cc,explosao,cura
+Rakan|S|suporte-encantador|magico|cc,escudo,cura
+Rammus|J|tanque|magico|cc,tanque
+Rek'Sai|J|lutador-ad|fisico|cura,cc
+Rell|S|suporte-tanque|magico|cc,tanque,escudo
+Renekton|BJ|lutador-ad|fisico|cura,cc
+Rengar|JB|assassino-ad|fisico|explosao,cura
+Riven|BJ|lutador-ad|fisico|escudo,cc
+Rumble|BMJ|mago-continuo|magico|poke,escudo
+Ryze|MBJ|mago-continuo|magico|cc,escudo
+Samira|D|atirador|fisico|explosao
+Senna|DS|atirador|fisico|cura,cc,escudo
+Seraphine|SM|suporte-encantador|magico|escudo,cura,cc
+Sett|BS|lutador-ad|fisico|escudo,cc,cura
+Shen|BJ|tanque|fisico|cc,tanque,escudo
+Shyvana|J|lutador-ap|magico|escudo
+Singed|BJSM|tanque|magico|cc,cura
+Sion|B|tanque|fisico|cc,tanque,escudo
+Sivir|D|atirador|fisico|escudo
+Skarner|BJS|tanque|fisico|cc,tanque,escudo
+Smolder|D|atirador|fisico|poke
+Sona|S|suporte-encantador|magico|cura,escudo,cc
+Soraka|S|suporte-encantador|magico|cura,cc
+Swain|MSB|mago-continuo|magico|cura,cc
+Sylas|MJB|lutador-ap|magico|cura,cc,escudo
+Syndra|MS|mago-explosao|magico|cc,explosao
+Taliyah|MJS|mago-continuo|magico|cc,poke
+Talon|MJ|assassino-ad|fisico|explosao
+Teemo|BM|mago-continuo|magico|poke,cc
+Thresh|S|suporte-tanque|magico|cc,escudo
+Tristana|DJ|atirador|fisico|explosao
+Tryndamere|JB|lutador-ad|fisico|cura
+Twisted Fate|MJ|mago-explosao|magico|cc,poke
+Twitch|DJ|atirador|fisico|explosao
+Urgot|BJ|lutador-ad|fisico|escudo,cc
+Varus|D|atirador|fisico|poke,cc
+Vayne|DBJ|atirador|fisico|cc
+Veigar|MS|mago-explosao|magico|cc,explosao
+Vel'Koz|MS|mago-continuo|magico|poke,cc
+Vex|M|mago-explosao|magico|cc,explosao,escudo
+Vi|J|lutador-ad|fisico|cc,escudo
+Viego|JB|lutador-ad|fisico|cura,cc
+Viktor|M|mago-continuo|magico|poke,cc,escudo
+Vladimir|MB|mago-continuo|magico|cura
+Volibear|BJ|lutador-ad|fisico|cura,cc,escudo
+Warwick|JB|lutador-ad|fisico|cura,cc
+Wukong|JBS|lutador-ad|fisico|cc
+Xayah|D|atirador|fisico|cc
+Xin Zhao|J|lutador-ad|fisico|cura,cc
+Yasuo|MB|lutador-ad|fisico|escudo,cc
+Yone|MBJ|lutador-ad|fisico|cc,escudo
+Yunara|D|atirador|fisico|
+Yuumi|S|suporte-encantador|magico|cura,escudo
+Zed|MJ|assassino-ad|fisico|explosao
+Zeri|D|atirador|fisico|escudo
+Ziggs|M|mago-explosao|magico|poke,cc
+Zilean|S|suporte-encantador|magico|cc
+Zoe|M|mago-explosao|magico|poke,cc,explosao
+Zyra|SMJ|mago-continuo|magico|cc,poke
+"""
+
+ROTAS = {"B": "barao", "J": "selva", "M": "meio", "D": "dragao", "S": "suporte"}
+
+def slug(nome):
+    s = unicodedata.normalize("NFKD", nome).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+# nome do item -> explicação simples (iniciante)
+ITENS = {
+ "colhedor-de-essencia": ("Colhedor de Essência", "Crítico e mana: você usa habilidades sem ficar sem energia."),
+ "canhao-fumegante": ("Canhão Fumegante", "Alcance extra de vez em quando: bate de mais longe, mais seguro."),
+ "gume-do-infinito": ("Gume do Infinito", "Seus acertos críticos (dano extra sorteado) ficam muito mais fortes."),
+ "dancarina-fantasma": ("Dançarina Fantasma", "Bate mais rápido e anda mais rápido: bom para fugir e perseguir."),
+ "sedenta-por-sangue": ("Sedenta por Sangue", "Roubo de vida: parte do dano que você causa volta como vida sua."),
+ "espada-do-rei-destruido": ("Espada do Rei Destruído", "Dano baseado na vida do alvo: derrete quem tem muita vida."),
+ "lembrancas-de-dominik": ("Lembranças de Dominik", "Penetração de armadura: ignora parte da defesa física inimiga."),
+ "lembrete-mortal": ("Lembrete Mortal", "Corta a cura inimiga pela metade (Feridas Dolorosas) e penetra armadura."),
+ "mata-craquens": ("Mata-Cráquens", "A cada 3 ataques, dano extra que cresce contra alvo machucado."),
+ "arco-escudo-imortal": ("Arco-escudo Imortal", "Quando sua vida cai, ganha um escudo que pode te salvar."),
+ "anjo-guardiao": ("Anjo Guardião", "Você revive uma vez depois de morrer."),
+ "mandibula-de-malmortius": ("Mandíbula de Malmortius", "Defesa contra dano mágico + escudo mágico automático."),
+ "limiar-da-noite": ("Limiar da Noite", "Bloqueia a primeira habilidade inimiga que te acertaria."),
+ "presa-da-serpente": ("Presa da Serpente", "Reduz os escudos inimigos quando você causa dano."),
+ "danca-da-morte": ("Dança da Morte", "Parte do dano que você recebe vira sangramento devagar, dando tempo de reagir."),
+ "lamina-fantasma-de-youmuu": ("Lâmina Fantasma de Youmuu", "Letalidade (ignora armadura de alvo frágil) e velocidade para caçar."),
+ "eclipse": ("Eclipse", "Dano + escudo ao acertar o mesmo alvo duas vezes."),
+ "rancor-de-serylda": ("Rancor de Serylda", "Penetração de armadura e lentidão nas habilidades."),
+ "cutelo-negro": ("Cutelo Negro", "Cada golpe reduz a armadura do alvo: ótimo contra tanque e para o time."),
+ "ruptor-divino": ("Ruptor Divino", "Depois de habilidade, o próximo ataque causa dano baseado na vida do alvo e te cura."),
+ "lanca-de-shojin": ("Lança de Shojin", "Suas habilidades voltam mais rápido durante a luta."),
+ "sinal-de-sterak": ("Sinal de Sterak", "Escudo grande quando sua vida cai: sobrevive ao foco inimigo."),
+ "lamina-da-furia-de-guinsoo": ("Lâmina da Fúria de Guinsoo", "Ataques cada vez mais rápidos com dano extra a cada golpe."),
+ "limite-da-razao": ("Limite da Razão", "Defesa mágica + velocidade de ataque e dano mágico nos ataques."),
+ "serrespada-quimiopunk": ("Serrespada Quimiopunk", "Corta a cura inimiga pela metade ao causar dano físico."),
+ "eco-de-luden": ("Eco de Luden", "Sua habilidade explode com dano extra em área."),
+ "capuz-da-morte-de-rabadon": ("Capuz da Morte de Rabadon", "Aumenta todo o seu poder mágico de uma vez."),
+ "cajado-do-vazio": ("Cajado do Vazio", "Penetração mágica: ignora parte da defesa mágica inimiga."),
+ "morellonomicon": ("Morellonomicon", "Corta a cura inimiga pela metade ao causar dano mágico."),
+ "tormento-de-liandry": ("Tormento de Liandry", "Queima o alvo aos poucos, baseado na vida dele: anti-tanque mágico."),
+ "ampulheta-de-zhonya": ("Ampulheta de Zhonya", "Você fica invencível e parado por instantes: escapa do foco."),
+ "veu-da-banshee": ("Véu da Banshee", "Bloqueia a primeira habilidade inimiga e dá defesa mágica."),
+ "impeto-cosmico": ("Ímpeto Cósmico", "Poder mágico, vida e velocidade ao acertar habilidades."),
+ "cajado-do-arcanjo": ("Cajado do Arcanjo", "Transforma mana em poder e escudo: margem de erro maior."),
+ "orbe-infinito": ("Orbe Infinito", "Crítico mágico contra alvo com vida baixa: finaliza."),
+ "apice-da-tempestade": ("Ápice da Tempestade", "Explosão de dano mágico cedo, para apagar alvo frágil."),
+ "tridente-das-oceanides": ("Tridente das Oceânides", "Reduz escudos inimigos ao causar dano de habilidade."),
+ "dente-de-nashor": ("Dente de Na'shor", "Ataques rápidos com dano mágico extra."),
+ "egide-de-fogo-solar": ("Égide de Fogo Solar", "Queima inimigos perto de você e dá armadura e vida."),
+ "coracao-congelado": ("Coração Congelado", "Armadura e reduz a velocidade de ataque de quem está perto."),
+ "pressagio-de-randuin": ("Presságio de Randuin", "Armadura e vida contra críticos e atiradores."),
+ "couraca-do-defunto": ("Couraça do Defunto", "Armadura, vida e velocidade para chegar na luta."),
+ "forca-da-natureza": ("Força da Natureza", "Defesa mágica que cresce ao receber dano mágico."),
+ "armadura-de-espinhos": ("Armadura de Espinhos", "Devolve dano a quem te ataca e corta a cura dele."),
+ "armadura-de-warmog": ("Armadura de Warmog", "Muita vida e regeneração fora de combate."),
+ "placa-gargolitica": ("Placa Gargolítica", "Escudo enorme na hora do aperto, ideal para iniciar luta."),
+ "mascara-abissal": ("Máscara Abissal", "Defesa mágica e inimigos perto sofrem mais dano mágico."),
+ "desespero-eterno": ("Desespero Eterno", "Drena vida de inimigos perto e te mantém de pé."),
+ "virtude-radiante": ("Virtude Radiante", "Cura você e aliados ao usar a ult."),
+ "eco-harmonico": ("Eco Harmônico", "Sua cura/escudo alcança um aliado extra."),
+ "turibulo-ardente": ("Turíbulo Ardente", "Curar/escudar aliado deixa os ataques dele mais rápidos e fortes."),
+ "cajado-aquafluxo": ("Cajado Aquafluxo", "Curar/escudar aliado dá poder mágico para vocês dois."),
+ "redencao": ("Redenção", "Área que cura aliados depois de um instante: salva a luta."),
+ "bencao-de-mikael": ("Bênção de Mikael", "Remove controle de grupo (stun, enraizamento) de um aliado e cura."),
+ "ecos-de-helia": ("Ecos de Helia", "Dano vira cura e cura vira dano: troca constante."),
+ "medalhao-dos-solari-de-ferro": ("Medalhão dos Solari de Ferro", "Escudo para todo o time perto de você."),
+ "convergencia-de-zeke": ("Convergência de Zeke", "Sua ult deixa um aliado causando dano extra."),
+ "juramento-do-cavaleiro": ("Juramento do Cavaleiro", "Você absorve parte do dano do aliado protegido."),
+ "botas-de-agilidade": ("Botas de Agilidade", "Anda e bate mais rápido."),
+ "passos-de-mercurio": ("Passos de Mercúrio", "Defesa mágica e sai mais rápido de stun/lentidão."),
+ "botas-galvanizadas": ("Botas Galvanizadas", "Armadura contra dano físico e ataques básicos."),
+ "botas-ionianas-da-lucidez": ("Botas Ionianas da Lucidez", "Habilidades voltam mais rápido."),
+ "botas-do-feiticeiro": ("Botas do Feiticeiro", "Penetração mágica: suas magias doem mais."),
+ "botas-da-rapidez": ("Botas da Rapidez", "Anda muito mais rápido pelo mapa."),
+}
+
+# arquétipo -> (rótulo simples, grupo situacional, botas, núcleo 5 itens)
+ARQUETIPOS = {
+ "atirador": ("Atirador (dano de longe)", "fisico-critico", "botas-de-agilidade",
+   ["colhedor-de-essencia","canhao-fumegante","gume-do-infinito","dancarina-fantasma","sedenta-por-sangue"]),
+ "assassino-ad": ("Assassino físico (apaga alvo frágil)", "fisico", "botas-ionianas-da-lucidez",
+   ["lamina-fantasma-de-youmuu","eclipse","limiar-da-noite","rancor-de-serylda","anjo-guardiao"]),
+ "lutador-ad": ("Lutador físico (dano + resistência)", "fisico", "botas-galvanizadas",
+   ["cutelo-negro","ruptor-divino","danca-da-morte","sinal-de-sterak","anjo-guardiao"]),
+ "mago-explosao": ("Mago de explosão (dano rápido)", "magico", "botas-do-feiticeiro",
+   ["eco-de-luden","apice-da-tempestade","capuz-da-morte-de-rabadon","orbe-infinito","cajado-do-vazio"]),
+ "mago-continuo": ("Mago de dano contínuo", "magico", "botas-do-feiticeiro",
+   ["eco-de-luden","tormento-de-liandry","capuz-da-morte-de-rabadon","impeto-cosmico","cajado-do-vazio"]),
+ "assassino-ap": ("Assassino mágico", "magico", "botas-do-feiticeiro",
+   ["apice-da-tempestade","eco-de-luden","capuz-da-morte-de-rabadon","ampulheta-de-zhonya","cajado-do-vazio"]),
+ "lutador-ap": ("Lutador mágico (dano + resistência)", "magico", "botas-ionianas-da-lucidez",
+   ["tormento-de-liandry","impeto-cosmico","ampulheta-de-zhonya","capuz-da-morte-de-rabadon","cajado-do-vazio"]),
+ "tanque": ("Tanque (linha de frente)", "tanque", "botas-galvanizadas",
+   ["egide-de-fogo-solar","couraca-do-defunto","forca-da-natureza","armadura-de-warmog","placa-gargolitica"]),
+ "suporte-encantador": ("Suporte encantador (cura e escudo)", "suporte-encantador", "botas-ionianas-da-lucidez",
+   ["eco-harmonico","turibulo-ardente","cajado-aquafluxo","redencao","bencao-de-mikael"]),
+ "suporte-tanque": ("Suporte tanque (protege e inicia)", "suporte-tanque", "botas-galvanizadas",
+   ["medalhao-dos-solari-de-ferro","convergencia-de-zeke","juramento-do-cavaleiro","couraca-do-defunto","forca-da-natureza"]),
+}
+
+# núcleos específicos já validados na Fase 1 (pool da Larissa)
+NUCLEOS_ESPECIFICOS = {
+ "sivir": ["colhedor-de-essencia","canhao-fumegante","gume-do-infinito","dancarina-fantasma","sedenta-por-sangue"],
+ "jinx": ["canhao-fumegante","gume-do-infinito","dancarina-fantasma","sedenta-por-sangue","lembrancas-de-dominik"],
+ "varus": ["espada-do-rei-destruido","canhao-fumegante","gume-do-infinito","lembrancas-de-dominik","sedenta-por-sangue"],
+ "miss-fortune": ["colhedor-de-essencia","canhao-fumegante","gume-do-infinito","lembrancas-de-dominik","sedenta-por-sangue"],
+ "samira": ["sedenta-por-sangue","gume-do-infinito","dancarina-fantasma","lembrancas-de-dominik","anjo-guardiao"],
+}
+BOTAS_ESPECIFICAS = {"samira": "botas-galvanizadas"}
+
+PROBLEMAS = [
+ {"id":"muito-tank","rotulo":"Muito tanque","descricao":"Inimigo com muita vida/defesa, difícil de derrubar.","explicacao":"Tanque é quem aguenta muito dano na frente do time. Contra ele, penetração (ignorar defesa) vale mais que dano bruto."},
+ {"id":"muita-cura","rotulo":"Muita cura","descricao":"Eles recuperam vida o tempo todo nas trocas.","explicacao":"Item anti-cura aplica Feridas Dolorosas: corta a cura inimiga pela metade. Um por time basta."},
+ {"id":"assassino-fed","rotulo":"Assassino forte","descricao":"Alguém apaga você em segundos (burst).","explicacao":"Burst é dano muito rápido. Escudo, defesa ou reviver compram tempo para seu time reagir."},
+ {"id":"muito-ap","rotulo":"Muito dano mágico","descricao":"Magias inimigas doendo demais.","explicacao":"AP é poder de habilidade (dano mágico). Resistência mágica reduz esse dano."},
+ {"id":"muito-cc","rotulo":"Muito controle (CC)","descricao":"Stun, enraizamento e lentidão em cadeia.","explicacao":"CC é controle de grupo: efeitos que te travam. Tenacidade faz você sair deles mais rápido."},
+ {"id":"muito-escudo","rotulo":"Muito escudo","descricao":"Escudos protegendo os alvos o tempo todo.","explicacao":"Escudo é vida temporária extra. Itens anti-escudo reduzem essa proteção ao causar dano."},
+]
+
+# problema -> grupo -> (item, justificativa simples)
+SITUACIONAIS = {
+ "muita-cura": {
+  "fisico-critico": ("lembrete-mortal","A cura inimiga está decidindo as trocas. O Lembrete Mortal corta essa cura pela metade e ainda penetra armadura, então seu dano continua forte."),
+  "fisico": ("serrespada-quimiopunk","Você causa dano físico de perto: a Serrespada corta a cura inimiga pela metade sem você perder dano nem vida."),
+  "magico": ("morellonomicon","Seu dano é mágico: o Morellonomicon corta a cura inimiga pela metade sempre que sua magia acerta."),
+  "tanque": ("armadura-de-espinhos","Você fica na frente apanhando: a Armadura de Espinhos corta a cura de quem te ataca e devolve dano."),
+  "suporte-encantador": ("morellonomicon","Mesmo de suporte, seu dano mágico pode cortar a cura inimiga com o Morellonomicon. Combine com o time: um anti-cura basta."),
+  "suporte-tanque": ("armadura-de-espinhos","Você absorve os ataques: a Armadura de Espinhos corta a cura de quem bate em você e te deixa mais tanque."),
+ },
+ "muito-tank": {
+  "fisico-critico": ("lembrancas-de-dominik","Contra muita vida e armadura, penetração vale mais que dano bruto. As Lembranças ignoram parte da armadura do tanque."),
+  "fisico": ("cutelo-negro","O Cutelo Negro reduz a armadura do alvo a cada golpe: você e seu time inteiro passam a doer mais nele."),
+  "magico": ("cajado-do-vazio","O tanque fez defesa mágica: o Cajado do Vazio ignora parte dela e suas magias voltam a doer."),
+  "tanque": ("desespero-eterno","Contra outro tanque, o Desespero Eterno drena a vida de quem está perto e te mantém de pé na luta longa."),
+  "suporte-encantador": ("cajado-do-vazio","Seu papel é proteger, mas contra tanque o Cajado do Vazio faz seu dano mágico não ser ignorado. Priorize depois dos itens de suporte."),
+  "suporte-tanque": ("desespero-eterno","Na linha de frente contra tanque, drenar vida com Desespero Eterno te mantém vivo e pressionando."),
+ },
+ "assassino-fed": {
+  "fisico-critico": ("arco-escudo-imortal","Você está morrendo antes de bater. O escudo do Arco-escudo compra segundos para o time reagir, sem atrasar seu crítico."),
+  "fisico": ("danca-da-morte","A Dança da Morte espalha o dano recebido ao longo do tempo: o assassino não te apaga de uma vez."),
+  "magico": ("ampulheta-de-zhonya","Quando o assassino pular em você, ative a Ampulheta: invencível por instantes, ele perde o alvo e seu time chega."),
+  "tanque": ("pressagio-de-randuin","Contra dano físico e crítico, o Presságio de Randuin te deixa muito mais duro de derrubar."),
+  "suporte-encantador": ("medalhao-dos-solari-de-ferro","O Medalhão dá escudo para você e o time na hora do salto do assassino."),
+  "suporte-tanque": ("medalhao-dos-solari-de-ferro","Escudo em área do Medalhão protege você e o atirador do burst inicial."),
+ },
+ "muito-ap": {
+  "fisico-critico": ("mandibula-de-malmortius","Dano mágico te apagando: a Mandíbula dá defesa mágica e escudo automático, sem abandonar seu dano."),
+  "fisico": ("limite-da-razao","Defesa mágica com velocidade de ataque: o Limite da Razão te protege e mantém seu dano."),
+  "magico": ("veu-da-banshee","O Véu bloqueia a primeira magia inimiga e dá defesa mágica: sobrevive ao combo inicial."),
+  "tanque": ("forca-da-natureza","A Força da Natureza é a maior defesa mágica: quanto mais magia você recebe, mais duro fica."),
+  "suporte-encantador": ("bencao-de-mikael","A Bênção de Mikael dá defesa mágica, cura e ainda remove controle de um aliado."),
+  "suporte-tanque": ("mascara-abissal","Defesa mágica barata e inimigos perto sofrem mais dano mágico do seu time."),
+ },
+ "muito-cc": {
+  "fisico-critico": ("limiar-da-noite","Um stun em você é morte. O Limiar bloqueia a primeira habilidade que te travaria. Combine com Passos de Mercúrio."),
+  "fisico": ("limiar-da-noite","O escudo de feitiço do Limiar bloqueia o primeiro controle e te deixa continuar lutando."),
+  "magico": ("veu-da-banshee","O Véu bloqueia a primeira habilidade de controle. Com Passos de Mercúrio, você sai rápido do resto."),
+  "tanque": ("placa-gargolitica","Você vai tomar o controle na frente: a Placa Gargolítica dá um escudo enorme para aguentar o foco."),
+  "suporte-encantador": ("bencao-de-mikael","A Bênção de Mikael remove o controle de um aliado na hora: salva quem foi pego."),
+  "suporte-tanque": ("medalhao-dos-solari-de-ferro","Depois do controle em área, o escudo do Medalhão segura o dano seguinte do time."),
+ },
+ "muito-escudo": {
+  "fisico-critico": ("presa-da-serpente","Os escudos anulam seu dano. A Presa da Serpente reduz escudos ao causar dano e abre caminho para finalizar."),
+  "fisico": ("presa-da-serpente","Dano físico com anti-escudo: a Presa da Serpente derrete a proteção dos alvos."),
+  "magico": ("tridente-das-oceanides","Suas magias passam a reduzir escudos inimigos com o Tridente das Oceânides."),
+  "tanque": ("presa-da-serpente","Mesmo tanque, se seu dano é físico a Presa ajuda o time a furar escudos. Se for mágico, troque pelo Tridente das Oceânides."),
+  "suporte-encantador": ("tridente-das-oceanides","Seu dano de habilidade reduz os escudos inimigos, ajudando seu time a finalizar."),
+  "suporte-tanque": ("presa-da-serpente","Ao causar dano físico, você reduz escudos inimigos para o time finalizar. Se seu dano for mágico, use o Tridente das Oceânides."),
+ },
+}
+
+BOTAS_POR_PROBLEMA = {
+ "muito-cc": ("passos-de-mercurio","Passos de Mercúrio: você sai mais rápido de stun e lentidão."),
+ "muito-ap": ("passos-de-mercurio","Passos de Mercúrio: defesa mágica extra contra as magias."),
+ "assassino-fed": ("botas-galvanizadas","Botas Galvanizadas: armadura contra o dano físico do assassino."),
+}
+
+campeoes = []
+for linha in C.strip().splitlines():
+    nome, rotas, arquetipo, dano, tracos = linha.split("|")
+    cid = slug(nome)
+    rotulo, grupo, botas, nucleo = ARQUETIPOS[arquetipo]
+    campeoes.append({
+        "id": cid, "nome": nome,
+        "rotas": [ROTAS[r] for r in rotas],
+        "arquetipo": arquetipo, "arquetipoRotulo": rotulo, "grupo": grupo,
+        "dano": dano,
+        "tracos": [t for t in tracos.split(",") if t],
+        "buildNucleo": NUCLEOS_ESPECIFICOS.get(cid, nucleo),
+        "buildOrigem": "especifica" if cid in NUCLEOS_ESPECIFICOS else "arquetipo",
+        "botasPadrao": BOTAS_ESPECIFICAS.get(cid, botas),
+    })
+
+dados = {
+ "patch": "7.3h", "atualizadoEm": "2026-12-16",
+ "aviso": "Builds núcleo por arquétipo/classe (salvo pool ADC específica) — a validar pela Larissa e pela namorada jogando, no cliente do jogo.",
+ "fontes": [
+   "https://www.wildriftalpha.com/champions",
+   "https://gamgem.com/wild-rift/champions",
+   "https://www.wildriftmeta.com/pt-br/items/",
+   "https://wildriftcore.com/pt-br/items/",
+ ],
+ "rotas": [
+   {"id":"barao","rotulo":"Barão","descricao":"Rota solo de cima"},
+   {"id":"selva","rotulo":"Selva","descricao":"Caça monstros e ajuda as rotas"},
+   {"id":"meio","rotulo":"Meio","descricao":"Rota solo do centro"},
+   {"id":"dragao","rotulo":"Dragão / ADC","descricao":"Atirador da rota de baixo"},
+   {"id":"suporte","rotulo":"Suporte","descricao":"Protege o atirador e o time"},
+ ],
+ "problemas": PROBLEMAS,
+ "arquetipos": {k: {"rotulo": v[0], "grupo": v[1]} for k, v in ARQUETIPOS.items()},
+ "itens": {k: {"nome": v[0], "explicacao": v[1]} for k, v in ITENS.items()},
+ "situacionais": {p: {g: {"item": i, "justificativa": j} for g, (i, j) in grupos.items()}
+                  for p, grupos in SITUACIONAIS.items()},
+ "botasPorProblema": {p: {"item": i, "motivo": m} for p, (i, m) in BOTAS_POR_PROBLEMA.items()},
+ "campeoes": campeoes,
+}
+
+destino = Path(__file__).resolve().parent.parent / "src/data/patch-7.3h.json"
+destino.write_text(json.dumps(dados, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
+from collections import Counter
+print(len(campeoes), "campeões;", Counter(r for c in campeoes for r in c["rotas"]))
+print(Counter(c["arquetipo"] for c in campeoes))
