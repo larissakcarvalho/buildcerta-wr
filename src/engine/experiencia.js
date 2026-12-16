@@ -1,6 +1,6 @@
 // Melhorias de experiência do BuildCerta WR — lógica pura e testável:
 // apelidos de campeões, ordenação por recentes/favoritos, glossário,
-// frases prontas, temporizadores de objetivos e progresso de compra.
+// frases prontas e progresso de compra.
 
 export const normalizarTexto = (texto) =>
   String(texto ?? "")
@@ -330,40 +330,6 @@ export const FRASES_CHAT = [
   { id: "visao", categoria: "Objetivo", texto: "Coloca visão no rio antes do objetivo, por favor." },
 ];
 
-// Temporizadores de objetivos. As fontes recentes divergem (guias antigos
-// citam Dragão 4:00/Barão 10:00; referências de 2026 citam 6:00/11:00),
-// então os tempos são editáveis e a interface avisa para conferir no jogo.
-export const OBJETIVOS = [
-  {
-    id: "dragao",
-    rotulo: "Dragão",
-    primeiroSegundos: 6 * 60,
-    respawnSegundos: 4 * 60 + 30,
-    dica: "Chegue 30s antes, com a rota do Dragão empurrada e visão no rio.",
-  },
-  {
-    id: "arauto",
-    rotulo: "Arauto",
-    primeiroSegundos: 6 * 60,
-    respawnSegundos: null,
-    dica: "Aparece no fosso do Barão; solte perto de uma torre para derrubar rápido.",
-  },
-  {
-    id: "barao",
-    rotulo: "Barão",
-    primeiroSegundos: 11 * 60,
-    respawnSegundos: 3 * 60 + 30,
-    dica: "Só comece com o time junto, visão ao redor e rota lateral empurrada.",
-  },
-];
-
-export function formatarTempo(segundos) {
-  const total = Math.max(0, Math.round(segundos));
-  const m = Math.floor(total / 60);
-  const s = total % 60;
-  return `${m}:${String(s).padStart(2, "0")}`;
-}
-
 // Progresso da compra: itens marcados como comprados, próximo da ordem.
 export function progressoCompra(ordemCompra, compradosIds = []) {
   const comprados = new Set(compradosIds);
@@ -400,8 +366,8 @@ export function exemploDoItem(passo, { campeao, oponente, aliados = [], inimigos
       };
       return exemplos[problema] ?? "";
     }
-    if (situacional.origem === "composicao" && inimigos.length > 1) {
-      return `Exemplo: numa luta com ${inimigos.map((i) => i.nome).join(", ")} juntos, ${passo.nome} responde ao problema que o time inteiro traz — não só ao da sua rota.`;
+    if (situacional.origem === "composicao" && inimigos.length > 0) {
+      return `Exemplo: numa luta com ${inimigos.map((i) => i.nome).join(", ")} juntos, ${passo.nome} responde ao problema que o time inimigo traz para a luta.`;
     }
     if (situacional.origem === "equipe" && aliados.length > 0) {
       return `Exemplo: seu time (${[campeao?.nome, ...aliados.map((a) => a.nome)].filter(Boolean).join(", ")}) causa dano de um tipo só — ${passo.nome} impede o inimigo de anular vocês com uma defesa só.`;

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import dados from "./data/patch-7.3h.json";
 import icones from "./data/icones.json";
-import { recomendar, planejarCompra, MODOS_JOGO } from "./engine/recommend.js";
+import { recomendar, planejarCompra, MODOS_JOGO, passosDoModo } from "./engine/recommend.js";
 import {
   buscarCampeoes, ordenarPorUso, registrarUso, GLOSSARIO, FRASES_CHAT,
-  OBJETIVOS, formatarTempo, progressoCompra, exemploDoItem,
+  progressoCompra, exemploDoItem,
 } from "./engine/experiencia.js";
 
 const formatarOuro = (valor) => `${valor.toLocaleString("pt-BR")} de ouro`;
@@ -43,14 +43,16 @@ const IconeCampeao = ({ campeao, tamanho }) => (
   <Icone src={icones.campeoes[campeao.id]} nome={campeao.nome} tamanho={tamanho} />
 );
 
+// Passos canônicos do fluxo. No ARAM não há rota nem adversário de rota,
+// então o fluxo encolhe (passosDoModo) e a numeração exibida se ajusta.
 const PASSOS = [
-  { numero: 1, rotulo: "Seu campeão", curto: "Você" },
-  { numero: 2, rotulo: "Rota", curto: "Rota" },
-  { numero: 3, rotulo: "Sua equipe", curto: "Time" },
-  { numero: 4, rotulo: "Adversário de rota", curto: "Rival" },
-  { numero: 5, rotulo: "Equipe adversária", curto: "Rivais" },
-  { numero: 6, rotulo: "Problemas da partida", curto: "Problemas" },
-  { numero: 7, rotulo: "Sua build", curto: "Build" },
+  { id: "campeao", numero: 1, rotulo: "Seu campeão", curto: "Você" },
+  { id: "rota", numero: 2, rotulo: "Rota", curto: "Rota" },
+  { id: "equipe", numero: 3, rotulo: "Sua equipe", curto: "Time" },
+  { id: "adversario", numero: 4, rotulo: "Adversário de rota", curto: "Rival" },
+  { id: "inimigos", numero: 5, rotulo: "Equipe adversária", curto: "Rivais" },
+  { id: "problemas", numero: 6, rotulo: "Problemas da partida", curto: "Problemas" },
+  { id: "build", numero: 7, rotulo: "Sua build", curto: "Build" },
 ];
 
 
@@ -161,109 +163,6 @@ function FrasesChat() {
   );
 }
 
-// Temporizadores manuais de objetivos: os tempos são editáveis porque as
-// fontes divergem entre patches — confira o relógio dentro do jogo.
-function Temporizadores() {
-  const [som, setSom] = useState(false);
-  const [estados, setEstados] = useState(() =>
-    Object.fromEntries(OBJETIVOS.map((o) => [o.id, {
-      restante: o.primeiroSegundos, rodando: false, minutos: o.primeiroSegundos / 60, avisou: false,
-    }])),
-  );
-  useEffect(() => {
-    const id = setInterval(() => {
-      setEstados((atual) => {
-        let mudou = false;
-        const novo = { ...atual };
-        for (const o of OBJETIVOS) {
-          const e = atual[o.id];
-          if (e.rodando && e.restante > 0) {
-            mudou = true;
-            const restante = e.restante - 1;
-            novo[o.id] = { ...e, restante, rodando: restante > 0, avisou: restante === 0 };
-            if (restante === 0) {
-              try { navigator.vibrate?.([200, 100, 200]); } catch { /* sem vibração */ }
-              if (som) {
-                try {
-                  const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                  const osc = ctx.createOscillator(); const ganho = ctx.createGain();
-                  osc.frequency.value = 880; ganho.gain.value = 0.12;
-                  osc.connect(ganho); ganho.connect(ctx.destination);
-                  osc.start(); osc.stop(ctx.currentTime + 0.5);
-                } catch { /* sem som */ }
-              }
-            }
-          }
-        }
-        return mudou ? novo : atual;
-      });
-    }, 1000);
-    return () => clearInterval(id);
-  }, [som]);
-
-  const definir = (id, parcial) =>
-    setEstados((atual) => ({ ...atual, [id]: { ...atual[id], ...parcial } }));
-
-  return (
-    <details className="painel painel-timers">
-      <summary>Temporizador de objetivos</summary>
-      <p className="ajuda">
-        Aperte o play quando a partida começar (ou quando o objetivo cair).
-        Os tempos são editáveis: guias de patches diferentes citam horários
-        diferentes, então confira o relógio dentro do jogo e ajuste aqui.
-      </p>
-      <button type="button" className="filtro" aria-pressed={som} onClick={() => setSom(!som)}>
-        Aviso sonoro ao zerar: {som ? "ligado" : "desligado"} (vibração sempre, se o aparelho permitir)
-      </button>
-      <div className="grade-timers">
-        {OBJETIVOS.map((o) => {
-          const e = estados[o.id];
-          const perto = e.restante <= 30 && e.restante > 0;
-          return (
-            <div key={o.id} className={`cartao-timer${perto ? " timer-perto" : ""}${e.avisou && e.restante === 0 ? " timer-zerou" : ""}`}>
-              <h3>{o.rotulo}</h3>
-              <p className="timer-relogio" aria-live={e.restante === 0 ? "polite" : "off"}>
-                {e.restante === 0 ? "Agora!" : formatarTempo(e.restante)}
-              </p>
-              <p className="ajuda">{o.dica}</p>
-              <div className="timer-acoes">
-                <button type="button" className="filtro" onClick={() => definir(o.id, { rodando: !e.rodando, avisou: false })}>
-                  {e.rodando ? "Pausar" : "▶ Começar"}
-                </button>
-                <button type="button" className="filtro" onClick={() => definir(o.id, { restante: Math.round(e.minutos * 60), rodando: false, avisou: false })}>
-                  Reiniciar
-                </button>
-                <button type="button" className="filtro" onClick={() => definir(o.id, { restante: Math.max(0, e.restante - 30) })}>−30s</button>
-                <button type="button" className="filtro" onClick={() => definir(o.id, { restante: e.restante + 30 })}>+30s</button>
-              </div>
-              <div className="timer-presets">
-                <button type="button" className="filtro" onClick={() => definir(o.id, { restante: o.primeiroSegundos, minutos: o.primeiroSegundos / 60, rodando: true, avisou: false })}>
-                  1º {o.rotulo} ({formatarTempo(o.primeiroSegundos)})
-                </button>
-                {o.respawnSegundos && (
-                  <button type="button" className="filtro" onClick={() => definir(o.id, { restante: o.respawnSegundos, minutos: o.respawnSegundos / 60, rodando: true, avisou: false })}>
-                    Caiu agora: volta em {formatarTempo(o.respawnSegundos)}
-                  </button>
-                )}
-              </div>
-              <label className="busca timer-minutos">
-                <span className="rotulo-busca">Minutos (editável)</span>
-                <input
-                  type="number" min="0" step="0.5" value={e.minutos}
-                  onChange={(ev) => {
-                    const minutos = Math.max(0, Number(ev.target.value) || 0);
-                    definir(o.id, { minutos, restante: Math.round(minutos * 60), avisou: false });
-                  }}
-                />
-              </label>
-            </div>
-          );
-        })}
-      </div>
-    </details>
-  );
-}
-
 function InstalarApp() {
   const [prompt, setPrompt] = useState(null);
   const [instalado, setInstalado] = useState(() => window.matchMedia("(display-mode: standalone)").matches);
@@ -307,7 +206,7 @@ function InstalarApp() {
   );
 }
 
-// Modo rápido: campeão + adversário e a build aparece, sem as 7 etapas.
+// Modo rápido: campeão (+ adversário fora do ARAM) e a build aparece.
 function BuscaRapida({ rotulo, selecionadoId, aoSelecionar, prioritarios }) {
   const [busca, setBusca] = useState("");
   const resultados = useMemo(
@@ -343,20 +242,24 @@ function BuscaRapida({ rotulo, selecionadoId, aoSelecionar, prioritarios }) {
   );
 }
 
-function ModoRapido({ campeaoId, oponenteId, aoCampeao, aoOponente, prioritarios, aoVerBuild }) {
+function ModoRapido({ campeaoId, oponenteId, aoCampeao, aoOponente, prioritarios, aoVerBuild, modoId }) {
+  const ehAram = modoId === "aram";
   return (
     <section className="painel painel-rapido" aria-labelledby="rapido-titulo">
       <div className="painel-cabecalho">
         <h2 id="rapido-titulo">⚡ Rápido</h2>
-        <span className="opcional">2 escolhas e pronto</span>
+        <span className="opcional">{ehAram ? "1 escolha e pronto" : "2 escolhas e pronto"}</span>
       </div>
       <p className="ajuda">
-        Sem passar por todas as etapas: seu campeão, o adversário da rota e a
-        build aparece. Equipes, rota e problemas continuam no fluxo completo.
+        {ehAram
+          ? "No ARAM não tem rota nem adversário de rota: escolha o campeão que caiu para você e a build de luta em equipe aparece. Equipes e problemas continuam no fluxo completo."
+          : "Sem passar por todas as etapas: seu campeão, o adversário da rota e a build aparece. Equipes, rota e problemas continuam no fluxo completo."}
       </p>
       <div className="grade-modo-rapido">
-        <BuscaRapida rotulo="Seu campeão" selecionadoId={campeaoId} aoSelecionar={aoCampeao} prioritarios={prioritarios} />
-        <BuscaRapida rotulo="Adversário da rota" selecionadoId={oponenteId} aoSelecionar={aoOponente} prioritarios={prioritarios} />
+        <BuscaRapida rotulo={ehAram ? "Campeão que caiu para você" : "Seu campeão"} selecionadoId={campeaoId} aoSelecionar={aoCampeao} prioritarios={prioritarios} />
+        {!ehAram && (
+          <BuscaRapida rotulo="Adversário da rota" selecionadoId={oponenteId} aoSelecionar={aoOponente} prioritarios={prioritarios} />
+        )}
       </div>
       <button
         type="button" className="botao botao-avancar botao-rapido"
@@ -438,7 +341,7 @@ function SeletorRota({ campeao, rotaId, aoSelecionar, ativo }) {
   );
 }
 
-function SeletorCampeao({ id, numero, titulo, ajuda, selecionadoId, aoSelecionar, permitirLimpar, ativo, prioritarios = [] }) {
+function SeletorCampeao({ id, numero, titulo, ajuda, selecionadoId, aoSelecionar, permitirLimpar, ativo, prioritarios = [], mostrarFiltroRota = true }) {
   const [busca, setBusca] = useState("");
   const [rota, setRota] = useState("todas");
   const lista = useMemo(() => {
@@ -479,6 +382,7 @@ function SeletorCampeao({ id, numero, titulo, ajuda, selecionadoId, aoSelecionar
             autoComplete="off"
           />
         </label>
+        {mostrarFiltroRota && (
         <div className="filtros" role="group" aria-label="Filtrar por rota">
           {[{ id: "todas", rotulo: "Todas" }, ...dados.rotas].map((r) => (
             <button
@@ -492,6 +396,7 @@ function SeletorCampeao({ id, numero, titulo, ajuda, selecionadoId, aoSelecionar
             </button>
           ))}
         </div>
+        )}
         <p className="contagem" aria-live="polite">
           {lista.length} {lista.length === 1 ? "campeão" : "campeões"}
           {rota !== "todas" &&
@@ -536,10 +441,11 @@ function SeletorCampeao({ id, numero, titulo, ajuda, selecionadoId, aoSelecionar
 function SeletorEquipe({
   id, numero, titulo, ajuda, selecionados, principalId, principalRotulo,
   principalVazio, bloqueados, aoAlternar, ativo, buscaRotulo, placeholder,
+  maxSelecionados = 4,
 }) {
   const [busca, setBusca] = useState("");
   const total = selecionados.length + (principalId ? 1 : 0);
-  const cheio = selecionados.length >= 4;
+  const cheio = selecionados.length >= maxSelecionados;
   const lista = useMemo(() => {
     const termo = normalizar(busca.trim());
     return dados.campeoes.filter(
@@ -657,7 +563,7 @@ function SeloPatch({ balanceamento }) {
   );
 }
 
-function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerdendo, favorito, aoFavoritar, aoCompartilhar, copiado, ouro, aoMudarOuro, rotaId, aoMudarRota, comprados = [], aoAlternarComprado, aoDesfazerCompra }) {
+function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAlternarPerdendo, favorito, aoFavoritar, aoCompartilhar, copiado, ouro, aoMudarOuro, rotaId, aoMudarRota, comprados = [], aoAlternarComprado, aoDesfazerCompra }) {
   const [aba, setAba] = useState("build");
   const plano = resultado && ouro !== "" ? planejarCompra(resultado.ordemCompra, ouro) : null;
   const progresso = resultado ? progressoCompra(resultado.ordemCompra, comprados) : null;
@@ -666,11 +572,11 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
       className={`painel painel-resultado${ativo ? " painel-ativo" : ""}`}
       aria-labelledby="resultado"
       aria-live="polite"
-      data-passo="7"
+      data-passo={numero}
     >
       <div className="painel-cabecalho">
         <h2 id="resultado">
-          <span className="passo" aria-hidden="true">7</span>
+          <span className="passo" aria-hidden="true">{numero}</span>
           Sua build
         </h2>
         <span className="patch">Patch {dados.patch}</span>
@@ -718,14 +624,14 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
               {copiado ? "✓ Copiado" : "WhatsApp"}
             </button>
             <button type="button" className="filtro" aria-pressed={perdendoLane} onClick={aoAlternarPerdendo}>
-              Perdendo: {perdendoLane ? "sim" : "não"}
+              {resultado.modo.id === "aram" ? "Perdendo a luta" : "Perdendo"}: {perdendoLane ? "sim" : "não"}
             </button>
           </div>
 
           <div className="abas-resultado" role="tablist" aria-label="Partes do resultado">
             {[
               { id: "build", rotulo: "Build" },
-              { id: "equipes", rotulo: "Equipes e ban" },
+              { id: "equipes", rotulo: resultado.modo.id === "aram" ? "Equipes" : "Equipes e ban" },
               { id: "dicas", rotulo: "Guia e dicas" },
             ].map((a) => (
               <button
@@ -754,7 +660,7 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
 
           {aba === "build" && perdendoLane && (
             <div className="bloco-dicas cartao-sobrevivencia">
-              <h3>Perdendo a lane? Compre barato e sobreviva</h3>
+              <h3>{resultado.modo.id === "aram" ? "Perdendo as lutas? Compre barato e sobreviva" : "Perdendo a lane? Compre barato e sobreviva"}</h3>
               <p className="ajuda">
                 Com pouco ouro, defesa e farm seguro valem mais que tentar virar a troca.
               </p>
@@ -772,7 +678,7 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
           )}
 
           {aba === "equipes" && (resultado.equipe.aliados.length > 0 ||
-            resultado.composicao.inimigos.length > 1) && (
+            resultado.composicao.inimigos.length > (resultado.modo.id === "aram" ? 0 : 1)) && (
             <div className="bloco-dicas cartao-equipes">
               <h3>As duas equipes</h3>
               <div className="equipes-5v5">
@@ -802,7 +708,7 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
                         <Icone src={icones.campeoes[i.id]} nome={i.nome} tamanho="pequeno" />
                         <span>
                           <strong>{i.nome}</strong>
-                          {resultado.oponente?.id === i.id && <small>sua rota</small>}
+                          {resultado.modo.id !== "aram" && resultado.oponente?.id === i.id && <small>sua rota</small>}
                         </span>
                       </li>
                     ))}
@@ -854,7 +760,7 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
           </div>
 
           )}
-          {aba === "equipes" && resultado.composicao.inimigos.length > 1 && (
+          {aba === "equipes" && resultado.composicao.inimigos.length > (resultado.modo.id === "aram" ? 0 : 1) && (
             <div className="bloco-dicas cartao-composicao">
               <h3>Contra o time inimigo inteiro</h3>
               <p className="ajuda">
@@ -865,14 +771,17 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
                   {resultado.composicao.problemas.map((p) => (
                     <li key={p.id}>
                       <strong>{p.rotulo}:</strong> {p.fontes.join(", ")} trazem isso
-                      juntos, então a build responde mesmo fora da sua rota.
+                      {resultado.modo.id === "aram"
+                        ? " para a rota única, então a build responde na luta em equipe."
+                        : " juntos, então a build responde mesmo fora da sua rota."}
                     </li>
                   ))}
                 </ul>
               ) : (
                 <p className="ajuda">
-                  Nenhum problema se repete no time todo: a build segue focada no
-                  seu adversário de rota.
+                  {resultado.modo.id === "aram"
+                    ? "Nenhum problema forte no time inimigo escolhido: a build segue o núcleo de luta em equipe."
+                    : "Nenhum problema se repete no time todo: a build segue focada no seu adversário de rota."}
                 </p>
               )}
             </div>
@@ -896,10 +805,10 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
           )}
 
           {aba === "build" && (<>
-          {resultado.modo.id !== "aram" && resultado.rota.ajustes.length > 0 && (
+          {resultado.rota.ajustes.length > 0 && (
             <div className="rota-resumo">
               <span>
-                <strong>Build de {resultado.rota.rotulo}:</strong>{" "}
+                <strong>{resultado.modo.id === "aram" ? "Build de ARAM:" : `Build de ${resultado.rota.rotulo}:`}</strong>{" "}
                 {resultado.rota.ajustes[resultado.rota.comum ? 0 : 1] ?? resultado.rota.ajustes[0]}
               </span>
             </div>
@@ -1125,7 +1034,7 @@ function Resultado({ resultado, iniciante, ativo, perdendoLane, aoAlternarPerden
   );
 }
 
-function LeituraPrint({ aoEscolher }) {
+function LeituraPrint({ aoEscolher, modoId }) {
   const [estado, setEstado] = useState("ocioso"); // ocioso | lendo | pronto | erro
   const [detectados, setDetectados] = useState([]);
   const [mensagem, setMensagem] = useState("");
@@ -1152,12 +1061,12 @@ function LeituraPrint({ aoEscolher }) {
       setMensagem(
         achados.length
           ? `Encontrei ${achados.length} ${achados.length === 1 ? "campeão" : "campeões"} no print. Confirme quem é você, quem está no seu time e quem está no time adversário:`
-          : "Não reconheci nomes de campeões nesse print. Tente a tela de carregamento com os nomes visíveis, ou escolha manualmente nos passos 1 a 4.",
+          : "Não reconheci nomes de campeões nesse print. Tente a tela de carregamento com os nomes visíveis, ou escolha manualmente nos passos do fluxo.",
       );
     } catch {
       setEstado("erro");
       setMensagem(
-        "Não consegui ler o print aqui (o leitor de texto precisa de internet na primeira vez). Escolha os campeões manualmente nos passos 1 a 4 — leva segundos.",
+        "Não consegui ler o print aqui (o leitor de texto precisa de internet na primeira vez). Escolha os campeões manualmente nos passos do fluxo — leva segundos.",
       );
     }
   };
@@ -1195,9 +1104,11 @@ function LeituraPrint({ aoEscolher }) {
                 <button type="button" className="filtro" onClick={() => aoEscolher(c.id, "aliado")}>
                   Meu time
                 </button>
-                <button type="button" className="filtro" onClick={() => aoEscolher(c.id, "adversario")}>
-                  Adversário
-                </button>
+                {modoId !== "aram" && (
+                  <button type="button" className="filtro" onClick={() => aoEscolher(c.id, "adversario")}>
+                    Adversário
+                  </button>
+                )}
                 <button type="button" className="filtro" onClick={() => aoEscolher(c.id, "inimigo")}>
                   Time inimigo
                 </button>
@@ -1231,10 +1142,13 @@ export default function App() {
   const [problemas, setProblemas] = useState(() =>
     (params.get("p") ?? "").split(",").filter((p) => dados.problemas.some((x) => x.id === p)),
   );
+  const modoInicial = MODOS_JOGO.some((m) => m.id === params.get("m"))
+    ? params.get("m")
+    : "normal";
   const [inimigosIds, setInimigosIds] = useState(() =>
     [...new Set((params.get("e") ?? "").split(","))]
       .filter((id) => valido(id) && id !== campeaoInicial && id !== oponenteInicial)
-      .slice(0, 4),
+      .slice(0, modoInicial === "aram" ? 5 : 4),
   );
   const [aliadosIds, setAliadosIds] = useState(() =>
     [...new Set((params.get("a") ?? "").split(","))]
@@ -1250,9 +1164,7 @@ export default function App() {
   const [rotaId, setRotaId] = useState(() =>
     dados.rotas.some((r) => r.id === params.get("r")) ? params.get("r") : null,
   );
-  const [modoId, setModoId] = useState(() =>
-    MODOS_JOGO.some((m) => m.id === params.get("m")) ? params.get("m") : "normal",
-  );
+  const [modoId, setModoId] = useState(modoInicial);
   const [ouro, setOuro] = useState("");
   const [iniciante, setIniciante] = useState(true);
   const [perdendoLane, setPerdendoLane] = useState(false);
@@ -1290,8 +1202,9 @@ export default function App() {
   };
   const topoRef = useRef(null);
 
+  const ehAram = modoId === "aram";
   const chaveBuild = campeaoId
-    ? `${campeaoId}|${oponenteId ?? ""}|${[...problemas].sort().join(",")}|${[...inimigosIds].sort().join(",")}|${[...aliadosIds].sort().join(",")}|${modoId}|${rotaId ?? ""}`
+    ? `${campeaoId}|${ehAram ? "" : (oponenteId ?? "")}|${[...problemas].sort().join(",")}|${[...inimigosIds].sort().join(",")}|${[...aliadosIds].sort().join(",")}|${modoId}|${ehAram ? "" : (rotaId ?? "")}`
     : null;
   const favorito = chaveBuild ? favoritos.some((f) => f.chave === chaveBuild) : false;
   const prioritarios = useMemo(
@@ -1328,14 +1241,16 @@ export default function App() {
   useEffect(() => {
     const url = new URL(window.location.href);
     if (campeaoId) url.searchParams.set("c", campeaoId); else url.searchParams.delete("c");
-    if (oponenteId) url.searchParams.set("o", oponenteId); else url.searchParams.delete("o");
+    if (oponenteId && modoId !== "aram") url.searchParams.set("o", oponenteId);
+    else url.searchParams.delete("o");
     if (problemas.length) url.searchParams.set("p", problemas.join(","));
     else url.searchParams.delete("p");
     if (inimigosIds.length) url.searchParams.set("e", inimigosIds.join(","));
     else url.searchParams.delete("e");
     if (aliadosIds.length) url.searchParams.set("a", aliadosIds.join(","));
     else url.searchParams.delete("a");
-    if (rotaId) url.searchParams.set("r", rotaId); else url.searchParams.delete("r");
+    if (rotaId && modoId !== "aram") url.searchParams.set("r", rotaId);
+    else url.searchParams.delete("r");
     if (modoId !== "normal") url.searchParams.set("m", modoId);
     else url.searchParams.delete("m");
     window.history.replaceState(null, "", url);
@@ -1381,14 +1296,16 @@ export default function App() {
   const compartilhar = async () => {
     if (!resultado) return;
     const linhas = [
-      `BuildCerta WR — ${resultado.campeao.nome} de ${resultado.rota.rotulo}${resultado.oponente ? ` contra ${resultado.oponente.nome}` : ""} · ${resultado.modo.rotulo} (patch ${dados.patch})`,
+      resultado.modo.id === "aram"
+        ? `BuildCerta WR — ${resultado.campeao.nome} no ARAM (rota única, luta em equipe) · ${resultado.modo.rotulo} (patch ${dados.patch})`
+        : `BuildCerta WR — ${resultado.campeao.nome} de ${resultado.rota.rotulo}${resultado.oponente ? ` contra ${resultado.oponente.nome}` : ""} · ${resultado.modo.rotulo} (patch ${dados.patch})`,
       ...(resultado.modo.temBan && resultado.bans.sugestoes.length
         ? [`Ban sugerido: ${resultado.bans.sugestoes.map((b) => b.nome).join(", ")}`]
         : []),
       ...(resultado.equipe.aliados.length > 0
         ? [`Sua equipe: ${resultado.campeao.nome} (você), ${resultado.equipe.aliados.map((a) => a.nome).join(", ")}`]
         : []),
-      ...(resultado.composicao.inimigos.length > 1
+      ...(resultado.composicao.inimigos.length > (resultado.modo.id === "aram" ? 0 : 1)
         ? [`Time inimigo: ${resultado.composicao.inimigos.map((i) => i.nome).join(", ")}`]
         : []),
       ...resultado.ordemCompra.map((p, i) => `${i + 1}. ${p.nome}${p.preco != null ? ` (${formatarOuro(p.preco)})` : ""}${p.situacional ? ` (resposta: ${p.situacional.rotuloProblema})` : ""}`),
@@ -1443,7 +1360,7 @@ export default function App() {
     registrarRecente(id);
     setInimigosIds((atual) => {
       if (atual.includes(id)) return atual.filter((x) => x !== id);
-      const total = atual.length + (oponenteId ? 1 : 0);
+      const total = atual.length + (!ehAram && oponenteId ? 1 : 0);
       return total >= 5 ? atual : [...atual, id];
     });
   };
@@ -1461,9 +1378,33 @@ export default function App() {
     }
   };
 
+  // Sequência de passos do modo atual (ARAM pula rota e adversário).
+  const passosVisiveis = passosDoModo(modoId).map((id, indice) => ({
+    ...PASSOS.find((p) => p.id === id),
+    exibicao: indice + 1,
+  }));
+  const numeroExibicao = (canonico) =>
+    passosVisiveis.find((p) => p.numero === canonico)?.exibicao ?? canonico;
+  const indicePasso = Math.max(
+    0,
+    passosVisiveis.findIndex((p) => p.numero === passoAtual),
+  );
+  const passoAnterior = passosVisiveis[indicePasso - 1]?.numero ?? null;
+  const passoSeguinte = passosVisiveis[indicePasso + 1]?.numero ?? null;
+
+  const selecionarModo = (novoModo) => {
+    setModoId(novoModo);
+    // Trocar para ARAM no meio do fluxo: rota/adversário deixam de existir,
+    // então cai na etapa equivalente seguinte, sem perder seleções.
+    if (novoModo === "aram") {
+      if (passoAtual === 2) setPassoAtual(3);
+      else if (passoAtual === 4) setPassoAtual(5);
+    }
+  };
+
   const podeAvancar = passoAtual !== 1 || Boolean(campeaoId);
   const rotuloAvancar =
-    passoAtual === 6 ? "Ver minha build" : "Continuar";
+    passoSeguinte === 7 ? "Ver minha build" : "Continuar";
 
   return (
     <div className="app">
@@ -1568,6 +1509,7 @@ export default function App() {
           aoOponente={selecionarOponente}
           prioritarios={prioritarios}
           aoVerBuild={() => { setModoRapido(false); irParaPasso(7); }}
+          modoId={modoId}
         />
       )}
 
@@ -1576,7 +1518,7 @@ export default function App() {
           <section className="ferramentas" aria-label="Ferramentas">
             <p className="ajuda ferramentas-intro">
               Apoio para a partida, fora do caminho da build: print da tela de
-              carregamento, builds salvas, temporizadores, frases, glossário e instalação.
+              carregamento, builds salvas, frases, glossário e instalação.
             </p>
         {(favoritos.length > 0 || historico.length > 0) && (
           <details className="painel painel-salvas">
@@ -1613,8 +1555,9 @@ export default function App() {
         )}
 
         <LeituraPrint
+          modoId={modoId}
           aoEscolher={(id, destino) => { setTela("build");
-            if (destino === "eu") { selecionarCampeao(id); setPassoAtual(2); }
+            if (destino === "eu") { selecionarCampeao(id); setPassoAtual(ehAram ? 3 : 2); }
             else if (destino === "aliado") {
               if (id !== campeaoId && id !== oponenteId && !inimigosIds.includes(id) && !aliadosIds.includes(id)) {
                 alternarAliado(id);
@@ -1625,11 +1568,15 @@ export default function App() {
                 alternarInimigo(id);
               }
               setPassoAtual(5);
+            } else if (ehAram) {
+              if (id !== campeaoId && !aliadosIds.includes(id) && !inimigosIds.includes(id)) {
+                alternarInimigo(id);
+              }
+              setPassoAtual(6);
             } else { selecionarOponente(id); setPassoAtual(6); }
           }}
         />
 
-        <Temporizadores />
         <FrasesChat />
         <Glossario />
         <InstalarApp />
@@ -1646,7 +1593,7 @@ export default function App() {
                 className="filtro"
                 title={m.descricao}
                 aria-pressed={modoId === m.id}
-                onClick={() => setModoId(m.id)}
+                onClick={() => selecionarModo(m.id)}
               >
                 {m.id === "aram" ? "ARAM" : m.rotulo}
               </button>
@@ -1655,27 +1602,27 @@ export default function App() {
         </div>
         <nav className="progresso" aria-label="Etapas">
           <ol>
-            {PASSOS.map((p) => {
+            {passosVisiveis.map((p) => {
               const concluido =
-                (p.numero === 1 && campeaoId) ||
-                (p.numero === 2 && rotaId) ||
-                (p.numero === 3 && aliadosIds.length > 0) ||
-                (p.numero === 4 && oponenteId) ||
-                (p.numero === 5 && inimigosIds.length > 0) ||
-                (p.numero === 6 && problemas.length > 0);
+                (p.id === "campeao" && campeaoId) ||
+                (p.id === "rota" && rotaId) ||
+                (p.id === "equipe" && aliadosIds.length > 0) ||
+                (p.id === "adversario" && oponenteId) ||
+                (p.id === "inimigos" && inimigosIds.length > 0) ||
+                (p.id === "problemas" && problemas.length > 0);
               return (
                 <li key={p.numero}>
                   <button
                     type="button"
                     className="progresso-item"
-                    aria-label={`Passo ${p.numero}: ${p.rotulo}`}
+                    aria-label={`Passo ${p.exibicao} de ${passosVisiveis.length}: ${p.rotulo}`}
                     aria-current={passoAtual === p.numero ? "step" : undefined}
                     data-ativo={passoAtual === p.numero}
                     data-concluido={Boolean(concluido)}
                     onClick={() => irParaPasso(p.numero)}
                   >
                     <span className="progresso-numero" aria-hidden="true">
-                      {concluido && passoAtual !== p.numero ? "✓" : p.numero}
+                      {concluido && passoAtual !== p.numero ? "✓" : p.exibicao}
                     </span>
                     <span className="progresso-rotulo">{p.curto}</span>
                   </button>
@@ -1687,7 +1634,7 @@ export default function App() {
             <p className="resumo-escolhas" aria-live="polite">
               <span>Modo: <strong>{MODOS_JOGO.find((m) => m.id === modoId)?.rotulo}</strong></span>
               {campeaoId && <span>Você: <strong>{nomeCampeao(campeaoId)}</strong></span>}
-              {campeaoId && (
+              {campeaoId && !ehAram && (
                 <span>
                   Rota:{" "}
                   <strong>
@@ -1698,9 +1645,9 @@ export default function App() {
               {aliadosIds.length > 0 && (
                 <span>Sua equipe: <strong>{aliadosIds.length + (campeaoId ? 1 : 0)}/5</strong></span>
               )}
-              {oponenteId && <span>Adversário: <strong>{nomeCampeao(oponenteId)}</strong></span>}
+              {!ehAram && oponenteId && <span>Adversário: <strong>{nomeCampeao(oponenteId)}</strong></span>}
               {inimigosIds.length > 0 && (
-                <span>Time inimigo: <strong>{inimigosIds.length + (oponenteId ? 1 : 0)}/5</strong></span>
+                <span>Time inimigo: <strong>{inimigosIds.length + (!ehAram && oponenteId ? 1 : 0)}/5</strong></span>
               )}
               {problemas.length > 0 && (
                 <span>
@@ -1716,33 +1663,40 @@ export default function App() {
             <SeletorCampeao
               id="passo1"
               numero={1}
-              titulo="Seu campeão"
-              ajuda="Quem você vai jogar? Busque pelo nome ou filtre pela rota."
+              titulo={ehAram ? "Campeão que caiu para você" : "Seu campeão"}
+              ajuda={ehAram
+                ? "No ARAM o campeão vem aleatório (com rerolls) e todo mundo joga na mesma rota. Escolha o que ficou com você — sem rota e sem adversário de rota."
+                : "Quem você vai jogar? Busque pelo nome ou filtre pela rota."}
               selecionadoId={campeaoId}
               aoSelecionar={selecionarCampeao}
               ativo={passoAtual === 1}
               prioritarios={prioritarios}
+              mostrarFiltroRota={!ehAram}
             />
 
+            {!ehAram && (
             <SeletorRota
               campeao={dados.campeoes.find((c) => c.id === campeaoId) ?? null}
               rotaId={rotaId}
               aoSelecionar={setRotaId}
               ativo={passoAtual === 2}
             />
+            )}
 
             <SeletorEquipe
               id="passo3"
-              numero={3}
+              numero={numeroExibicao(3)}
               titulo="Sua equipe"
-              ajuda="Quem está no seu time? Adicione até completar 5 com você. O app vê o que seu time já cobre (proteção, controle, tanque) e o que falta — e ajusta a build e as dicas. Não sabe? Pule."
+              ajuda={ehAram
+                ? "Quem caiu no seu time? Adicione até completar 5 com você. Na luta em equipe da rota única, o app vê o que seu time já cobre e o que falta. Não sabe? Pule."
+                : "Quem está no seu time? Adicione até completar 5 com você. O app vê o que seu time já cobre (proteção, controle, tanque) e o que falta — e ajusta a build e as dicas. Não sabe? Pule."}
               selecionados={aliadosIds}
               principalId={campeaoId}
               principalRotulo="Você"
               principalVazio="escolha no passo 1"
               bloqueados={{
                 ...(campeaoId ? { [campeaoId]: "é você" } : {}),
-                ...(oponenteId ? { [oponenteId]: "é o adversário" } : {}),
+                ...(!ehAram && oponenteId ? { [oponenteId]: "é o adversário" } : {}),
                 ...Object.fromEntries(inimigosIds.map((id) => [id, "está no time inimigo"])),
               }}
               aoAlternar={alternarAliado}
@@ -1752,6 +1706,7 @@ export default function App() {
               placeholder="Ex.: Lulu, Malphite, Ahri…"
             />
 
+            {!ehAram && (
             <SeletorCampeao
               id="passo4"
               numero={4}
@@ -1763,18 +1718,22 @@ export default function App() {
               ativo={passoAtual === 4}
               prioritarios={prioritarios}
             />
+            )}
 
             <SeletorEquipe
               id="passo5"
-              numero={5}
-              titulo="Equipe adversária"
-              ajuda="Complete o time inimigo até 5, contando o adversário da sua rota. Se o time inteiro cura, trava ou aguenta muito dano, a build se adapta — não só contra quem está na sua rota."
+              numero={numeroExibicao(5)}
+              titulo={ehAram ? "Time inimigo" : "Equipe adversária"}
+              ajuda={ehAram
+                ? "Quem caiu no time inimigo? Adicione até 5. Como é luta em equipe na rota única desde o início, a build responde ao time inteiro: cura, escudo, controle e tanque contam mesmo vindos de um campeão só."
+                : "Complete o time inimigo até 5, contando o adversário da sua rota. Se o time inteiro cura, trava ou aguenta muito dano, a build se adapta — não só contra quem está na sua rota."}
               selecionados={inimigosIds}
-              principalId={oponenteId}
-              principalRotulo="Sua rota"
-              principalVazio="escolha acima"
+              principalId={ehAram ? null : oponenteId}
+              principalRotulo={ehAram ? "Time inimigo" : "Sua rota"}
+              principalVazio={ehAram ? "adicione até 5" : "escolha acima"}
+              maxSelecionados={ehAram ? 5 : 4}
               bloqueados={{
-                ...(oponenteId ? { [oponenteId]: "já é seu adversário" } : {}),
+                ...(!ehAram && oponenteId ? { [oponenteId]: "já é seu adversário" } : {}),
                 ...(campeaoId ? { [campeaoId]: "é o seu campeão" } : {}),
                 ...Object.fromEntries(aliadosIds.map((id) => [id, "está no seu time"])),
               }}
@@ -1788,18 +1747,19 @@ export default function App() {
             <section
               className={`painel${passoAtual === 6 ? " painel-ativo" : ""}`}
               aria-labelledby="passo6"
-              data-passo="6"
+              data-passo={numeroExibicao(6)}
             >
               <div className="painel-cabecalho">
                 <h2 id="passo6">
-                  <span className="passo" aria-hidden="true">6</span>
+                  <span className="passo" aria-hidden="true">{numeroExibicao(6)}</span>
                   Problemas da partida
                 </h2>
                 <span className="opcional">opcional</span>
               </div>
               <p className="ajuda">
-                Marque o que o time inimigo inteiro tem de sobra. Não sabe? Pule —
-                o adversário já ajuda bastante.
+                {ehAram
+                  ? "Marque o que o time inimigo tem de sobra nas lutas. Não sabe? Pule — os inimigos escolhidos já ajudam bastante."
+                  : "Marque o que o time inimigo inteiro tem de sobra. Não sabe? Pule — o adversário já ajuda bastante."}
               </p>
               <div className="grade-problemas" role="group" aria-label="Problemas da partida">
                 {dados.problemas.map((p) => (
@@ -1820,6 +1780,7 @@ export default function App() {
 
           <div className="coluna-resultado">
             <Resultado
+              numero={numeroExibicao(7)}
               resultado={resultado}
               iniciante={iniciante}
               ativo={passoAtual === 7}
@@ -1844,17 +1805,17 @@ export default function App() {
           <button
             type="button"
             className="botao botao-voltar"
-            disabled={passoAtual === 1}
-            onClick={() => irParaPasso(passoAtual - 1)}
+            disabled={passoAnterior === null}
+            onClick={() => passoAnterior !== null && irParaPasso(passoAnterior)}
           >
             ← Voltar
           </button>
-          {passoAtual < 7 ? (
+          {passoSeguinte !== null ? (
             <button
               type="button"
               className="botao botao-avancar"
               disabled={!podeAvancar}
-              onClick={() => irParaPasso(passoAtual + 1)}
+              onClick={() => irParaPasso(passoSeguinte)}
             >
               {passoAtual === 1 && !campeaoId ? "Escolha seu campeão" : `${rotuloAvancar} →`}
             </button>

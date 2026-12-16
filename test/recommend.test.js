@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { recomendar, problemasDoAdversario } from "../src/engine/recommend.js";
+import { recomendar, problemasDoAdversario, passosDoModo } from "../src/engine/recommend.js";
 
 const dados = JSON.parse(
   readFileSync(new URL("../src/data/patch-7.3h.json", import.meta.url), "utf8"),
@@ -302,12 +302,12 @@ test("modos: ranqueada tem ban, normal e ARAM não; modo inválido cai no normal
 
 test("ARAM: guia de uma rota só, anti-cura priorizado e dicas do modo", () => {
   const aram = recomendar(dados, {
-    campeaoId: "jinx", oponenteId: "leona", inimigosIds: ["soraka", "sona"], modoId: "aram",
+    campeaoId: "jinx", inimigosIds: ["leona", "soraka", "sona"], modoId: "aram",
   });
   assert.equal(aram.guiaRota.rotaId, "aram");
   assert.match(aram.guiaRota.rotulo, /uma rota só/);
   assert.ok(aram.dicas.some((d) => /ARAM: luta em equipe/.test(d)));
-  assert.match(aram.runasFeiticos.modoNota, /Claridade|Bola de Neve/);
+  assert.deepEqual(aram.runasFeiticos.feiticos, ["Flash", "Claridade"]);
   // Anti-cura sobe na ordem dos problemas no ARAM.
   const normal = recomendar(dados, {
     campeaoId: "jinx", oponenteId: "leona", inimigosIds: ["soraka", "sona"], modoId: "normal",
@@ -387,4 +387,55 @@ test("rota solo prioriza sobrevivência e rota inválida cai na principal", () =
   // ARAM ignora item de suporte e Golpear (uma rota só, sem selva).
   const aram = recomendar(dados, { campeaoId: "lulu", rotaId: "suporte", modoId: "aram" });
   assert.ok(!aram.ordemCompra.some((p) => p.etapa === "Item de suporte"));
+});
+
+test("fluxo por modo: ARAM sem rota nem adversário; Normal/Ranqueada completos", () => {
+  assert.deepEqual(passosDoModo("aram"),
+    ["campeao", "equipe", "inimigos", "problemas", "build"]);
+  for (const modo of ["normal", "ranqueada", "modo-inventado"]) {
+    assert.deepEqual(passosDoModo(modo),
+      ["campeao", "rota", "equipe", "adversario", "inimigos", "problemas", "build"], modo);
+  }
+});
+
+test("ARAM ignora rota e adversário vindos de link/troca de modo", () => {
+  // Link antigo ou troca de modo no meio: rota selva + adversário de rota
+  // não podem vazar para a build do ARAM.
+  const aram = recomendar(dados, {
+    campeaoId: "jinx", oponenteId: "leona", rotaId: "selva",
+    inimigosIds: ["soraka"], modoId: "aram",
+  });
+  assert.equal(aram.oponente, null);
+  assert.deepEqual(aram.perigosAdversario, []);
+  assert.equal(aram.rota.id, "aram");
+  assert.match(aram.rota.rotulo, /rota única/);
+  assert.deepEqual(aram.composicao.inimigos.map((i) => i.id), ["soraka"]);
+  assert.ok(!aram.runasFeiticos.feiticos.some((f) => /Golpear|Smite/.test(f)));
+  assert.deepEqual(aram.bans.sugestoes, []);
+  assert.ok(!aram.dicas.some((d) => /Sua rota \(Selva\)/.test(d)));
+  // Um curandeiro só já pede anti-cura no ARAM (luta em equipe o tempo todo).
+  assert.ok(aram.problemas.some((p) => p.id === "muita-cura" && p.origem === "composicao"));
+  assert.ok(aram.ordemCompra.some((p) => p.itemId === "lembrete-mortal"));
+
+  // Suporte no ARAM: sem item de missão, 5 itens finais + botas, feitiço do modo.
+  const lulu = recomendar(dados, { campeaoId: "lulu", rotaId: "suporte", modoId: "aram" });
+  assert.ok(!lulu.ordemCompra.some((p) => p.etapa === "Item de suporte"));
+  assert.equal(lulu.ordemCompra.length, 6);
+  assert.deepEqual(lulu.runasFeiticos.feiticos, ["Flash", "Claridade"]);
+  // Quem luta de perto entra de Bola de Neve.
+  const leona = recomendar(dados, { campeaoId: "leona", modoId: "aram" });
+  assert.deepEqual(leona.runasFeiticos.feiticos, ["Flash", "Bola de Neve"]);
+  // Time inimigo completo no ARAM: até 5, sem principal de rota.
+  const cinco = recomendar(dados, {
+    campeaoId: "jinx", modoId: "aram",
+    inimigosIds: ["leona", "soraka", "sona", "zed", "malphite", "ahri"],
+  });
+  assert.equal(cinco.composicao.inimigos.length, 5);
+  // Regressão: Normal mantém rota, adversário e feitiços da rota.
+  const normal = recomendar(dados, {
+    campeaoId: "jinx", oponenteId: "leona", rotaId: "selva", modoId: "normal",
+  });
+  assert.equal(normal.oponente.id, "leona");
+  assert.equal(normal.rota.id, "selva");
+  assert.deepEqual(normal.runasFeiticos.feiticos, ["Golpear (Smite)", "Flash"]);
 });

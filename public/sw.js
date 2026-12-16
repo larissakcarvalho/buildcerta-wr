@@ -1,5 +1,5 @@
 // Service worker simples: cache do app shell para abrir offline entre partidas.
-const CACHE = "buildcerta-wr-v8";
+const CACHE = "buildcerta-wr-v9";
 // Ícones vêm por hotlink das fontes aprovadas (Riot oficial + WildRift Alpha); o cache abaixo guarda
 // as imagens já vistas para o app continuar bonito offline entre partidas.
 

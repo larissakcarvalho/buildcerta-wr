@@ -12,8 +12,12 @@ adaptada à partida **explicando o porquê de cada item**, em linguagem simples.
 
 ## Como funciona
 
-Fluxo em 7 passos, mobile-first, para a tela de carregamento ou entre partidas
-(tudo opcional além do seu campeão — quem só quer o básico pula):
+Fluxo mobile-first, para a tela de carregamento ou entre partidas (tudo
+opcional além do seu campeão — quem só quer o básico pula). No Normal e na
+Ranqueada são 7 passos; **no ARAM o fluxo é outro, com 5 passos** (campeão que
+caiu para você → sua equipe → time inimigo → problemas → build), sem etapa de
+rota nem de adversário de rota, porque é rota única e luta em equipe desde o
+início:
 
 1. **Seu campeão** — busca por nome + filtro por rota (Barão, Selva, Meio,
    Dragão/ADC, Suporte). São **144 campeões** do patch 7.3h.
@@ -47,9 +51,15 @@ no outro, e trocar seu campeão/adversário limpa conflitos automaticamente.
 "Sugestão de ban" com top 3 derivados de rota + traços que punem seu arquétipo
 + buffs do patch — sugestão explicada, não estatística de counter; no Normal o
 mesmo cartão vira "counters para ficar de olho") e **ARAM (AAA)** (campeão
-aleatório com rerolls, uma rota só, augments, ritmo acelerado: sem ban, guia
-próprio de ARAM no lugar do guia de rota, anti-cura/escudo priorizados,
-dicas de luta em equipe e nota de feitiços do modo).
+aleatório com rerolls, uma rota só, augments, ritmo acelerado: **fluxo curto
+próprio, sem pedir rota nem adversário de rota** — campeão que caiu, equipes
+5v5 opcionais, problemas e build de luta em equipe; sem ban, sem item de
+missão de suporte e sem Golpear, com feitiços do modo (Claridade para quem
+joga de longe, Bola de Neve para quem luta de perto), guia próprio de ARAM e
+anti-cura/anti-escudo/controle priorizados, contando mesmo um campeão só do
+time inimigo). Trocar de modo no meio do fluxo não perde seleções: rota e
+adversário ficam guardados e voltam ao sair do ARAM; link de ARAM não carrega
+`o=`/`r=`.
 
 Resultado em abas (**Build** | **Equipes e ban** | **Guia e dicas**): build na
 **ordem de compra** como slots de inventário (botas + 5 itens; no suporte,
@@ -65,7 +75,7 @@ tema e modo iniciante), modo de jogo em uma linha compacta e etapas com
 rótulos curtos. No **celular**, a grade de campeões já aparece na primeira
 tela e cada passo é uma tela; no **desktop**, escolhas à esquerda e build
 fixa à direita. O secundário saiu do caminho principal: leitura de print,
-builds salvas, temporizadores, frases, glossário e instalação vivem na aba
+builds salvas, frases, glossário e instalação vivem na aba
 **Ferramentas** (`?tela=ferramentas`); no resultado, exemplo de cada item e
 custo/ouro são recolhíveis. Link compartilhado com campeão abre direto na
 build pronta.
@@ -75,11 +85,7 @@ build pronta.
 com termo curto casando só apelido exato, sem trazer meio elenco),
 **recentes/favoritos primeiro** nos seletores, **“Comprei esse”** na ordem de
 compra (marca comprados, destaca o próximo, barra de progresso, desfazer;
-persistido por build no aparelho), **temporizador de objetivos**
-(Dragão/Arauto/Barão, manual, tempos editáveis — as fontes divergem entre
-patches: guias antigos citam Dragão 4:00/Barão 10:00 e referências de 2026
-citam 6:00/11:00, então o app avisa para conferir o relógio do jogo; aviso
-visual + vibração e som opcional), **frases prontas para o chat** (copiar e
+persistido por build no aparelho), **frases prontas para o chat** (copiar e
 colar), **glossário tocável** (termos sublinhados nas explicações abrem a
 definição simples + seção com busca), **“por que esse item?” com exemplo do
 matchup** nomeando adversário/equipes, **fonte maior (A/A+/A++) e modo
@@ -181,10 +187,10 @@ src/
   data/patch-7.3h.json     144 campeões, itens, situacionais (gerado)
   data/icones.json         mapa de ícones oficiais Riot + fallback (gerado)
   engine/recommend.js      motor de recomendação puro e testável
-  engine/experiencia.js    apelidos, glossário, frases, timers, progresso
+  engine/experiencia.js    apelidos, glossário, frases, progresso
 scripts/gerar-dados.py     fonte editável dos dados
 test/recommend.test.js     testes (cobertura total + arquétipos + inferência)
-test/experiencia.test.js   testes de experiência (apelidos, glossário, timers…)
+test/experiencia.test.js   testes de experiência (apelidos, glossário, frases…)
 public/                    PWA (manifest + service worker + ícone próprio)
 ```
 

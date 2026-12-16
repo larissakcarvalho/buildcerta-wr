@@ -890,7 +890,7 @@ footer p { color: var(--texto-fraco); font-size: 0.85rem; max-width: 42rem; marg
   .filtro-iniciante { width: 100%; }
 }
 
-/* ---------- Experiência: modo rápido, comprados, timers, glossário ---------- */
+/* ---------- Experiência: modo rápido, comprados, glossário ---------- */
 .controles-topo { display: flex; flex-direction: column; gap: var(--e2); min-width: min(100%, 240px); }
 .controles-topo .filtro { text-align: left; }
 .filtro-rapido { display: flex; flex-direction: column; align-items: flex-start; gap: 0; font-weight: 800; }
@@ -948,45 +948,19 @@ footer p { color: var(--texto-fraco); font-size: 0.85rem; max-width: 42rem; marg
   color: var(--texto); font-size: 0.94rem; clip-path: var(--chanfro-pequeno);
 }
 
-.painel-timers, .painel-frases, .painel-glossario, .painel-instalar { margin-top: var(--e5); }
-.painel-timers summary, .painel-frases summary, .painel-glossario summary {
+.painel-frases, .painel-glossario, .painel-instalar { margin-top: var(--e5); }
+.painel-frases summary, .painel-glossario summary {
   font-family: var(--fonte-display); font-weight: 700; letter-spacing: 0.07em;
   text-transform: uppercase; cursor: pointer; min-height: 48px;
   display: flex; align-items: center; gap: var(--e3); list-style: none;
 }
-.painel-timers summary::-webkit-details-marker,
 .painel-frases summary::-webkit-details-marker,
 .painel-glossario summary::-webkit-details-marker { display: none; }
-.painel-timers summary::after, .painel-frases summary::after, .painel-glossario summary::after {
+.painel-frases summary::after, .painel-glossario summary::after {
   content: "◆"; margin-left: auto; color: var(--dourado); font-size: 0.8rem;
 }
-.painel-timers[open] summary::after, .painel-frases[open] summary::after,
+.painel-frases[open] summary::after,
 .painel-glossario[open] summary::after { content: "◇"; }
-.grade-timers { display: grid; gap: var(--e3); margin-top: var(--e4); }
-@media (min-width: 900px) { .grade-timers { grid-template-columns: repeat(3, 1fr); } }
-.cartao-timer {
-  padding: var(--e4); border: 1px solid transparent; text-align: center;
-  background:
-    linear-gradient(180deg, rgba(16, 35, 63, 0.8), rgba(10, 20, 40, 0.65)) padding-box,
-    var(--moldura-ouro) border-box;
-  clip-path: var(--chanfro-pequeno);
-}
-.cartao-timer h3 { justify-content: center; }
-.cartao-timer h3::after { display: none; }
-.timer-relogio {
-  margin: var(--e2) 0; font-family: var(--fonte-display); font-weight: 700;
-  font-size: 2.6rem; line-height: 1; color: var(--dourado-claro);
-  font-variant-numeric: tabular-nums; text-shadow: 0 0 18px rgba(200, 155, 60, 0.35);
-}
-.timer-perto { box-shadow: inset 0 0 0 1px rgba(227, 201, 138, 0.7), 0 0 24px rgba(200, 155, 60, 0.3); }
-.timer-perto .timer-relogio { color: var(--hextech-claro); }
-.timer-zerou { box-shadow: inset 0 0 0 2px var(--hextech), 0 0 30px rgba(10, 200, 185, 0.45); }
-.timer-zerou .timer-relogio { color: var(--hextech); }
-.timer-acoes, .timer-presets { display: flex; flex-wrap: wrap; gap: var(--e2); justify-content: center; margin-top: var(--e3); }
-.timer-acoes .filtro, .timer-presets .filtro { min-height: 44px; padding-inline: var(--e3); font-size: 0.9rem; }
-.timer-minutos { margin-top: var(--e3); text-align: left; }
-.timer-minutos input { min-height: 48px; }
-
 .lista-frases { list-style: none; margin: var(--e4) 0 0; padding: 0; display: grid; gap: var(--e2); }
 .lista-frases li {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e3);
@@ -1074,7 +1048,6 @@ html[data-tema="claro"] .build li,
 html[data-tema="claro"] .botas,
 html[data-tema="claro"] .botao-voltar,
 html[data-tema="claro"] .bloco-dicas,
-html[data-tema="claro"] .cartao-timer,
 html[data-tema="claro"] .lista-frases li,
 html[data-tema="claro"] .lista-glossario > div,
 html[data-tema="claro"] .lista-detectados li,
@@ -1137,7 +1110,6 @@ html[data-tema="claro"] .topo h1 {
   -webkit-background-clip: text; background-clip: text;
 }
 html[data-tema="claro"] .barra-progresso { background: rgba(217, 196, 143, 0.4); }
-html[data-tema="claro"] .timer-relogio { text-shadow: none; }
 
 /* ---------- Simplificação radical (2026-12-16): uma coisa por tela ----------
    Topo enxuto (marca + navegação + modo rápido), ajustes escondidos atrás
@@ -1223,7 +1195,7 @@ html[data-tema="claro"] .timer-relogio { text-shadow: none; }
 .ferramentas { display: grid; gap: var(--e4); margin-top: var(--e4); align-content: start; }
 .ferramentas-intro { margin: 0; max-width: 44rem; }
 .ferramentas .painel-salvas, .ferramentas .painel-print,
-.ferramentas .painel-timers, .ferramentas .painel-frases,
+.ferramentas .painel-frases,
 .ferramentas .painel-glossario, .ferramentas .painel-instalar { margin-top: 0; }
 .painel-rapido { margin-top: var(--e4); }
 

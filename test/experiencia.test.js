@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import dados from "../src/data/patch-7.3h.json" with { type: "json" };
 import {
   APELIDOS, buscarCampeoes, ordenarPorUso, registrarUso,
-  GLOSSARIO, definicaoTermo, FRASES_CHAT, OBJETIVOS, formatarTempo,
+  GLOSSARIO, definicaoTermo, FRASES_CHAT,
   progressoCompra, exemploDoItem,
 } from "../src/engine/experiencia.js";
 
@@ -54,13 +54,6 @@ test("frases prontas curtas e copiáveis", () => {
     assert.ok(f.texto.length <= 90, f.id);
     assert.ok(f.categoria, f.id);
   }
-});
-
-test("objetivos com tempos editáveis e formato mm:ss", () => {
-  assert.deepEqual(OBJETIVOS.map((o) => o.id), ["dragao", "arauto", "barao"]);
-  assert.equal(formatarTempo(360), "6:00");
-  assert.equal(formatarTempo(65), "1:05");
-  assert.equal(formatarTempo(-5), "0:00");
 });
 
 test("progresso de compra marca feitos, próximo e gasto", () => {

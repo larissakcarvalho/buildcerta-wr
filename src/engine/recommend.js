@@ -27,6 +27,14 @@ export const MODOS_JOGO = [
   },
 ];
 
+// Etapas do fluxo por modo. ARAM é diferente: rota única e sem adversário
+// de rota, então essas etapas simplesmente não existem nele.
+export function passosDoModo(modoId) {
+  return modoId === "aram"
+    ? ["campeao", "equipe", "inimigos", "problemas", "build"]
+    : ["campeao", "rota", "equipe", "adversario", "inimigos", "problemas", "build"];
+}
+
 const MAX_SITUACIONAIS = 3;
 const NUCLEO_INTOCAVEL = 2;
 
@@ -77,7 +85,7 @@ const LIMIAR_COMPOSICAO = {
   "muito-ap": 2,
 };
 
-export function analisarComposicao(inimigos) {
+export function analisarComposicao(inimigos, { limiarMinimo = null } = {}) {
   const fontes = new Map(); // problema -> [nomes]
   const registrar = (problema, nome) => {
     if (!fontes.has(problema)) fontes.set(problema, []);
@@ -96,7 +104,7 @@ export function analisarComposicao(inimigos) {
     }
   }
   const problemas = [...fontes.entries()]
-    .filter(([id, nomes]) => nomes.length >= (LIMIAR_COMPOSICAO[id] ?? 2))
+    .filter(([id, nomes]) => nomes.length >= (limiarMinimo ?? LIMIAR_COMPOSICAO[id] ?? 2))
     .map(([id, nomes]) => ({ id, fontes: nomes, forca: nomes.length }))
     .sort(
       (a, b) =>
@@ -406,6 +414,19 @@ function ajustesDaRota(dados, campeao, rotaId) {
   return { id: rotaId, rotulo, comum, ajustes };
 }
 
+// Feitiços do ARAM: sem Golpear e sem feitiço de rota. Quem precisa
+// entrar na luta (corpo a corpo) usa Bola de Neve para chegar; quem joga
+// de longe usa Claridade para não ficar sem mana no poke contínuo.
+const ARQUETIPOS_BOLA_DE_NEVE = [
+  "assassino-ad", "assassino-ap", "lutador-ad", "lutador-ap",
+  "tanque", "suporte-tanque",
+];
+export function feiticosAram(campeao) {
+  return ARQUETIPOS_BOLA_DE_NEVE.includes(campeao.arquetipo)
+    ? ["Flash", "Bola de Neve"]
+    : ["Flash", "Claridade"];
+}
+
 export function recomendar(
   dados,
   {
@@ -423,13 +444,29 @@ export function recomendar(
     rotaId && ROTAS.includes(rotaId) ? rotaId : null; // definida após o campeão
   const campeao = dados.campeoes.find((c) => c.id === campeaoId);
   if (!campeao) throw new Error(`Campeão desconhecido: ${campeaoId}`);
-  const oponente = oponenteId
+  const ehAram = modo.id === "aram";
+  // ARAM não tem rota nem adversário de rota: qualquer rota/oponente que
+  // venha de link antigo ou de troca de modo é ignorado aqui (a seleção
+  // continua guardada na interface para quando voltar ao Normal/Ranqueada).
+  const oponente = !ehAram && oponenteId
     ? dados.campeoes.find((c) => c.id === oponenteId) ?? null
     : null;
-  const rota = rotaEscolhida ?? campeao.rotas[0];
-  const infoRota = ajustesDaRota(dados, campeao, rota);
-  // Time inimigo completo: adversário de rota + resto, no máximo 5.
-  const idsTime = [...new Set([oponenteId, ...inimigosIds].filter(Boolean))].slice(0, 5);
+  const rota = ehAram ? "aram" : (rotaEscolhida ?? campeao.rotas[0]);
+  const infoRota = ehAram
+    ? {
+        id: "aram",
+        rotulo: "ARAM — rota única",
+        comum: true,
+        ajustes: [
+          "No ARAM todo mundo joga na mesma rota e luta em equipe desde o início: a build prioriza poke, sustentação e respostas ao time inimigo inteiro (anti-cura, anti-escudo e contra controle), sem item de missão de suporte nem Golpear.",
+        ],
+      }
+    : ajustesDaRota(dados, campeao, rota);
+  // Time inimigo completo: no mapa normal, adversário de rota + resto;
+  // no ARAM, os até 5 inimigos escolhidos (sem principal de rota).
+  const idsTime = [...new Set(
+    (ehAram ? inimigosIds : [oponenteId, ...inimigosIds]).filter(Boolean),
+  )].filter((id) => id !== campeaoId).slice(0, 5);
   const timeInimigo = idsTime
     .map((id) => dados.campeoes.find((c) => c.id === id))
     .filter(Boolean);
@@ -441,7 +478,10 @@ export function recomendar(
   const aliados = idsAliados
     .map((id) => dados.campeoes.find((c) => c.id === id))
     .filter(Boolean);
-  const composicao = analisarComposicao(timeInimigo);
+  // No ARAM todos os inimigos estão na mesma rota lutando com você, então
+  // um campeão só já conta como problema da composição; no mapa normal é
+  // preciso o problema se repetir no time.
+  const composicao = analisarComposicao(timeInimigo, ehAram ? { limiarMinimo: 1 } : {});
   const fontesPorProblema = new Map(
     composicao.problemas.map((p) => [p.id, p.fontes]),
   );
@@ -509,7 +549,7 @@ export function recomendar(
   }
 
   const novos = situacionais.filter((s) => !s.jaNoNucleo).map((s) => s.itemId);
-  const maxFinais = rota === "suporte" && modo.id !== "aram" ? 4 : 5;
+  const maxFinais = rota === "suporte" ? 4 : 5;
   const itensFinais = [
     ...nucleo.slice(
       0,
@@ -530,7 +570,7 @@ export function recomendar(
   }
 
   const ordemCompra = [
-    ...(rota === "suporte" && modo.id !== "aram"
+    ...(rota === "suporte"
       ? [{ itemId: itemDeSuporte(campeao), etapa: "Item de suporte" }]
       : []),
     { itemId: itensFinais[0], etapa: "1º item" },
@@ -619,10 +659,12 @@ export function recomendar(
     modo: { id: modo.id, rotulo: modo.rotulo, descricao: modo.descricao, temBan: modo.temBan },
     bans: {
       temBan: modo.temBan,
-      sugestoes: sugerirBans(dados, campeao, {
-        rotaId: rotaGuia,
-        excluirIds: [...idsAliados, ...idsTime],
-      }),
+      sugestoes: ehAram
+        ? []
+        : sugerirBans(dados, campeao, {
+            rotaId: rotaGuia,
+            excluirIds: [...idsAliados, ...idsTime],
+          }),
       explicacao: modo.temBan
         ? "Sugestão pelos traços de quem mais pune seu tipo de campeão, sua rota e buffs do patch — não é estatística de counter."
         : modo.id === "aram"
@@ -650,25 +692,30 @@ export function recomendar(
           // A rota manda nos feitiços: selva exige Golpear; suporte troca
           // o feitiço de rota solo por proteção/pressão na dupla.
           feiticos:
-            modo.id !== "aram" && rota === "selva"
+            ehAram
+              ? feiticosAram(campeao)
+              : rota === "selva"
               ? ["Golpear (Smite)", "Flash"]
-              : modo.id !== "aram" && rota === "suporte"
+              : rota === "suporte"
                 ? ["Flash", itemDeSuporte(campeao) === "foice-espectral" ? "Incendiar" : "Exaustão"]
                 : dados.arquetipos[campeao.arquetipo].feiticos ?? [],
           motivo:
-            modo.id !== "aram" && rota === "selva"
+            ehAram
+              ? (feiticosAram(campeao)[1] === "Bola de Neve"
+                  ? "Flash para sair do perigo; Bola de Neve é o feitiço do ARAM para você, que luta de perto, chegar no time inimigo sem atravessar a rota toda a pé."
+                  : "Flash para sair do perigo; Claridade devolve mana para você e aliados próximos — no ARAM, quem joga de longe gasta mana o tempo todo no poke.")
+              : rota === "selva"
               ? "Golpear (Smite) é obrigatório na selva: garante os monstros grandes e os objetivos (Dragão, Arauto, Barão) e evolui ao limpar campos. Flash para entrar e sair das lutas."
-              : modo.id !== "aram" && rota === "suporte"
+              : rota === "suporte"
                 ? itemDeSuporte(campeao) === "foice-espectral"
                   ? "Flash para se posicionar; Incendiar pressiona a dupla inimiga e corta a cura dela na troca."
                   : "Flash para se posicionar; Exaustão enfraquece quem pular no seu atirador e salva a troca."
                 : dados.arquetipos[campeao.arquetipo].feiticosMotivo ?? "",
           ordemHabilidades: dados.arquetipos[campeao.arquetipo].ordemHabilidades ?? "",
           origem: "arquétipo — a validar no cliente",
-          modoNota:
-            modo.id === "aram"
-              ? "No ARAM não há Smite e entram feitiços do modo (como Claridade e Bola de Neve): troque o segundo feitiço se o jogo oferecer algo que ajude seu campeão a entrar ou sair da luta."
-              : "",
+          modoNota: ehAram
+            ? "Feitiços do modo ARAM: nada de Golpear (Smite) nem feitiço de rota — é luta em equipe na rota única desde o início."
+            : "",
         }
       : null,
   };
@@ -714,7 +761,9 @@ function dicasPara(dados, campeao, oponente, composicao = { problemas: [] }, equ
   }
   for (const p of composicao.problemas) {
     dicas.push(
-      `Time inimigo inteiro: ${p.fontes.join(", ")} trazem ${rotuloProblema(dados, p.id).toLowerCase()}. Por isso a build responde a isso mesmo fora da sua rota.`,
+      modo?.id === "aram"
+        ? `Na rota única do ARAM, ${p.fontes.join(", ")} trazem ${rotuloProblema(dados, p.id).toLowerCase()} para toda luta em equipe. Por isso a build responde a isso.`
+        : `Time inimigo inteiro: ${p.fontes.join(", ")} trazem ${rotuloProblema(dados, p.id).toLowerCase()}. Por isso a build responde a isso mesmo fora da sua rota.`,
     );
   }
   if (modo?.id === "aram") {
