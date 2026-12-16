@@ -12,13 +12,13 @@ const icones = JSON.parse(
 const URL_DDRAGON = new RegExp(
   `^https://ddragon\\.leagueoflegends\\.com/cdn/${icones.versaoDataDragon.replaceAll(".", "\\.")}/img/(champion|item)/[A-Za-z0-9']+\\.png$`,
 );
+// Retratos oficiais da página do Wild Rift (CDN da Riot).
+const URL_WR =
+  /^https:\/\/cmsassets\.rgpub\.io\/sanity\/images\/dsfx7636\/[a-z_]+\/[a-f0-9]+-285x32[0-9]\.jpg\?accountingTag=WR$/;
 
-test("ícones: URLs só do CDN oficial do Data Dragon, versão fixada", () => {
-  for (const url of [
-    ...Object.values(icones.campeoes),
-    ...Object.values(icones.itens),
-    ...Object.values(icones.emergencia),
-  ]) {
+test("ícones: URLs só dos CDNs oficiais da Riot (WR + Data Dragon)", () => {
+  for (const url of Object.values(icones.campeoes)) assert.match(url, URL_WR);
+  for (const url of [...Object.values(icones.itens), ...Object.values(icones.emergencia)]) {
     assert.match(url, URL_DDRAGON);
   }
 });
@@ -36,16 +36,20 @@ test("ícones: cobertura alta e fallback explícito, sem id desconhecido", () =>
     Object.keys(icones.itens).length + icones.semIcone.itens.length,
     dados.itens ? Object.keys(dados.itens).length : 0,
   );
-  assert.ok(Object.keys(icones.campeoes).length >= 140);
-  assert.ok(Object.keys(icones.itens).length >= 55);
+  assert.equal(Object.keys(icones.campeoes).length, dados.campeoes.length);
+  assert.ok(Object.keys(icones.itens).length >= 60);
 });
 
 test("ícones: apelidos conferidos apontam para o arquivo certo", () => {
-  assert.ok(icones.campeoes.bard.endsWith("/champion/Bard.png"));
-  assert.ok(icones.campeoes["nunu-willump"].endsWith("/champion/Nunu.png"));
+  assert.match(icones.campeoes.bard, URL_WR);
+  assert.match(icones.campeoes["nunu-willump"], URL_WR);
   assert.ok(icones.itens["lembrancas-de-dominik"].endsWith("/item/3036.png"));
   assert.ok(icones.itens["botas-galvanizadas"].endsWith("/item/3047.png"));
-  // Norra é exclusiva do Wild Rift: fallback, nunca ícone de outra campeã.
-  assert.ok(!icones.campeoes.norra);
-  assert.ok(icones.semIcone.campeoes.includes("Norra"));
+  // Norra é exclusiva do Wild Rift: retrato oficial da página do WR.
+  assert.match(icones.campeoes.norra, URL_WR);
+  assert.ok(icones.itens["cinzas-predestinadas"].endsWith("/item/2508.png"));
+  // Itens só do WR sem fonte oficial pública: fallback, nunca ícone errado.
+  for (const nome of ["Botas de Agilidade", "Eco Harmônico", "Orbe Infinito", "Tridente das Oceânides"]) {
+    assert.ok(icones.semIcone.itens.includes(nome), nome);
+  }
 });

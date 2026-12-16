@@ -94,7 +94,7 @@ npm test        # testes do motor (node --test)
 npm run lint
 npm run build   # produção em dist/
 python3 scripts/gerar-dados.py   # regera os dados do patch
-python3 scripts/gerar-icones.py  # regera o mapa de ícones (Data Dragon)
+python3 scripts/gerar-icones.py  # regera o mapa de ícones (WR oficial + Data Dragon)
 ```
 
 ## Estrutura
@@ -103,7 +103,7 @@ python3 scripts/gerar-icones.py  # regera o mapa de ícones (Data Dragon)
 src/
   App.jsx                  interface mobile-first, visual hextech, acessível
   data/patch-7.3h.json     144 campeões, itens, situacionais (gerado)
-  data/icones.json         mapa de ícones Data Dragon + fallback (gerado)
+  data/icones.json         mapa de ícones oficiais Riot + fallback (gerado)
   engine/recommend.js      motor de recomendação puro e testável
 scripts/gerar-dados.py     fonte editável dos dados
 test/recommend.test.js     testes (cobertura total + arquétipos + inferência)
@@ -112,17 +112,20 @@ public/                    PWA (manifest + service worker + ícone próprio)
 
 ## Ícones de campeões e itens
 
-Os ícones vêm por **hotlink do Data Dragon** (`ddragon.leagueoflegends.com`),
-o CDN público de assets da Riot — nenhuma arte é baixada ou redistribuída
+Os retratos de campeão vêm por **hotlink da página oficial do Wild Rift**
+(`wildrift.leagueoflegends.com`, imagens em `cmsassets.rgpub.io`) — os
+**144/144 campeões**, incluindo exclusivos como a Norra — e os ícones de
+item do **Data Dragon** (`ddragon.leagueoflegends.com`), o CDN público de
+assets da Riot: **61/65 itens**. Nenhuma arte é baixada ou redistribuída
 neste repositório, e o service worker cacheia as imagens já vistas para uso
 offline. As políticas da Riot para desenvolvedores listam o Data Dragon entre
 os assets que podem ser usados em produtos de fã; o projeto é gratuito, sem
-monetização, e mantém o aviso de não-afiliação. O mapeamento é por nome
-normalizado em pt-BR (`scripts/gerar-icones.py` gera `src/data/icones.json`,
-versão do Data Dragon fixada): **143/144 campeões** e **60/65 itens** com
-ícone. Sem correspondência confiável (ex.: Norra, exclusiva do Wild Rift;
-itens só do Wild Rift como Eco Harmônico e Tridente das Oceânides), a
-interface mostra a inicial em losango — nunca um ícone errado.
+monetização, e mantém o aviso de não-afiliação. O mapeamento é gerado por
+`scripts/gerar-icones.py` (versão do Data Dragon fixada). Quatro itens só do
+Wild Rift (Botas de Agilidade, Eco Harmônico, Orbe Infinito e Tridente das
+Oceânides) não têm ícone em fonte oficial pública — as notas de patch
+oficiais citam itens só em texto — então a interface mostra a inicial em
+losango, nunca um ícone errado.
 
 ## Acessibilidade
 

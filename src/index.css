@@ -675,10 +675,11 @@ footer p { color: var(--texto-suave); font-size: 0.85rem; max-width: 42rem; marg
 }
 .lista-detectados span { display: flex; gap: 8px; }
 
-/* ---------- Ícones (Data Dragon) com fallback em losango ---------- */
+/* ---------- Ícones oficiais Riot (WR + Data Dragon), fallback em losango ---------- */
 .icone {
   flex: none;
   object-fit: cover;
+  object-position: 50% 18%; /* retrato WR é vertical: prioriza o rosto */
   border: 1px solid var(--borda);
   background: var(--superficie);
   clip-path: var(--chanfro-pequeno);
