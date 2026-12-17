@@ -11,8 +11,10 @@ import {
   limparPartida, ESTADO_VAZIO,
 } from "./engine/partida.js";
 import {
-  montarNotificacaoBuild, estadoSuporteNotificacao, MENSAGENS_NOTIFICACAO,
-  TAG_NOTIFICACAO_BUILD,
+  montarEstadoNotificacao, notificacaoDoEstado, estadoSuporteNotificacao,
+  MENSAGENS_NOTIFICACAO, TAG_NOTIFICACAO_BUILD, acoesNotificacaoBuild,
+  suportaAcoesNotificacao, explicacaoAcoesNotificacao,
+  salvarEstadoNotificacao, lerEstadoNotificacao, limparEstadoNotificacao,
 } from "./engine/notificacao.js";
 
 const formatarOuro = (valor) => `${valor.toLocaleString("pt-BR")} de ouro`;
@@ -899,6 +901,17 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
             >
               <span style={{ width: `${progresso.percentual}%` }} />
             </div>
+            {progresso.proximo && (
+              <button
+                type="button"
+                className="filtro botao-comprei botao-comprei-proximo"
+                onClick={() => aoAlternarComprado(progresso.proximo.itemId)}
+                aria-label={`Marcar ${progresso.proximo.nome} como comprado`}
+              >
+                ✓ Comprei: {progresso.proximo.nome}
+                {progresso.proximo.preco != null ? ` (${formatarOuro(progresso.proximo.preco)})` : ""}
+              </button>
+            )}
             {progresso.feitos > 0 && !progresso.completo && (
               <button type="button" className="filtro" onClick={aoDesfazerCompra}>
                 Desfazer última marcação
@@ -909,6 +922,7 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
             {resultado.ordemCompra.map((passo, indice) => (
               <li
                 key={passo.itemId}
+                id={progresso.proximo?.itemId === passo.itemId ? "proximo-item" : undefined}
                 className={[
                   passo.situacional ? "situacional" : "",
                   comprados.includes(passo.itemId) ? "item-comprado" : "",
@@ -958,7 +972,7 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
                   )}
                   <button
                     type="button"
-                    className="filtro botao-comprei"
+                    className={`filtro botao-comprei${progresso.proximo?.itemId === passo.itemId ? " botao-comprei-proximo" : ""}`}
                     aria-pressed={comprados.includes(passo.itemId)}
                     onClick={() => aoAlternarComprado(passo.itemId)}
                   >
@@ -1210,19 +1224,26 @@ export default function App() {
   const [inicial] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     const telaParam = params.get("tela") === "ferramentas" ? "ferramentas" : null;
+    // Toque na notificação da build: abre direto na build pronta, na aba
+    // Build, com o próximo item em destaque (no iPhone é assim que se
+    // marca a compra, já que lá a notificação não tem botão).
+    const abrirBuild = params.get("abrir") === "build";
+    const diretoNaBuild = (estado) => (abrirBuild
+      ? { ...estado, tela: "build", passoAtual: 7, abaResultado: "build" }
+      : estado);
     const salva = lerPartida(localStorage, catalogos);
     // Sem link, ou com a URL da própria partida restaurada: vale o salvo.
     // Link compartilhado com escolhas diferentes tem prioridade.
     if (!temLinkCompartilhado(params) || estadoConfereComLink(salva, params)) {
-      if (salva) return telaParam ? { ...salva, tela: telaParam } : salva;
-      return { ...ESTADO_VAZIO, tela: telaParam ?? "build" };
+      if (salva) return diretoNaBuild(telaParam ? { ...salva, tela: telaParam } : salva);
+      return diretoNaBuild({ ...ESTADO_VAZIO, tela: telaParam ?? "build" });
     }
     const valido = (id) => dados.campeoes.some((c) => c.id === id);
     const campeaoId = valido(params.get("c")) ? params.get("c") : null;
     const modoId = MODOS_JOGO.some((m) => m.id === params.get("m"))
       ? params.get("m")
       : "normal";
-    return sanearEstado({
+    return diretoNaBuild(sanearEstado({
       campeaoId,
       oponenteId: valido(params.get("o")) ? params.get("o") : null,
       problemas: (params.get("p") ?? "").split(","),
@@ -1233,7 +1254,7 @@ export default function App() {
       // Link compartilhado com campeão abre direto na build pronta.
       passoAtual: campeaoId ? 7 : 1,
       tela: telaParam ?? "build",
-    }, catalogos);
+    }, catalogos));
   });
   const [campeaoId, setCampeaoId] = useState(inicial.campeaoId);
   const [oponenteId, setOponenteId] = useState(inicial.oponenteId);
@@ -1324,7 +1345,12 @@ export default function App() {
     [favoritos, recentes, historico],
   );
   const comprados = chaveBuild ? (compradosPorBuild[chaveBuild] ?? []) : [];
+  // Última mudança de compra feita NESTE app: a releitura do estado
+  // compartilhado (notificação) só aplica o que for mais novo que isso,
+  // para nunca desfazer uma marcação feita na tela.
+  const ultimaCompraLocalRef = useRef(0);
   const alternarComprado = (itemId) => {
+    ultimaCompraLocalRef.current = Date.now();
     if (!chaveBuild) return;
     setCompradosPorBuild((atual) => {
       const lista = atual[chaveBuild] ?? [];
@@ -1337,6 +1363,7 @@ export default function App() {
     });
   };
   const desfazerCompra = () => {
+    ultimaCompraLocalRef.current = Date.now();
     if (!chaveBuild) return;
     setCompradosPorBuild((atual) => {
       const lista = atual[chaveBuild] ?? [];
@@ -1439,20 +1466,35 @@ export default function App() {
   // a ordem de compra para a barra de notificações ao montar a build e
   // atualiza a mesma notificação (tag fixa) ao marcar "Comprei esse" —
   // assim ela lê o próximo item puxando a barra, sem sair do jogo.
+  // No Android a notificação tem botão "✓ Comprei" (e "Desfazer") e a
+  // imagem do próximo item: dá para marcar a compra direto da barra, sem
+  // abrir o app (o service worker avança no estado compartilhado). No
+  // iPhone o Safari não suporta botões em notificação web: o toque nela
+  // abre o app direto na build, com o próximo item em destaque.
   // No iPhone só funciona com o app instalado na Tela de Início (iOS 16.4+).
+  const ehIOS =
+    /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const suporteNotificacao = estadoSuporteNotificacao({
     temNotification: typeof Notification !== "undefined",
     temServiceWorker: "serviceWorker" in navigator,
-    ehIOS:
-      /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
+    ehIOS,
     instalado:
       window.matchMedia("(display-mode: standalone)").matches ||
       navigator.standalone === true,
   });
+  const acoesNaNotificacao = suportaAcoesNotificacao({
+    maxActions: typeof Notification !== "undefined" ? Notification.maxActions : 0,
+    ehIOS,
+  });
   const ultimaNotificacaoRef = useRef("");
+  const cachesDoAparelho = () => ("caches" in window ? window.caches : null);
   const enviarNotificacaoBuild = async ({ forcar = false, renotify = false } = {}) => {
-    const notificacao = montarNotificacaoBuild(resultado, comprados);
+    const urlBuild = `${window.location.pathname}${window.location.search}`;
+    const estado = montarEstadoNotificacao(resultado, comprados, {
+      chaveBuild, url: urlBuild, iconesItens: icones.itens,
+    });
+    const notificacao = notificacaoDoEstado(estado);
     const permitida =
       typeof Notification !== "undefined" && Notification.permission === "granted";
     if (!notificacao || !permitida) return false;
@@ -1461,15 +1503,38 @@ export default function App() {
     try {
       const registro = await navigator.serviceWorker.getRegistration();
       if (!registro) return false;
-      await registro.showNotification(notificacao.titulo, {
+      // Estado compartilhado com o service worker ANTES de mostrar: é ele
+      // que o botão "✓ Comprei" da notificação avança sem abrir o app.
+      await salvarEstadoNotificacao(cachesDoAparelho(), estado);
+      const opcoes = {
         body: notificacao.corpo,
-        icon: "/icon-192.png",
+        // Ícone oficial do próximo item como ícone e imagem grande da
+        // notificação (Android mostra grande ao expandir), para achar o
+        // item na loja do jogo. No iPhone o ícone é o do app e vale o
+        // nome em destaque na primeira linha.
+        icon: notificacao.imagemProximoItem ?? "/icon-192.png",
+        image: notificacao.imagemProximoItem ?? undefined,
         badge: "/icon-192.png",
         tag: notificacao.tag,
         renotify,
         requireInteraction: true,
-        data: { url: `${window.location.pathname}${window.location.search}` },
-      });
+        actions: acoesNotificacaoBuild({
+          suportaAcoes: acoesNaNotificacao,
+          proximoItemId: notificacao.proximoItemId,
+          compradosIds: notificacao.compradosIds,
+        }),
+        data: { url: urlBuild, chaveBuild },
+      };
+      try {
+        await registro.showNotification(notificacao.titulo, opcoes);
+      } catch {
+        // Plataforma que rejeita opção não suportada (ações/imagem):
+        // mostra a notificação simples em vez de falhar em silêncio.
+        const simples = { ...opcoes };
+        delete simples.actions;
+        delete simples.image;
+        await registro.showNotification(notificacao.titulo, simples);
+      }
       ultimaNotificacaoRef.current = assinatura;
       return true;
     } catch {
@@ -1478,12 +1543,76 @@ export default function App() {
   };
   const fecharNotificacaoBuild = async () => {
     ultimaNotificacaoRef.current = "";
+    limparEstadoNotificacao(cachesDoAparelho());
     try {
       const registro = await navigator.serviceWorker.getRegistration();
       const abertas = await registro?.getNotifications({ tag: TAG_NOTIFICACAO_BUILD });
       abertas?.forEach((n) => n.close());
     } catch { /* sem notificação aberta */ }
   };
+
+  // Compras marcadas direto da notificação (Android): o service worker
+  // avança no estado compartilhado e avisa por mensagem se o app estiver
+  // aberto; ao voltar ao foco, o app relê o estado e reflete os itens.
+  const aplicarCompradosDaNotificacao = (chave, compradosIds) => {
+    if (!chave || !Array.isArray(compradosIds)) return;
+    setCompradosPorBuild((atual) => {
+      const antes = atual[chave] ?? [];
+      if (antes.length === compradosIds.length &&
+          antes.every((id, i) => id === compradosIds[i])) return atual;
+      const novo = { ...atual, [chave]: compradosIds };
+      try { localStorage.setItem("buildcerta.comprados", JSON.stringify(novo)); } catch { /* sem armazenamento */ }
+      return novo;
+    });
+  };
+  useEffect(() => {
+    let vivo = true;
+    const relerEstadoCompartilhado = async () => {
+      const estado = await lerEstadoNotificacao(cachesDoAparelho());
+      if (!vivo || !estado?.chaveBuild) return;
+      if ((estado.atualizadoEm ?? 0) <= ultimaCompraLocalRef.current) return;
+      // A notificação já mostra este conteúdo: não reenviar igual.
+      const notificacao = notificacaoDoEstado(estado);
+      if (notificacao) {
+        ultimaNotificacaoRef.current = `${notificacao.titulo}\n${notificacao.corpo}`;
+      }
+      aplicarCompradosDaNotificacao(estado.chaveBuild, estado.compradosIds);
+    };
+    const aoVoltar = () => { if (!document.hidden) relerEstadoCompartilhado(); };
+    const aoReceberMensagem = (evento) => {
+      if (evento.data?.type === "buildcerta-comprados-atualizados") {
+        aplicarCompradosDaNotificacao(evento.data.chaveBuild, evento.data.compradosIds);
+      }
+    };
+    relerEstadoCompartilhado();
+    window.addEventListener("focus", aoVoltar);
+    window.addEventListener("pageshow", aoVoltar);
+    document.addEventListener("visibilitychange", aoVoltar);
+    navigator.serviceWorker?.addEventListener("message", aoReceberMensagem);
+    return () => {
+      vivo = false;
+      window.removeEventListener("focus", aoVoltar);
+      window.removeEventListener("pageshow", aoVoltar);
+      document.removeEventListener("visibilitychange", aoVoltar);
+      navigator.serviceWorker?.removeEventListener("message", aoReceberMensagem);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Aberta pelo toque na notificação (?abrir=build): limpa o parâmetro da
+  // URL e rola até o próximo item, para o botão "Comprei" já estar na
+  // tela sem ela precisar procurar — é o caminho do iPhone.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("abrir") !== "build") return;
+    url.searchParams.delete("abrir");
+    window.history.replaceState(null, "", url);
+    const timer = setTimeout(() => {
+      document.getElementById("proximo-item")
+        ?.scrollIntoView({ block: "center" });
+    }, 350);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Com a preferência ligada, dispara ao chegar na tela da build e
   // atualiza (sem apitar de novo) quando a build ou os comprados mudam.
@@ -1525,7 +1654,11 @@ export default function App() {
     }
     setPermissaoNotificacao("granted");
     setPreferencias({ ...preferencias, notificarBuild: true });
-    setMensagemNotificacao(MENSAGENS_NOTIFICACAO.ligada);
+    setMensagemNotificacao(
+      `${MENSAGENS_NOTIFICACAO.ligada} ${explicacaoAcoesNotificacao({
+        ehIOS, suportaAcoes: acoesNaNotificacao,
+      })}`,
+    );
     // Manda a build atual na hora, como confirmação do que ela vai ver.
     enviarNotificacaoBuild({ forcar: true, renotify: true });
   };
@@ -1755,7 +1888,9 @@ export default function App() {
               <small>
                 {suporteNotificacao === "precisa-instalar"
                   ? "no iPhone, instale na Tela de Início antes (Compartilhar → Adicionar à Tela de Início)"
-                  : "ordem de compra na barra de notificações, sem sair do jogo"}
+                  : `ordem de compra na barra de notificações, sem sair do jogo. ${explicacaoAcoesNotificacao({
+                      ehIOS, suportaAcoes: acoesNaNotificacao,
+                    })}`}
               </small>
             </button>
             {mensagemNotificacao && (

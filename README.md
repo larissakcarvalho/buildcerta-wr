@@ -107,10 +107,20 @@ numerada com preços — para ler puxando a barra durante a partida, sem sair
 do jogo. É notificação **local** (Web Notifications API + service worker,
 `src/engine/notificacao.js`), sem servidor de push: dispara ao chegar na
 tela da build e a mesma notificação (tag fixa) se atualiza ao marcar
-“Comprei esse”; tocar nela foca/abre o app na build; Nova partida a fecha.
-A permissão só é pedida ao tocar no botão. No **Android** funciona pelo
-Chrome; no **iPhone** só com o app instalado na Tela de Início (iOS 16.4+) —
-fora dela, o app explica o passo a passo em vez de falhar em silêncio.
+“Comprei esse”; Nova partida a fecha. A permissão só é pedida ao tocar no
+botão. A notificação leva a **imagem do próximo item** (ícone oficial, o
+mesmo do app) para reconhecer na loja do jogo, e a imagem troca ao avançar
+a compra. No **Android** (Chrome) ela tem botões **“✓ Comprei”** e
+**“Desfazer”**: marcar a compra direto da barra, sem abrir o app — o
+service worker avança no estado compartilhado (Cache API, já que ele não
+acessa localStorage; `public/sw.js`) e a notificação se atualiza para o
+próximo item, em silêncio; ao voltar ao app, os itens marcados aparecem
+refletidos. No **iPhone** só com o app instalado na Tela de Início
+(iOS 16.4+) — fora dela, o app explica o passo a passo em vez de falhar em
+silêncio — e o Safari **não suporta botões** em notificação web (o ícone é
+sempre o do app): lá vale o nome do próximo item em destaque na primeira
+linha, e um toque na notificação abre o app direto na build, já rolado
+até o próximo item com o botão “✓ Comprei” em destaque.
 
 Extras: **composição inimiga inteira** (problemas repetidos no time todo —
 cura, escudo, tanque, CC, dano mágico, explosão — ajustam os situacionais com

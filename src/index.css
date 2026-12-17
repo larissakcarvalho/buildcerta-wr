@@ -1462,6 +1462,14 @@ li.situacional .slot-inventario { border-color: rgba(10, 200, 185, 0.6); box-sha
 .build li.item-proximo { box-shadow: inset 0 0 0 1px var(--dourado); }
 .build li.item-proximo::before { top: 10px; right: 10px; clip-path: none; border-radius: 999px; }
 .botao-comprei { min-height: 44px; }
+/* Próximo item: botão de compra em destaque — é o toque rápido ao abrir
+   pelo aviso no celular (no iPhone a notificação não tem botão). */
+.botao-comprei-proximo {
+  min-height: 48px; font-weight: 800;
+  color: #1a1206; background: var(--ouro-grad); border-color: var(--dourado);
+  box-shadow: 0 6px 18px rgba(200, 155, 60, 0.35);
+}
+.progresso-compra .botao-comprei-proximo { justify-self: start; }
 .botas { padding: var(--e4); gap: var(--e4); }
 .barra-progresso { clip-path: none; border-radius: 999px; border-color: var(--linha-fraca); }
 @media (max-width: 560px) {
