@@ -295,8 +295,12 @@ de Jaguaruana, Ceará. O BuildCerta WR nasceu para ajudar a namorada dela,
 iniciante no Wild Rift, a montar builds entendendo o porquê de cada item — e
 virou projeto aberto para qualquer iniciante.
 
+## Contato
+
 - GitHub: https://github.com/larissakcarvalho
+- LinkedIn: https://www.linkedin.com/in/larissa-carvalho-b77b4a1a2
 - Instagram dev: https://www.instagram.com/dev.larissakcarvalho/ (@dev.larissakcarvalho)
+- E-mail: larissak.decarvalho@gmail.com
 - Portfólio: https://muse.ai/s/site-portfolio-pessoal-xmxe6xwxaxixg8emxo/tltco81BxSHwxtWLnH7hP29PLrcnF0A7_-RHNXl0rl8
 - App no ar: https://buildcerta-wr.vercel.app
 
