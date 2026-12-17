@@ -14,6 +14,11 @@
 // com a base aliada no canto inferior esquerdo e a inimiga no superior
 // direito, como no minimapa.
 
+// Estrutura de cada tutorial: id/rótulo da rota, resumo de uma
+// frase, pontos do mapa (x/y em % para o SVG do App.jsx, com legenda
+// em texto — o mapa nunca é a única fonte da informação), passos da
+// partida em ordem, erros comuns de iniciante e checklist rápido.
+// Conteúdo editorial: mudar texto aqui não muda regra nenhuma do app.
 export const TUTORIAIS_ROTAS = [
   {
     id: "barao",
@@ -480,6 +485,11 @@ export const TUTORIAIS_ROTAS = [
 
 export const IDS_ROTAS_TUTORIAL = TUTORIAIS_ROTAS.map((r) => r.id);
 
+/**
+ * Tutorial de uma rota pelo id ("barao", "selva", "meio", "dragao",
+ * "suporte"); null para id desconhecido, para a tela cair na rota
+ * preferida em vez de quebrar com link/estado antigo.
+ */
 export function tutorialDaRota(id) {
   return TUTORIAIS_ROTAS.find((r) => r.id === id) ?? TUTORIAIS_ROTAS[0];
 }

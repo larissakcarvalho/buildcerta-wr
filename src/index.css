@@ -6,6 +6,12 @@
    abas; desktop com escolhas à esquerda e build fixa à direita.
    Espaçamentos em escala única: 4/8/12/16/24/32. */
 
+/* Organização: variáveis/temas, base, cabeçalho e progresso, painéis,
+   seletores, resultado e ordem de compra, ferramentas, tutorial de
+   rotas e os temas claro/alto contraste. As cores e espaçamentos
+   vivem nas variáveis abaixo — tema novo muda variável, não regra
+   espalhada. Acessibilidade (foco visível, fonte maior, alto
+   contraste, movimento reduzido) é requisito, não enfeite. */
 :root {
   --fundo: #010a13;
   --superficie: #0a1428;

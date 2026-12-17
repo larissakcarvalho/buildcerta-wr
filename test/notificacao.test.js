@@ -1,3 +1,6 @@
+// Notificação do próximo item (src/engine/notificacao.js): estado
+// compartilhado com o service worker, avanço "✓ Comprei"/"Desfazer",
+// ações por plataforma (Android x iPhone) e suporte por aparelho.
 import test from "node:test";
 import assert from "node:assert/strict";
 import dados from "../src/data/patch-7.3h.json" with { type: "json" };

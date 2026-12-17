@@ -1,3 +1,6 @@
+// Persistência da partida (src/engine/partida.js): salvar/restaurar
+// sem perder escolhas, saneamento de estado antigo/adulterado e a
+// prioridade do link compartilhado sobre o estado salvo.
 import test from "node:test";
 import assert from "node:assert/strict";
 import dados from "../src/data/patch-7.3h.json" with { type: "json" };

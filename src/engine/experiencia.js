@@ -2,6 +2,11 @@
 // apelidos de campeões, ordenação por recentes/favoritos, glossário,
 // frases prontas e progresso de compra.
 
+/**
+ * Normaliza texto para busca/comparação: minúsculas, sem acento e
+ * sem espaços nas pontas — "Miss Fortune", "miss fortune" e
+ * "MISS FORTUNE" viram a mesma chave.
+ */
 export const normalizarTexto = (texto) =>
   String(texto ?? "")
     .normalize("NFD")
@@ -167,6 +172,14 @@ export function campeaoCasaBusca(campeao, termoBruto) {
   return apelidos.some((a) => a.includes(termo) || termo.includes(a));
 }
 
+/**
+ * Busca campeões por nome ou apelido, já na ordem de exibição.
+ * Termo vazio devolve a lista inteira (a grade abre completa).
+ *
+ * @param {Array} campeoes catálogo de campeões do patch
+ * @param {string} termoBruto o que a pessoa digitou
+ * @returns {Array} campeões que casam com o termo
+ */
 export function buscarCampeoes(campeoes, termoBruto) {
   const termo = normalizarTexto(termoBruto);
   if (!termo) return [...campeoes];
@@ -198,6 +211,11 @@ export function ordenarPorUso(campeoes, idsPrioritarios = []) {
   });
 }
 
+/**
+ * Registra um campeão como usado agora: vai para a frente da lista
+ * de recentes, sem duplicar e respeitando o limite — é o que faz
+ * quem ela joga sempre aparecer primeiro nas seleções.
+ */
 export function registrarUso(ids, id, limite = 12) {
   if (!id) return ids;
   return [id, ...ids.filter((x) => x !== id)].slice(0, limite);
@@ -305,6 +323,10 @@ export const GLOSSARIO = [
   { termo: "fantasma", definicao: "Feitiço que aumenta sua velocidade e deixa atravessar minions por alguns segundos." },
 ];
 
+/**
+ * Definição simples de um termo do glossário, ou null se o termo
+ * não está no glossário (a interface só torna tocável o que existe).
+ */
 export function definicaoTermo(termo) {
   const alvo = normalizarTexto(termo);
   return GLOSSARIO.find((g) => normalizarTexto(g.termo) === alvo) ?? null;

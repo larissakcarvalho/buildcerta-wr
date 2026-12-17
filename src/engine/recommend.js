@@ -54,6 +54,12 @@ const PRIORIDADE = {
   "muito-escudo": 65,
 };
 
+/**
+ * Problemas que o adversário de rota impõe, derivados dos traços
+ * dele (cura, escudo, controle, tanque, explosão, poke). É a base
+ * dos situacionais: cada problema vira, no máximo, um item-resposta
+ * do grupo do campeão. Sem adversário (ARAM/início do fluxo), vazio.
+ */
 export function problemasDoAdversario(adversario) {
   if (!adversario) return [];
   const problemas = new Set();
@@ -85,6 +91,15 @@ const LIMIAR_COMPOSICAO = {
   "muito-ap": 2,
 };
 
+/**
+ * Problemas do time inimigo inteiro, agregando os traços dos até 5
+ * inimigos. O limiar evita responder a um campeão isolado fora da
+ * rota; no ARAM o chamador baixa o limiar, porque lá todo mundo
+ * luta junto o tempo todo.
+ *
+ * @returns {{problemas: Array<{id: string, forca: number, fontes: string[]}>}}
+ *   problemas ordenados pela força, com quem os causa (fontes)
+ */
 export function analisarComposicao(inimigos, { limiarMinimo = null } = {}) {
   const fontes = new Map(); // problema -> [nomes]
   const registrar = (problema, nome) => {
@@ -120,6 +135,12 @@ export function analisarComposicao(inimigos, { limiarMinimo = null } = {}) {
 const GRUPOS_ANTI_CURA = ["tanque", "suporte-tanque", "suporte-encantador", "magico"];
 const GRUPOS_DANO = ["fisico", "fisico-critico", "magico"];
 
+/**
+ * O que a equipe aliada já cobre ou deixa faltando. Cobertura aliada
+ * só rebaixa a prioridade do situacional e vira dica de conversa
+ * ("combine com X") — nunca apaga a resposta, porque não dá para
+ * presumir o item que o aliado vai fechar.
+ */
 export function analisarEquipeAliada(campeao, aliados, problemasIds = new Set()) {
   const time = [campeao, ...aliados];
   const conhecidos = time.length;
@@ -271,6 +292,11 @@ const MOTIVO_TRACO = {
   tanque: "aguenta seu dano e fica na sua frente",
 };
 
+/**
+ * Sugestões de ban para a Ranqueada, derivadas só dos dados que
+ * temos (rota, traços que punem o seu tipo, buff do patch) — sem
+ * base de counters inventada. A interface apresenta como sugestão.
+ */
 export function sugerirBans(dados, campeao, { rotaId = null, excluirIds = [] } = {}) {
   const excluir = new Set([campeao.id, ...excluirIds]);
   const rotasAlvo = rotaId ? [rotaId] : campeao.rotas;
@@ -307,6 +333,11 @@ export function sugerirBans(dados, campeao, { rotaId = null, excluirIds = [] } =
 
 // Com o ouro que a pessoa tem agora, o que dá para comprar seguindo a
 // ordem (sem contar componentes já comprados — o app avisa isso).
+/**
+ * Com o ouro atual, o que dá para fechar seguindo a ordem de compra
+ * e quanto falta para o próximo item. Componentes já comprados não
+ * entram na conta (o app avisa), para não prometer preço errado.
+ */
 export function planejarCompra(ordemCompra, ouro) {
   const valor = Math.max(0, Math.floor(Number(ouro) || 0));
   let acumulado = 0;
@@ -355,6 +386,11 @@ const PESO_ROTA = {
   suporte: { "muita-cura": 8, "muito-escudo": 5 },
 };
 
+/**
+ * Item de missão do suporte conforme o estilo do campeão: quem
+ * pokeia/pressiona leva Foice Espectral; quem protege leva Escudo
+ * Relíquia. Ocupa um espaço da build (4 itens finais, não 5).
+ */
 export function itemDeSuporte(campeao) {
   // Quem protege de perto (tanque/encantador/lutador) gera ouro executando
   // minions com o Escudo; quem causa dano de longe (poke) usa a Foice.
@@ -421,12 +457,43 @@ const ARQUETIPOS_BOLA_DE_NEVE = [
   "assassino-ad", "assassino-ap", "lutador-ad", "lutador-ap",
   "tanque", "suporte-tanque",
 ];
+/**
+ * Feitiços do ARAM por estilo: corpo a corpo usa Bola de Neve para
+ * chegar na luta; quem joga de longe usa Claridade para sustentar
+ * o poke. Flash sempre, para sair do perigo.
+ */
 export function feiticosAram(campeao) {
   return ARQUETIPOS_BOLA_DE_NEVE.includes(campeao.arquetipo)
     ? ["Flash", "Bola de Neve"]
     : ["Flash", "Claridade"];
 }
 
+/**
+ * Recomenda a build completa da partida — o coração do app.
+ *
+ * Como decide, nesta ordem:
+ * 1. núcleo do arquétipo (ou específico do campeão), ajustado à rota
+ *    (suporte troca um final pelo item de missão; selva prioriza
+ *    limpar e gankar; ARAM ignora rota e adversário de rota);
+ * 2. problemas da partida, juntando os marcados à mão, os do
+ *    adversário de rota, os da composição inimiga e o que falta na
+ *    equipe aliada — cada um com sua origem, para a justificativa
+ *    dizer de onde veio a resposta;
+ * 3. até 3 situacionais, um por problema, na ordem de prioridade
+ *    (problema, força na composição, cobertura aliada, rota/modo),
+ *    sem repetir item, sem recomendar item nerfado no patch e sem
+ *    derrubar os 2 primeiros itens do núcleo, que são a identidade
+ *    da build.
+ *
+ * @param {object} dados catálogo do patch (src/data/patch-*.json)
+ * @param {object} escolhas campeão, adversário, equipes, modo,
+ *   problemas marcados e rota — ids inválidos são ignorados/saneados,
+ *   exceto o campeão, que é obrigatório
+ * @returns {object} build (ordem de compra, situacionais com
+ *   justificativa, botas, runas/feitiços), dicas em linguagem
+ *   simples e o contexto (modo, rota, equipes) para a interface
+ * @throws {Error} se o campeão não existe no catálogo
+ */
 export function recomendar(
   dados,
   {
@@ -721,6 +788,11 @@ export function recomendar(
   };
 }
 
+// Dicas em linguagem simples que acompanham a build: ordem de
+// compra, origem da build (arquétipo x específica), balanceamento
+// do patch, leitura do adversário/composição/equipe e nota do modo.
+// Separado de recomendar() para a regra de itens não se misturar
+// com o texto que a iniciante lê.
 function dicasPara(dados, campeao, oponente, composicao = { problemas: [] }, equipe = null, modo = null, infoRota = null) {
   const dicas = [
     "Compre na ordem mostrada: os 2 primeiros itens são o coração da build, não pule.",

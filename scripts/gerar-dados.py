@@ -524,6 +524,11 @@ GUIAS_ROTA = {
  },
 }
 
+# Montagem do catálogo: cada linha da tabela C vira um campeão com
+# núcleo/botas do arquétipo, salvo exceções específicas já validadas
+# (pool da Larissa) e o balanceamento do patch quando houver.
+# "buildOrigem" registra essa procedência para o app ser honesto na
+# tela sobre o que é padrão do arquétipo e o que foi conferido.
 campeoes = []
 for linha in C.strip().splitlines():
     nome, rotas, arquetipo, dano, tracos = linha.split("|")
@@ -543,6 +548,9 @@ for linha in C.strip().splitlines():
            if cid in BALANCEAMENTO_CAMPEOES else {}),
     })
 
+# Documento final versionado por patch: é este JSON que o app importa
+# (src/data/patch-7.3h.json). Fontes e aviso vão dentro do arquivo
+# para quem abrir os dados saber de onde vieram e o que falta validar.
 dados = {
  "patch": "7.3h", "atualizadoEm": "2026-12-16",
  "aviso": "Builds núcleo por arquétipo/classe (salvo pool ADC específica) — a validar pela Larissa e pela namorada jogando, no cliente do jogo.",
@@ -591,6 +599,9 @@ dados = {
  "campeoes": campeoes,
 }
 
+# sort_keys + indent fixo: regenerar sem mudança de conteúdo gera o
+# mesmo arquivo byte a byte, então o diff no Git mostra só o que
+# realmente mudou de um patch para o outro.
 destino = Path(__file__).resolve().parent.parent / "src/data/patch-7.3h.json"
 destino.write_text(json.dumps(dados, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
 from collections import Counter

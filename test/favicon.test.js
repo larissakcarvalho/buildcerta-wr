@@ -1,3 +1,5 @@
+// Ícones embutidos em base64: garante que os binários emitidos no
+// build são PNG/ICO válidos nos tamanhos que o HTML/manifesto pedem.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'

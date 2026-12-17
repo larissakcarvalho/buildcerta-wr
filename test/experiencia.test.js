@@ -1,3 +1,6 @@
+// Busca por apelido, ordenação por uso, glossário, frases e
+// progresso de compra (src/engine/experiencia.js) contra o catálogo
+// real do patch — apelido que aponta para campeão errado quebra aqui.
 import test from "node:test";
 import assert from "node:assert/strict";
 import dados from "../src/data/patch-7.3h.json" with { type: "json" };

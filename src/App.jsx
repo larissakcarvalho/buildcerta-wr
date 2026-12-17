@@ -1,3 +1,20 @@
+// BuildCerta WR — interface (React + Vite, PWA).
+//
+// Assistente manual de builds do Wild Rift para quem está começando:
+// a pessoa escolhe campeão, rota, adversário/equipes e problemas da
+// partida, e recebe a build adaptada com explicações em linguagem
+// simples. Não há API do Wild Rift nem leitura do jogo: tudo é manual,
+// a partir dos dados versionados por patch em src/data/.
+//
+// Organização deste arquivo:
+// - componentes de apresentação e seleção (tutorial de rotas, glossário,
+//   seletores de campeão/rota/equipe, resultado da build, ferramentas);
+// - o componente App, que guarda o estado da partida e liga a interface
+//   à engine pura em src/engine/ (recomendação, persistência da partida,
+//   dados da usuária, notificação do próximo item).
+// A lógica de regra fica na engine (testável sem navegador); aqui fica
+// só estado de tela, efeitos (salvar, notificar, compartilhar) e JSX.
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import dados from "./data/patch-7.3h.json";
 import icones from "./data/icones.json";
@@ -165,6 +182,9 @@ function MapaRota({ tutorial }) {
   );
 }
 
+// Tela "Rotas": tutorial por função (conteúdo em src/engine/rotas.js).
+// Mostra mapa esquemático, passos numerados, erros comuns e checklist;
+// o botão de montar build leva direto ao fluxo já com a rota escolhida.
 function TutorialRotas({ rotaTutorialId, aoMudarRotaTutorial, iniciante, aoMontarBuildNaRota }) {
   const tutorial = tutorialDaRota(rotaTutorialId);
   const [marcados, setMarcados] = useState({});
@@ -391,6 +411,8 @@ function TextoComGlossario({ texto }) {
   );
 }
 
+// Glossário completo (Ferramentas): os mesmos termos que aparecem
+// tocáveis nos textos da build, para consultar fora da partida.
 function Glossario() {
   const [busca, setBusca] = useState("");
   const termo = normalizar(busca.trim());
@@ -424,6 +446,8 @@ function Glossario() {
   );
 }
 
+// Frases prontas e educadas para colar no chat do jogo, com copiar
+// em um toque — comunicação rápida sem digitar no meio da partida.
 function FrasesChat() {
   const [copiada, setCopiada] = useState(null);
   const copiar = async (frase) => {
@@ -452,6 +476,9 @@ function FrasesChat() {
   );
 }
 
+// Convite para instalar o PWA. No iPhone a instalação na Tela de
+// Início é o que libera a notificação do próximo item (iOS 16.4+),
+// por isso o passo a passo aparece aqui e não só no botão de avisar.
 function InstalarApp() {
   const [prompt, setPrompt] = useState(null);
   const [instalado, setInstalado] = useState(() => window.matchMedia("(display-mode: standalone)").matches);
@@ -496,6 +523,8 @@ function InstalarApp() {
 }
 
 // Modo rápido: campeão (+ adversário fora do ARAM) e a build aparece.
+// Busca compacta do modo rápido: atalhos/recentes primeiro e filtro
+// por nome ou apelido (ex.: "mf" acha Miss Fortune), sem grade enorme.
 function BuscaRapida({ rotulo, selecionadoId, aoSelecionar, prioritarios }) {
   const [busca, setBusca] = useState("");
   const resultados = useMemo(
@@ -586,6 +615,9 @@ const ICONES_ROTA = {
   suporte: "M12 20s-7-4.3-9-9c-1.2-3 .8-6.5 4-6.5C9.4 4.5 11 6 12 7c1-1 2.6-2.5 5-2.5 3.2 0 5.2 3.5 4 6.5-2 4.7-9 9-9 9Z",
 };
 
+// Escolha da rota do campeão. Só oferece rotas em que o campeão joga;
+// a rota muda a build de verdade (suporte leva item de missão, selva
+// leva Golpear), então ela é um passo do fluxo, não um enfeite.
 function SeletorRota({ campeao, rotaId, aoSelecionar, ativo }) {
   const rotaAtual = rotaId ?? campeao?.rotas[0] ?? null;
   return (
@@ -647,6 +679,9 @@ function SeletorRota({ campeao, rotaId, aoSelecionar, ativo }) {
   );
 }
 
+// Grade de seleção de campeão (você ou adversário de rota): busca por
+// nome/apelido, filtro por rota e atalhos/recentes no topo. Quem já
+// foi escolhido do outro lado sai das opções para não duplicar.
 function SeletorCampeao({ id, numero, titulo, ajuda, selecionadoId, aoSelecionar, permitirLimpar, ativo, prioritarios = [], mostrarFiltroRota = true, atalhos = [], rotaPreferidaRotulo = null, aoAtalho = null }) {
   const [busca, setBusca] = useState("");
   const [rota, setRota] = useState("todas");
@@ -890,6 +925,11 @@ function SeloPatch({ balanceamento }) {
   );
 }
 
+// Tela da build pronta: ordem de compra com o próximo item em
+// destaque, justificativa de cada situacional, abas de apoio (dicas,
+// rota, runas/feitiços) e ações (favoritar, compartilhar, notificar,
+// registrar partida). Recebe tudo por props: quem decide é o App e
+// quem calcula é a engine — aqui é só apresentação e toques.
 function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAlternarPerdendo, favorito, aoFavoritar, aoCompartilhar, copiado, ouro, aoMudarOuro, rotaId, aoMudarRota, comprados = [], aoAlternarComprado, aoDesfazerCompra, aba = "build", aoMudarAba, notificarLigado = false, aoAlternarNotificar, mensagemNotificacao = "", aoRegistrarPartida, partidaRegistrada = false }) {
   const plano = resultado && ouro !== "" ? planejarCompra(resultado.ordemCompra, ouro) : null;
   const progresso = resultado ? progressoCompra(resultado.ordemCompra, comprados) : null;
@@ -1447,6 +1487,9 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
   );
 }
 
+// Leitura de print da tela de carregamento para preencher as equipes
+// sem digitar nome por nome. É ajuda opcional: a seleção manual
+// continua sendo o caminho principal e nada trava sem o print.
 function LeituraPrint({ aoEscolher, modoId }) {
   const [estado, setEstado] = useState("ocioso"); // ocioso | lendo | pronto | erro
   const [detectados, setDetectados] = useState([]);
@@ -1715,6 +1758,20 @@ function PainelFerramentasDados({ dadosUsuario, aoMudarRotaPreferida, aoAlternar
   );
 }
 
+/**
+ * Componente raiz: dono do estado da partida e das telas
+ * (Montar build | Rotas | Ferramentas).
+ *
+ * Responsabilidades:
+ * - restaurar a partida salva ou o link compartilhado na abertura
+ *   (src/engine/partida.js) e salvar a cada mudança, para a aba
+ *   descartada pelo celular no meio do jogo não apagar as escolhas;
+ * - guardar os dados únicos do aparelho — atalhos, histórico,
+ *   favoritos, comprados, preferências (src/engine/usuario.js);
+ * - pedir a recomendação à engine (src/engine/recommend.js) e
+ *   manter a notificação do próximo item sincronizada com a tela
+ *   (src/engine/notificacao.js + public/sw.js).
+ */
 export default function App() {
   const catalogos = {
     campeoes: dados.campeoes, problemas: dados.problemas,
@@ -1858,6 +1915,10 @@ export default function App() {
   const topoRef = useRef(null);
 
   const ehAram = modoId === "aram";
+  // Identidade da build atual: é a chave de favoritos e de itens
+  // comprados. Listas ordenadas para a mesma partida gerar sempre a
+  // mesma chave, independente da ordem em que foram tocadas; no ARAM
+  // adversário e rota não entram, porque lá eles não existem.
   const chaveBuild = campeaoId
     ? `${campeaoId}|${ehAram ? "" : (oponenteId ?? "")}|${[...problemas].sort().join(",")}|${[...inimigosIds].sort().join(",")}|${[...aliadosIds].sort().join(",")}|${modoId}|${ehAram ? "" : (rotaId ?? "")}`
     : null;
