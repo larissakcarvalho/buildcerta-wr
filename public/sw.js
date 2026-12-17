@@ -1,5 +1,5 @@
 // Service worker simples: cache do app shell para abrir offline entre partidas.
-const CACHE = "buildcerta-wr-v14";
+const CACHE = "buildcerta-wr-v15";
 // Estado da build que está na notificação (ordem de compra + comprados),
 // compartilhado com o app pela Cache API — service worker não acessa
 // localStorage. Este cache NÃO é apagado na troca de versão do app shell:
@@ -65,22 +65,18 @@ function montarNotificacao(estado) {
   const compradosIds = sanearComprados(estado.ordemCompra, estado.compradosIds);
   const comprados = new Set(compradosIds);
   const proximo = estado.ordemCompra.find((p) => !comprados.has(p.itemId)) ?? null;
-  const destaque = proximo
-    ? `➡️ Próximo: ${proximo.nome}${
+  // Limpa: só o próximo item (nome + preço), sem a lista completa.
+  const corpo = proximo
+    ? `➡️ ${proximo.nome}${
         precoCurto(proximo.preco) ? ` — ${precoCurto(proximo.preco)} de ouro` : ""
       }`
     : "🎉 Build completa! Boa luta 💜";
-  const sequencia = estado.ordemCompra.map((passo, indice) => {
-    const preco = precoCurto(passo.preco);
-    const feito = comprados.has(passo.itemId) ? "✓ " : "";
-    return `${indice + 1}. ${feito}${passo.nome}${preco ? ` (${preco})` : ""}`;
-  });
   const acoes = [];
   if (proximo) acoes.push({ action: "comprei", title: "✓ Comprei" });
   if (compradosIds.length > 0) acoes.push({ action: "desfazer", title: "Desfazer" });
   return {
     titulo: estado.titulo,
-    corpo: [destaque, ...sequencia].join("\n"),
+    corpo,
     acoes,
     compradosIds,
     // Ícone oficial do próximo item: imagem grande ao expandir e ícone

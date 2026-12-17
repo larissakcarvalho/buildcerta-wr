@@ -80,30 +80,25 @@ export function montarEstadoNotificacao(resultado, compradosIds = [], { chaveBui
   };
 }
 
-// Título e corpo curtos e legíveis na barra de notificações: próximo item
-// em destaque na primeira linha, depois a ordem completa numerada com
-// preços (✓ nos já comprados).
+// Título curto (o confronto) e corpo limpo: só o próximo item com o
+// preço de ouro. A ordem completa fica no app; na barra, menos é mais.
 export function notificacaoDoEstado(estado) {
   if (!estado?.ordemCompra?.length) return null;
   const compradosIds = sanearComprados(estado.ordemCompra, estado.compradosIds);
-  const comprados = new Set(compradosIds);
   const proximo = proximoDaOrdem(estado.ordemCompra, compradosIds);
 
-  const destaque = proximo
-    ? `➡️ Próximo: ${proximo.nome}${
+  // Notificação limpa, a pedido da Larissa: só o PRÓXIMO item (nome +
+  // preço), com a imagem dele — sem a lista completa, que polui a barra
+  // no meio da partida. Ao marcar a compra, troca para o item seguinte.
+  const corpo = proximo
+    ? `➡️ ${proximo.nome}${
         precoCurto(proximo.preco) ? ` — ${precoCurto(proximo.preco)} de ouro` : ""
       }`
     : "🎉 Build completa! Boa luta 💜";
 
-  const sequencia = estado.ordemCompra.map((passo, indice) => {
-    const preco = precoCurto(passo.preco);
-    const feito = comprados.has(passo.itemId) ? "✓ " : "";
-    return `${indice + 1}. ${feito}${passo.nome}${preco ? ` (${preco})` : ""}`;
-  });
-
   return {
     titulo: estado.titulo,
-    corpo: [destaque, ...sequencia].join("\n"),
+    corpo,
     tag: TAG_NOTIFICACAO_BUILD,
     proximoItemId: proximo?.itemId ?? null,
     proximoNome: proximo?.nome ?? null,
@@ -248,7 +243,7 @@ export const MENSAGENS_NOTIFICACAO = {
   recusadaAgora:
     "Sem problema: nada foi ligado. Se mudar de ideia, toque em “Avisar no celular” de novo e permita a notificação.",
   ligada:
-    "Pronto! 🔔 A build foi para a barra de notificações. Durante a partida, é só puxar a barra e ler o próximo item, sem sair do jogo.",
+    "Pronto! 🔔 O próximo item foi para a barra de notificações, com a imagem dele. Durante a partida, é só puxar a barra e ler, sem sair do jogo.",
   desligada:
     "Notificação desligada. A build continua aqui no app, do mesmo jeito.",
 };

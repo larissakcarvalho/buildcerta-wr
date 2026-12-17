@@ -15,42 +15,41 @@ import icones from "../src/data/icones.json" with { type: "json" };
 const resultadoJinx = () =>
   recomendar(dados, { campeaoId: "jinx", oponenteId: "varus", rotaId: "dragao" });
 
-test("notificação: título com matchup e próximo item primeiro", () => {
+test("notificação limpa: título com matchup, corpo só o próximo item", () => {
   const resultado = resultadoJinx();
   const n = montarNotificacaoBuild(resultado, []);
   assert.equal(n.titulo, "Build: Jinx × Varus");
   assert.equal(n.tag, TAG_NOTIFICACAO_BUILD);
-  const linhas = n.corpo.split("\n");
   const primeiro = resultado.ordemCompra[0];
-  assert.ok(linhas[0].startsWith(`➡️ Próximo: ${primeiro.nome}`), linhas[0]);
-  assert.ok(linhas[0].includes(primeiro.preco.toLocaleString("pt-BR")), linhas[0]);
-  // Sequência completa numerada, com preços, logo abaixo do destaque.
-  assert.equal(linhas.length, resultado.ordemCompra.length + 1);
-  resultado.ordemCompra.forEach((passo, i) => {
-    assert.ok(linhas[i + 1].startsWith(`${i + 1}. ${passo.nome}`), linhas[i + 1]);
-    if (passo.preco != null) {
-      assert.ok(linhas[i + 1].includes(`(${passo.preco.toLocaleString("pt-BR")})`), linhas[i + 1]);
-    }
+  // Só o próximo item: nome + preço, uma linha, sem a lista completa.
+  assert.equal(
+    n.corpo,
+    `➡️ ${primeiro.nome} — ${primeiro.preco.toLocaleString("pt-BR")} de ouro`,
+  );
+  assert.ok(!n.corpo.includes("\n"), n.corpo);
+  resultado.ordemCompra.slice(1).forEach((passo) => {
+    assert.ok(!n.corpo.includes(passo.nome), n.corpo);
   });
 });
 
-test("notificação: 'Comprei esse' marca ✓ e destaca o próximo da ordem", () => {
+test("notificação limpa: 'Comprei esse' troca para o item seguinte", () => {
   const resultado = resultadoJinx();
   const [primeiro, segundo] = resultado.ordemCompra;
   const n = montarNotificacaoBuild(resultado, [primeiro.itemId]);
-  const linhas = n.corpo.split("\n");
-  assert.ok(linhas[0].startsWith(`➡️ Próximo: ${segundo.nome}`), linhas[0]);
-  assert.ok(linhas[1].startsWith(`1. ✓ ${primeiro.nome}`), linhas[1]);
-  assert.ok(linhas[2].startsWith(`2. ${segundo.nome}`), linhas[2]);
+  assert.equal(
+    n.corpo,
+    `➡️ ${segundo.nome} — ${segundo.preco.toLocaleString("pt-BR")} de ouro`,
+  );
+  assert.ok(!n.corpo.includes(primeiro.nome), n.corpo);
 });
 
-test("notificação: build completa celebra e marca todos", () => {
+test("notificação limpa: build completa vira mensagem curta de conclusão", () => {
   const resultado = resultadoJinx();
   const todos = resultado.ordemCompra.map((p) => p.itemId);
   const n = montarNotificacaoBuild(resultado, todos);
-  const linhas = n.corpo.split("\n");
-  assert.match(linhas[0], /Build completa/);
-  assert.ok(linhas.slice(1).every((l) => /^\d+\. ✓ /.test(l)), n.corpo);
+  assert.equal(n.corpo, "🎉 Build completa! Boa luta 💜");
+  assert.equal(n.completo, true);
+  assert.equal(n.imagemProximoItem, null);
 });
 
 test("notificação: sem adversário usa a rota; ARAM nomeia o modo", () => {
@@ -72,8 +71,9 @@ test("notificação: item sem preço não inventa valor; sem build, null", () =>
     ],
   };
   const n = montarNotificacaoBuild(resultado, []);
-  assert.equal(n.corpo.split("\n")[0], "➡️ Próximo: Item A");
-  assert.ok(n.corpo.includes("2. Item B (3.000)"), n.corpo);
+  assert.equal(n.corpo, "➡️ Item A");
+  const n2 = montarNotificacaoBuild(resultado, ["a"]);
+  assert.equal(n2.corpo, "➡️ Item B — 3.000 de ouro");
   assert.equal(montarNotificacaoBuild(null, []), null);
   assert.equal(montarNotificacaoBuild({ ordemCompra: [] }, []), null);
 });
@@ -160,7 +160,8 @@ test("imagem: notificação leva o ícone oficial do próximo item e troca ao av
   assert.deepEqual(aplicado.estado.compradosIds, [primeiro.itemId]);
   assert.equal(aplicado.notificacao.proximoItemId, segundo.itemId);
   assert.equal(aplicado.notificacao.imagemProximoItem, icones.itens[segundo.itemId]);
-  assert.ok(aplicado.notificacao.corpo.split("\n")[0].includes(segundo.nome));
+  assert.ok(aplicado.notificacao.corpo.includes(segundo.nome));
+  assert.ok(!aplicado.notificacao.corpo.includes(primeiro.nome));
 
   const desfeito = aplicarAcaoNotificacao(aplicado.estado, ACAO_DESFAZER);
   assert.deepEqual(desfeito.estado.compradosIds, []);

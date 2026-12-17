@@ -691,7 +691,7 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
               onClick={aoAlternarNotificar}
               aria-label={notificarLigado
                 ? "Notificação da build ligada: tocar para desligar"
-                : "Avisar no celular: mandar a ordem de compra para a barra de notificações"}
+                : "Avisar no celular: mandar o próximo item para a barra de notificações"}
             >
               {notificarLigado ? "🔔 Avisando ✓" : "🔔 Avisar no celular"}
             </button>
@@ -1888,7 +1888,7 @@ export default function App() {
               <small>
                 {suporteNotificacao === "precisa-instalar"
                   ? "no iPhone, instale na Tela de Início antes (Compartilhar → Adicionar à Tela de Início)"
-                  : `ordem de compra na barra de notificações, sem sair do jogo. ${explicacaoAcoesNotificacao({
+                  : `o próximo item na barra de notificações, com a imagem dele, sem sair do jogo. ${explicacaoAcoesNotificacao({
                       ehIOS, suportaAcoes: acoesNaNotificacao,
                     })}`}
               </small>

@@ -91,8 +91,9 @@ test("SW: '✓ Comprei' avança, troca a imagem e não abre o app", async () => 
   assert.equal(sw.mostradas.length, 1);
   const { titulo, opcoes } = sw.mostradas[0];
   assert.equal(titulo, "Build: Jinx × Varus");
-  assert.ok(opcoes.body.split("\n")[0].includes("Próximo: Item B"), opcoes.body);
-  assert.ok(opcoes.body.includes("1. ✓ Item A"), opcoes.body);
+  // Limpa: só o próximo item, sem a lista nem o item já comprado.
+  assert.equal(opcoes.body, "➡️ Item B — 2.800 de ouro");
+  assert.ok(!opcoes.body.includes("Item A"), opcoes.body);
   // Imagem grande e ícone trocam para o próximo item.
   assert.equal(opcoes.image, "https://exemplo/item-b.png");
   assert.equal(opcoes.icon, "https://exemplo/item-b.png");
@@ -113,7 +114,7 @@ test("SW: 'Desfazer' volta um item e a imagem acompanha", async () => {
   const sw = await carregarSW({ estado });
   await sw.clicar({ action: "desfazer", data: { chaveBuild: "jinx|varus" } });
   assert.equal(sw.mostradas.length, 1);
-  assert.ok(sw.mostradas[0].opcoes.body.split("\n")[0].includes("Próximo: Item A"));
+  assert.equal(sw.mostradas[0].opcoes.body, "➡️ Item A — 3.000 de ouro");
   assert.equal(sw.mostradas[0].opcoes.image, "https://exemplo/item-a.png");
   assert.deepEqual(JSON.parse(sw.guardado.get(CHAVE_ESTADO)).compradosIds, []);
 });
