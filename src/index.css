@@ -1615,59 +1615,11 @@ html[data-tema="claro"] footer .assinatura strong { color: var(--dourado-escuro)
   .filtro-nova-partida { padding-inline: var(--e2); font-size: 0.9rem; }
 }
 
-/* ---------- Perfis locais isolados + atalhos + histórico ---------- */
-.barra-perfis {
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e3);
-  margin-top: var(--e3);
-}
-.lista-perfis { display: flex; flex-wrap: wrap; gap: var(--e2); }
-.chip-perfil {
-  --cor-perfil: var(--dourado);
-  display: inline-flex; align-items: center; gap: var(--e2);
-  min-height: 48px; padding: var(--e2) var(--e3);
-  font: inherit; font-weight: 700; color: var(--texto); cursor: pointer;
-  background: linear-gradient(180deg, #0c1a30, var(--superficie));
-  border: 1px solid var(--cor-perfil);
-  clip-path: var(--chanfro-pequeno);
-}
-.chip-perfil[aria-pressed="true"] {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--cor-perfil) 34%, #0a1428), var(--superficie));
-  box-shadow: inset 0 0 0 1px var(--cor-perfil), 0 0 14px color-mix(in srgb, var(--cor-perfil) 45%, transparent);
-}
-.avatar-perfil {
-  --cor-perfil: var(--dourado);
-  display: inline-flex; align-items: center; justify-content: center;
-  flex: none; border-radius: 50%; font-weight: 800; color: #fff;
-  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--cor-perfil) 65%, #fff), var(--cor-perfil) 70%);
-  border: 2px solid color-mix(in srgb, var(--cor-perfil) 70%, #fff);
-}
-.avatar-perfil-pequeno { width: 28px; height: 28px; font-size: 0.85rem; }
-.avatar-perfil-medio { width: 40px; height: 40px; }
-.avatar-perfil-grande { width: 56px; height: 56px; font-size: 1.5rem; }
-.painel-perfil-form {
-  --cor-perfil: var(--dourado);
-  display: grid; gap: var(--e3); margin-top: var(--e3);
-  padding: var(--e4);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--cor-perfil) 16%, #0a1428), var(--painel));
-  border: 1px solid var(--cor-perfil);
-  clip-path: var(--chanfro);
-}
-.painel-perfil-form h2 { margin: 0; }
-.perfil-cabecalho { display: flex; gap: var(--e3); align-items: center; }
-.perfil-cabecalho h2 { margin: 0; }
-.perfil-cabecalho .ajuda { margin: var(--e1) 0 0; }
-.amostra-cor {
-  --cor-perfil: var(--dourado);
-  width: 48px; height: 48px; border-radius: 50%; cursor: pointer;
-  font: inherit; font-weight: 900; color: #fff;
-  background: var(--cor-perfil);
-  border: 2px solid transparent;
-}
-.amostra-cor[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px var(--cor-perfil); }
+/* ---------- Seus campeões (atalhos) + histórico ---------- */
 .aviso-erro { color: #ff9d9d; font-weight: 700; }
-.botao-excluir-perfil { color: #ff9d9d; border-color: rgba(231, 76, 60, 0.6); }
+.botao-excluir { color: #ff9d9d; border-color: rgba(231, 76, 60, 0.6); }
 .editor-campeoes { display: grid; gap: var(--e2); }
-.atalhos-perfil { display: grid; gap: var(--e2); margin: var(--e3) 0; }
+.atalhos-campeoes { display: grid; gap: var(--e2); margin: var(--e3) 0; }
 .linha-atalhos { display: flex; flex-wrap: wrap; gap: var(--e2); }
 .atalho-campeao {
   display: grid; justify-items: center; gap: var(--e1);
@@ -1682,10 +1634,6 @@ html[data-tema="claro"] footer .assinatura strong { color: var(--dourado-escuro)
 .atalho-campeao[aria-pressed="true"] {
   border-color: var(--hextech);
   box-shadow: inset 0 0 0 1px var(--hextech), 0 0 14px rgba(10, 200, 185, 0.35);
-}
-.painel-perfil {
-  --cor-perfil: var(--dourado);
-  border: 1px solid var(--cor-perfil);
 }
 .lista-historico { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e3); }
 .cartao-historico {
@@ -1744,7 +1692,6 @@ html[data-tema="contraste"] body::before { display: none; }
 html[data-tema="contraste"] .topo,
 html[data-tema="contraste"] .painel,
 html[data-tema="contraste"] .painel-resultado,
-html[data-tema="contraste"] .painel-perfil-form,
 html[data-tema="contraste"] .progresso,
 html[data-tema="contraste"] .navegacao-passos {
   background: #000; border: 2px solid #ffe600; box-shadow: none;
@@ -1758,7 +1705,6 @@ html[data-tema="contraste"] .build li,
 html[data-tema="contraste"] .botas,
 html[data-tema="contraste"] .bloco-dicas,
 html[data-tema="contraste"] .membro-equipe,
-html[data-tema="contraste"] .chip-perfil,
 html[data-tema="contraste"] .atalho-campeao,
 html[data-tema="contraste"] .cartao-historico,
 html[data-tema="contraste"] .stats-historico span,
@@ -1771,7 +1717,6 @@ html[data-tema="contraste"] .filtro[aria-pressed="true"],
 html[data-tema="contraste"] .cartao-campeao[aria-pressed="true"],
 html[data-tema="contraste"] .cartao-problema[aria-pressed="true"],
 html[data-tema="contraste"] .cartao-rota[aria-pressed="true"],
-html[data-tema="contraste"] .chip-perfil[aria-pressed="true"],
 html[data-tema="contraste"] .atalho-campeao[aria-pressed="true"],
 html[data-tema="contraste"] .progresso-item[data-ativo="true"] {
   background: #ffe600; color: #000; border-color: #fff;
@@ -1830,7 +1775,6 @@ html[data-tema="contraste"] small { color: #fff; }
     width: auto; min-width: 0; justify-content: center; text-align: center;
     white-space: normal; line-height: 1.2;
   }
-  .chip-perfil { max-width: 100%; overflow-wrap: anywhere; }
   .progresso-rotulo {
     white-space: normal; overflow: visible; text-overflow: clip;
     text-align: center; line-height: 1.15; overflow-wrap: anywhere;

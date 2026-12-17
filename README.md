@@ -92,29 +92,19 @@ matchup** nomeando adversário/equipes, **fonte maior (A/A+/A++) e modo
 claro** persistidos, e **convite para instalar como app** (prompt do navegador
 quando disponível + instruções iOS/Android).
 
-**Perfis por pessoa, isolados no aparelho** (2026-12-16): cada pessoa cria
-seu perfil local (**+ Novo perfil**: nome + cor; sem conta/senha) e troca com
-um toque nos chips do topo. Perfis iniciais: **Larissa** (Sivir, Jinx, Varus,
-Miss Fortune e Samira; rota Dragão já selecionada) e **Manu** (vazio, para ela
-preencher), ambos editáveis em **✎ Editar perfil** (nome, cor, rota preferida,
-campeões do perfil, excluir). Isolamento total: o registro
-(`buildcerta.perfis.v1`) guarda só id/nome/cor; campeões/atalhos, rota
-preferida, histórico de partidas, favoritos, recentes, itens
-comprados, preferências e a **partida em andamento** de cada perfil vivem em
-chaves próprias (`buildcerta.perfil.<id>.dados.v1` e
-`buildcerta.perfil.<id>.partida.v1`, `src/engine/perfis.js`). O app só carrega
-e grava os dados do perfil ativo: trocar de perfil não mistura nem sobrescreve
-o outro, excluir apaga só as chaves daquele perfil, e os dados antigos
-(globais) foram migrados para a Larissa sem perda. Testes de isolamento em
-`test/perfis.test.js`. Com isso: **atalhos** — os campeões do perfil aparecem
-no topo da seleção (e no modo rápido) com a rota preferida já marcada, build
-em poucos toques; **histórico de partidas por perfil** — Vitória/Derrota (ou
-decidir depois) no fim da tela da build, lista editável com estatísticas
-(total, vitórias, %) e dica honesta só com dados suficientes, com apagar
-histórico; e **acessibilidade por perfil** — alto contraste (fundo preto,
-texto amarelo/branco) + fonte gigante (A/A+/A++) em Ajustes e botão
-**🔊 Ouvir próximo item** (voz pt-BR do navegador, nome + preço) na ordem de
-compra.
+**Seus campeões, histórico e acessibilidade** (2026-12-16): app de uma
+pessoa só, sem conta. **Atalhos** — Sivir, Jinx, Varus, Miss
+Fortune e Samira aparecem no topo da seleção (e no modo rápido) com a rota
+Dragão já marcada, build em poucos toques; campeões e rota preferida são
+editáveis em **Ferramentas → Seus campeões**. **Histórico de partidas** —
+Vitória/Derrota (ou decidir depois) no fim da tela da build, lista editável
+com estatísticas (total, vitórias, %) e dica honesta só com dados
+suficientes, com apagar histórico. **Acessibilidade** — alto contraste
+(fundo preto, texto amarelo/branco) + fonte gigante (A/A+/A++) em Ajustes
+e botão **🔊 Ouvir próximo item** (voz pt-BR do navegador, nome + preço)
+na ordem de compra. Tudo fica salvo no aparelho numa chave única
+(`buildcerta.dados.v1`, `src/engine/usuario.js`); quem já usava o app teve
+os dados migrados automaticamente, sem perda.
 
 **Partida salva automaticamente**: campeão, rota, equipes, modo, problemas,
 etapa/aba, ouro e itens comprados são gravados no aparelho a cada mudança
@@ -244,11 +234,11 @@ src/
   engine/recommend.js      motor de recomendação puro e testável
   engine/experiencia.js    apelidos, glossário, frases, progresso
   engine/partida.js        persistência/restauração da partida em andamento
-  engine/perfis.js         perfis locais isolados por pessoa (dados por perfil)
+  engine/usuario.js        dados únicos no aparelho (atalhos, histórico, preferências)
 scripts/gerar-dados.py     fonte editável dos dados
 test/recommend.test.js     testes (cobertura total + arquétipos + inferência)
 test/experiencia.test.js   testes de experiência (apelidos, glossário, frases…)
-test/perfis.test.js        testes de perfis (isolamento, migração, histórico)
+test/usuario.test.js       testes dos dados únicos (migração, atalhos, histórico)
 public/                    PWA (manifest + service worker + ícone próprio)
 ```
 
@@ -291,7 +281,7 @@ Alvos de toque de 48px ou mais, contraste alto, seleção por borda + marca ✓
 respeito a `prefers-reduced-motion`, busca com rótulo e contagem anunciada,
 fonte maior (A/A+/A++), modo claro para ler no sol, **modo alto contraste**
 (fundo preto, texto amarelo/branco, fonte gigante) e **ouvir o próximo item**
-em voz pt-BR — preferências salvas por perfil, no aparelho.
+em voz pt-BR — preferências salvas no aparelho.
 
 ## Próximas fases (plano)
 

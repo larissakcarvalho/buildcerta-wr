@@ -11,13 +11,11 @@ import {
   limparPartida, ESTADO_VAZIO,
 } from "./engine/partida.js";
 import {
-  CORES_PERFIL, corDoPerfil, gerarIdPerfil, dadosVaziosPerfil,
-  inicializarPerfis, carregarDadosPerfil, salvarDadosPerfil,
-  apagarDadosPerfil, salvarRegistro, chavePartidaPerfil,
-  alternarCampeaoPerfil, registrarPartidaNoPerfil, atualizarResultadoPartida,
+  inicializarDados, salvarDados, alternarCampeaoAtalho,
+  registrarNoHistorico, atualizarResultadoPartida,
   removerPartidaDoHistorico, estatisticasHistorico, dicaHistorico,
-  textoFalaProximoItem,
-} from "./engine/perfis.js";
+  textoFalaProximoItem, normalizarChaveBuild,
+} from "./engine/usuario.js";
 import {
   montarEstadoNotificacao, notificacaoDoEstado, estadoSuporteNotificacao,
   MENSAGENS_NOTIFICACAO, TAG_NOTIFICACAO_BUILD, acoesNotificacaoBuild,
@@ -311,7 +309,7 @@ function BuscaRapida({ rotulo, selecionadoId, aoSelecionar, prioritarios }) {
   );
 }
 
-function ModoRapido({ campeaoId, oponenteId, aoCampeao, aoOponente, prioritarios, aoVerBuild, modoId, atalhos = [], perfilNome = "" }) {
+function ModoRapido({ campeaoId, oponenteId, aoCampeao, aoOponente, prioritarios, aoVerBuild, modoId, atalhos = [] }) {
   const ehAram = modoId === "aram";
   return (
     <section className="painel painel-rapido" aria-labelledby="rapido-titulo">
@@ -325,8 +323,8 @@ function ModoRapido({ campeaoId, oponenteId, aoCampeao, aoOponente, prioritarios
           : "Sem passar por todas as etapas: seu campeão, o adversário da rota e a build aparece. Equipes, rota e problemas continuam no fluxo completo."}
       </p>
       {atalhos.length > 0 && (
-        <div className="atalhos-perfil" role="group" aria-label={`Campeões de ${perfilNome}`}>
-          <span className="rotulo-busca">Campeões de {perfilNome}</span>
+        <div className="atalhos-campeoes" role="group" aria-label="Seus campeões">
+          <span className="rotulo-busca">Seus campeões</span>
           <div className="linha-atalhos">
             {atalhos.map((c) => (
               <button
@@ -427,7 +425,7 @@ function SeletorRota({ campeao, rotaId, aoSelecionar, ativo }) {
   );
 }
 
-function SeletorCampeao({ id, numero, titulo, ajuda, selecionadoId, aoSelecionar, permitirLimpar, ativo, prioritarios = [], mostrarFiltroRota = true, atalhos = [], perfilNome = "", rotaPreferidaRotulo = null, aoAtalho = null }) {
+function SeletorCampeao({ id, numero, titulo, ajuda, selecionadoId, aoSelecionar, permitirLimpar, ativo, prioritarios = [], mostrarFiltroRota = true, atalhos = [], rotaPreferidaRotulo = null, aoAtalho = null }) {
   const [busca, setBusca] = useState("");
   const [rota, setRota] = useState("todas");
   const lista = useMemo(() => {
@@ -458,9 +456,9 @@ function SeletorCampeao({ id, numero, titulo, ajuda, selecionadoId, aoSelecionar
       <p className="ajuda">{ajuda}</p>
 
       {atalhos.length > 0 && (
-        <div className="atalhos-perfil" role="group" aria-label={`Campeões de ${perfilNome}`}>
+        <div className="atalhos-campeoes" role="group" aria-label="Seus campeões">
           <span className="rotulo-busca">
-            Campeões de {perfilNome}
+            Seus campeões
             {rotaPreferidaRotulo ? ` · rota ${rotaPreferidaRotulo} já selecionada` : ""}
           </span>
           <div className="linha-atalhos">
@@ -670,7 +668,7 @@ function SeloPatch({ balanceamento }) {
   );
 }
 
-function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAlternarPerdendo, favorito, aoFavoritar, aoCompartilhar, copiado, ouro, aoMudarOuro, rotaId, aoMudarRota, comprados = [], aoAlternarComprado, aoDesfazerCompra, aba = "build", aoMudarAba, notificarLigado = false, aoAlternarNotificar, mensagemNotificacao = "", perfilNome = "", aoRegistrarPartida, partidaRegistrada = false }) {
+function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAlternarPerdendo, favorito, aoFavoritar, aoCompartilhar, copiado, ouro, aoMudarOuro, rotaId, aoMudarRota, comprados = [], aoAlternarComprado, aoDesfazerCompra, aba = "build", aoMudarAba, notificarLigado = false, aoAlternarNotificar, mensagemNotificacao = "", aoRegistrarPartida, partidaRegistrada = false }) {
   const plano = resultado && ouro !== "" ? planejarCompra(resultado.ordemCompra, ouro) : null;
   const progresso = resultado ? progressoCompra(resultado.ordemCompra, comprados) : null;
   const [mensagemFala, setMensagemFala] = useState("");
@@ -1138,16 +1136,15 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
             <h3>Acabou a partida?</h3>
             {partidaRegistrada ? (
               <p className="ajuda" role="status">
-                ✓ Partida registrada no histórico de {perfilNome}. Dá para
-                mudar vitória/derrota ou apagar em Ferramentas → Perfil de{" "}
-                {perfilNome}.
+                ✓ Partida registrada no histórico. Dá para mudar
+                vitória/derrota ou apagar em Ferramentas → Histórico de
+                partidas.
               </p>
             ) : (
               <>
                 <p className="ajuda">
-                  Registre no histórico de {perfilNome} para ver, com o
-                  tempo, o que está funcionando. Sem pressa: dá para decidir
-                  depois.
+                  Registre no histórico para ver, com o tempo, o que está
+                  funcionando. Sem pressa: dá para decidir depois.
                 </p>
                 <div className="acoes-registrar">
                   <button type="button" className="filtro botao-vitoria" onClick={() => aoRegistrarPartida("vitoria")}>
@@ -1316,122 +1313,12 @@ function LeituraPrint({ aoEscolher, modoId }) {
 }
 
 
-// --- Perfis locais: cada pessoa com seus dados isolados no aparelho ---
-// Sem conta/senha. O registro guarda só id/nome/cor; campeões, builds,
-// histórico, preferências e a partida em andamento vivem em chaves
-// separadas por perfil (ver src/engine/perfis.js).
+// --- Seus campeões (atalhos), rota preferida e histórico ---
+// App de uma pessoa só, sem perfis: atalhos e rota preferida são
+// editáveis em Ferramentas e ficam salvos no aparelho.
 
-function AvatarPerfil({ perfil, tamanho = "medio" }) {
-  return (
-    <span
-      className={`avatar-perfil avatar-perfil-${tamanho}`}
-      style={{ "--cor-perfil": corDoPerfil(perfil.cor) }}
-      aria-hidden="true"
-    >
-      {perfil.nome.charAt(0).toUpperCase()}
-    </span>
-  );
-}
-
-function BarraPerfis({ registro, aoTrocar, aoNovo, aoEditar, editando }) {
-  return (
-    <div className="barra-perfis">
-      <span className="rotulo-busca" id="rotulo-perfil">Perfil</span>
-      <div className="lista-perfis" role="group" aria-labelledby="rotulo-perfil">
-        {registro.perfis.map((perfil) => (
-          <button
-            key={perfil.id} type="button" className="chip-perfil"
-            style={{ "--cor-perfil": corDoPerfil(perfil.cor) }}
-            aria-pressed={registro.ativoId === perfil.id}
-            aria-label={registro.ativoId === perfil.id
-              ? `Perfil ativo: ${perfil.nome}`
-              : `Trocar para o perfil de ${perfil.nome}`}
-            onClick={() => aoTrocar(perfil.id)}
-          >
-            <AvatarPerfil perfil={perfil} tamanho="pequeno" />
-            {perfil.nome}
-            {registro.ativoId === perfil.id && <span aria-hidden="true">✓</span>}
-          </button>
-        ))}
-        <button type="button" className="chip-perfil chip-perfil-novo" onClick={aoNovo}>
-          + Novo perfil
-        </button>
-        <button
-          type="button" className="chip-perfil" aria-expanded={editando}
-          onClick={aoEditar}
-        >
-          ✎ Editar perfil
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function SeletorCorPerfil({ cor, aoMudar, rotulo }) {
-  return (
-    <div className="controle-acessibilidade" role="group" aria-label={rotulo}>
-      <span className="rotulo-busca">Cor</span>
-      <div className="filtros">
-        {CORES_PERFIL.map((c) => (
-          <button
-            key={c.id} type="button" className="amostra-cor"
-            style={{ "--cor-perfil": c.hex }}
-            aria-pressed={cor === c.id}
-            aria-label={`Cor ${c.rotulo}`}
-            title={c.rotulo}
-            onClick={() => aoMudar(c.id)}
-          >
-            {cor === c.id ? "✓" : ""}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function FormularioNovoPerfil({ aoCriar, aoCancelar, nomesExistentes }) {
-  const [nome, setNome] = useState("");
-  const [cor, setCor] = useState("ciano");
-  const [erro, setErro] = useState("");
-  const criar = () => {
-    const limpo = nome.trim().slice(0, 24);
-    if (!limpo) { setErro("Escreva um nome para o perfil."); return; }
-    if (nomesExistentes.some((n) => n.toLowerCase() === limpo.toLowerCase())) {
-      setErro("Já existe um perfil com esse nome neste aparelho.");
-      return;
-    }
-    aoCriar(limpo, cor);
-  };
-  return (
-    <div className="painel-perfil-form" style={{ "--cor-perfil": corDoPerfil(cor) }}>
-      <h2>Novo perfil neste aparelho</h2>
-      <p className="ajuda">
-        Sem conta e sem senha: o perfil guarda os campeões, builds,
-        histórico e preferências da pessoa, separados dos outros perfis.
-      </p>
-      <label className="busca">
-        <span className="rotulo-busca">Nome</span>
-        <input
-          type="text" value={nome} maxLength={24} autoComplete="off"
-          placeholder="Ex.: Ana"
-          onChange={(e) => { setNome(e.target.value); setErro(""); }}
-          onKeyDown={(e) => { if (e.key === "Enter") criar(); }}
-        />
-      </label>
-      <SeletorCorPerfil cor={cor} aoMudar={setCor} rotulo="Cor do novo perfil" />
-      {erro && <p className="ajuda aviso-erro" role="alert">{erro}</p>}
-      <div className="acoes-registrar">
-        <button type="button" className="botao botao-avancar" onClick={criar}>
-          Criar e usar este perfil
-        </button>
-        <button type="button" className="filtro" onClick={aoCancelar}>Cancelar</button>
-      </div>
-    </div>
-  );
-}
-
-// Editor de campeões do perfil (atalhos): busca + toque para adicionar/remover.
-function EditorCampeoesPerfil({ campeoesIds, aoAlternar }) {
+// Editor dos seus campeões (atalhos): busca + toque para adicionar/remover.
+function EditorCampeoes({ campeoesIds, aoAlternar }) {
   const [busca, setBusca] = useState("");
   const resultados = useMemo(
     () => buscarCampeoes(dados.campeoes, busca).slice(0, 12),
@@ -1440,7 +1327,7 @@ function EditorCampeoesPerfil({ campeoesIds, aoAlternar }) {
   return (
     <div className="editor-campeoes">
       <span className="rotulo-busca">
-        Campeões do perfil ({campeoesIds.length}/8) — aparecem no topo da seleção
+        Seus campeões ({campeoesIds.length}/8) — aparecem no topo da seleção
       </span>
       {campeoesIds.length > 0 ? (
         <div className="linha-atalhos">
@@ -1450,7 +1337,7 @@ function EditorCampeoesPerfil({ campeoesIds, aoAlternar }) {
             return (
               <button
                 key={id} type="button" className="atalho-campeao"
-                aria-label={`Remover ${c.nome} dos campeões do perfil`}
+                aria-label={`Remover ${c.nome} dos seus campeões`}
                 onClick={() => aoAlternar(id)}
               >
                 <IconeCampeao campeao={c} tamanho="grande" />
@@ -1462,7 +1349,7 @@ function EditorCampeoesPerfil({ campeoesIds, aoAlternar }) {
       ) : (
         <p className="ajuda">
           Nenhum campeão ainda. Busque abaixo e toque para adicionar os que
-          a pessoa mais joga.
+          você mais joga.
         </p>
       )}
       <label className="busca">
@@ -1473,7 +1360,7 @@ function EditorCampeoesPerfil({ campeoesIds, aoAlternar }) {
           onChange={(e) => setBusca(e.target.value)}
         />
       </label>
-      <div className="grade-rapida" role="group" aria-label="Adicionar campeão ao perfil">
+      <div className="grade-rapida" role="group" aria-label="Adicionar campeão aos atalhos">
         {resultados.map((c) => (
           <button
             key={c.id} type="button" className="cartao-campeao"
@@ -1489,40 +1376,26 @@ function EditorCampeoesPerfil({ campeoesIds, aoAlternar }) {
   );
 }
 
-function EditorPerfil({ perfil, dadosPerfil, totalPerfis, aoRenomear, aoMudarCor, aoMudarRotaPreferida, aoAlternarCampeao, aoExcluir, aoFechar }) {
-  const [nome, setNome] = useState(perfil.nome);
-  const [confirmarExcluir, setConfirmarExcluir] = useState(false);
+// Seus campeões, rota preferida e histórico de partidas (Ferramentas).
+function PainelFerramentasDados({ dadosUsuario, aoMudarRotaPreferida, aoAlternarCampeao, aoResultadoPartida, aoRemoverPartida, aoApagarHistorico, confirmarApagarHistorico }) {
+  const stats = estatisticasHistorico(dadosUsuario.historicoPartidas);
+  const dica = dicaHistorico(dadosUsuario.historicoPartidas, nomeCampeao);
+  const rotuloModo = (id) => MODOS_JOGO.find((m) => m.id === id)?.rotulo ?? id;
   return (
-    <div
-      className="painel-perfil-form"
-      style={{ "--cor-perfil": corDoPerfil(perfil.cor) }}
-    >
-      <div className="perfil-cabecalho">
-        <AvatarPerfil perfil={perfil} tamanho="grande" />
-        <div>
-          <h2>Perfil de {perfil.nome}</h2>
-          <p className="ajuda">
-            Campeões, histórico, preferências e partida em andamento ficam
-            só neste perfil, neste aparelho.
-          </p>
-        </div>
+    <section className="painel" aria-labelledby="seus-campeoes-ferramentas">
+      <div className="painel-cabecalho">
+        <h2 id="seus-campeoes-ferramentas">Seus campeões</h2>
       </div>
-      <label className="busca">
-        <span className="rotulo-busca">Nome</span>
-        <input
-          type="text" value={nome} maxLength={24} autoComplete="off"
-          onChange={(e) => setNome(e.target.value)}
-          onBlur={() => { if (nome.trim()) aoRenomear(nome.trim().slice(0, 24)); }}
-          onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-        />
-      </label>
-      <SeletorCorPerfil cor={perfil.cor} aoMudar={aoMudarCor} rotulo="Cor do perfil" />
+      <p className="ajuda">
+        Aparecem no topo da seleção, com a rota preferida já marcada — a
+        build em poucos toques. Fica salvo neste aparelho.
+      </p>
       <div className="controle-acessibilidade" role="group" aria-label="Rota preferida">
         <span className="rotulo-busca">Rota preferida (já vem selecionada)</span>
         <div className="filtros">
           <button
             type="button" className="filtro"
-            aria-pressed={dadosPerfil.rotaPreferida === null}
+            aria-pressed={dadosUsuario.rotaPreferida === null}
             onClick={() => aoMudarRotaPreferida(null)}
           >
             Sem preferência
@@ -1530,7 +1403,7 @@ function EditorPerfil({ perfil, dadosPerfil, totalPerfis, aoRenomear, aoMudarCor
           {dados.rotas.map((r) => (
             <button
               key={r.id} type="button" className="filtro"
-              aria-pressed={dadosPerfil.rotaPreferida === r.id}
+              aria-pressed={dadosUsuario.rotaPreferida === r.id}
               onClick={() => aoMudarRotaPreferida(r.id)}
             >
               {r.rotulo}
@@ -1538,60 +1411,12 @@ function EditorPerfil({ perfil, dadosPerfil, totalPerfis, aoRenomear, aoMudarCor
           ))}
         </div>
       </div>
-      <EditorCampeoesPerfil
-        campeoesIds={dadosPerfil.campeoes}
+      <EditorCampeoes
+        campeoesIds={dadosUsuario.campeoes}
         aoAlternar={aoAlternarCampeao}
       />
-      <div className="acoes-registrar">
-        <button type="button" className="filtro" onClick={aoFechar}>Fechar</button>
-        {totalPerfis > 1 && (
-          <button
-            type="button" className="filtro botao-excluir-perfil"
-            onClick={() => {
-              if (confirmarExcluir) aoExcluir();
-              else setConfirmarExcluir(true);
-            }}
-          >
-            {confirmarExcluir
-              ? `Apagar perfil de ${perfil.nome} e os dados dele? Toque de novo`
-              : "Excluir este perfil"}
-          </button>
-        )}
-      </div>
-      {totalPerfis <= 1 && (
-        <p className="ajuda">Este é o único perfil do aparelho, por isso não dá para excluir.</p>
-      )}
-    </div>
-  );
-}
 
-// Histórico de partidas do perfil ativo (aba Ferramentas).
-function PainelPerfilFerramentas({ perfil, dadosPerfil, aoResultadoPartida, aoRemoverPartida, aoApagarHistorico, confirmarApagarHistorico }) {
-  const stats = estatisticasHistorico(dadosPerfil.historicoPartidas);
-  const dica = dicaHistorico(dadosPerfil.historicoPartidas, nomeCampeao);
-  const rotuloModo = (id) => MODOS_JOGO.find((m) => m.id === id)?.rotulo ?? id;
-  return (
-    <section
-      className="painel painel-perfil"
-      style={{ "--cor-perfil": corDoPerfil(perfil.cor) }}
-      aria-labelledby="perfil-ferramentas"
-    >
-      <div className="perfil-cabecalho">
-        <AvatarPerfil perfil={perfil} tamanho="grande" />
-        <div>
-          <h2 id="perfil-ferramentas">Perfil de {perfil.nome}</h2>
-          <p className="ajuda">
-            {dadosPerfil.campeoes.length > 0
-              ? `Campeões: ${dadosPerfil.campeoes.map(nomeCampeao).join(", ")}`
-              : "Sem campeões ainda — adicione em Editar perfil, no topo."}
-            {dadosPerfil.rotaPreferida
-              ? ` · rota preferida: ${dados.rotas.find((r) => r.id === dadosPerfil.rotaPreferida)?.rotulo}`
-              : ""}
-          </p>
-        </div>
-      </div>
-
-      <h3>Histórico de partidas de {perfil.nome}</h3>
+      <h3>Histórico de partidas</h3>
       {stats.total === 0 ? (
         <p className="ajuda">
           Nenhuma partida registrada. Ao terminar uma, toque em Vitória ou
@@ -1611,7 +1436,7 @@ function PainelPerfilFerramentas({ perfil, dadosPerfil, aoResultadoPartida, aoRe
             <p className="dica-historico"><strong>O que está funcionando:</strong> {dica}</p>
           )}
           <ul className="lista-historico">
-            {dadosPerfil.historicoPartidas.map((partida) => (
+            {dadosUsuario.historicoPartidas.map((partida) => (
               <li
                 key={partida.id}
                 className={`cartao-historico${partida.resultado ? ` historico-${partida.resultado}` : ""}`}
@@ -1657,9 +1482,9 @@ function PainelPerfilFerramentas({ perfil, dadosPerfil, aoResultadoPartida, aoRe
               </li>
             ))}
           </ul>
-          <button type="button" className="filtro botao-excluir-perfil" onClick={aoApagarHistorico}>
+          <button type="button" className="filtro botao-excluir" onClick={aoApagarHistorico}>
             {confirmarApagarHistorico
-              ? "Apagar todo o histórico deste perfil? Toque de novo"
+              ? "Apagar todo o histórico? Toque de novo"
               : "Apagar histórico"}
           </button>
         </>
@@ -1673,16 +1498,11 @@ export default function App() {
     campeoes: dados.campeoes, problemas: dados.problemas,
     rotas: dados.rotas, modos: MODOS_JOGO,
   };
-  // Perfis locais isolados: na primeira abertura cria Larissa + Manu e
-  // migra os dados antigos para a Larissa. Só os dados do perfil ATIVO
-  // ficam em memória e só a chave dele é gravada — trocar de perfil não
-  // mistura nem sobrescreve os dados do outro (src/engine/perfis.js).
-  const [perfisInicial] = useState(() => inicializarPerfis(localStorage, catalogos));
-  const [registro, setRegistro] = useState(perfisInicial.registro);
-  const [dadosPerfil, setDadosPerfil] = useState(perfisInicial.dadosAtivo);
-  const perfilAtivo =
-    registro.perfis.find((perfil) => perfil.id === registro.ativoId) ??
-    registro.perfis[0];
+  // Dados únicos no aparelho (sem perfis): na primeira abertura após a
+  // remoção dos perfis, os dados do perfil da Larissa são migrados para
+  // a chave única sem perder nada (src/engine/usuario.js).
+  const [dadosIniciais] = useState(() => inicializarDados(localStorage, catalogos));
+  const [dadosUsuario, setDadosUsuario] = useState(dadosIniciais.dados);
   // Abertura: link compartilhado (com parâmetros) tem prioridade; sem ele,
   // restaura a partida salva no aparelho — é o que evita "resetar" quando o
   // navegador do celular descarta a aba em segundo plano durante o jogo.
@@ -1696,18 +1516,15 @@ export default function App() {
     const diretoNaBuild = (estado) => (abrirBuild
       ? { ...estado, tela: "build", passoAtual: 7, abaResultado: "build" }
       : estado);
-    const salva = lerPartida(
-      localStorage, catalogos,
-      chavePartidaPerfil(perfisInicial.registro.ativoId),
-    );
+    const salva = lerPartida(localStorage, catalogos);
     // Sem link, ou com a URL da própria partida restaurada: vale o salvo.
     // Link compartilhado com escolhas diferentes tem prioridade.
     if (!temLinkCompartilhado(params) || estadoConfereComLink(salva, params)) {
       if (salva) return diretoNaBuild(telaParam ? { ...salva, tela: telaParam } : salva);
       return diretoNaBuild({
         ...ESTADO_VAZIO, tela: telaParam ?? "build",
-        rotaId: perfisInicial.dadosAtivo.rotaPreferida,
-        iniciante: perfisInicial.dadosAtivo.preferencias.iniciante,
+        rotaId: dadosIniciais.dados.rotaPreferida,
+        iniciante: dadosIniciais.dados.preferencias.iniciante,
       });
     }
     const valido = (id) => dados.campeoes.some((c) => c.id === id);
@@ -1739,8 +1556,6 @@ export default function App() {
   const [iniciante, setIniciante] = useState(inicial.iniciante);
   const [perdendoLane, setPerdendoLane] = useState(inicial.perdendoLane);
   const [copiado, setCopiado] = useState(false);
-  const [criandoPerfil, setCriandoPerfil] = useState(false);
-  const [editandoPerfil, setEditandoPerfil] = useState(false);
   const [partidaRegistrada, setPartidaRegistrada] = useState(false);
   const [confirmarApagarHistorico, setConfirmarApagarHistorico] = useState(false);
   const [passoAtual, setPassoAtual] = useState(inicial.passoAtual);
@@ -1749,29 +1564,27 @@ export default function App() {
   const [ajustesAbertos, setAjustesAbertos] = useState(false);
   const [modoRapido, setModoRapido] = useState(false);
   const [confirmarLimpar, setConfirmarLimpar] = useState(false);
-  // Favoritos, recentes, comprados e preferências são DO PERFIL ATIVO:
-  // vivem em dadosPerfil e são gravados só na chave dele.
-  const favoritos = dadosPerfil.favoritos;
-  const historico = dadosPerfil.historicoBuilds;
-  const recentes = dadosPerfil.recentes;
-  const compradosPorBuild = dadosPerfil.compradosPorBuild;
-  const preferencias = dadosPerfil.preferencias;
-  const atualizarDadosPerfil = (atualizar) => {
-    setDadosPerfil((atual) => {
+  // Favoritos, recentes, comprados e preferências vivem nos dados únicos
+  // do aparelho e são gravados na chave única a cada mudança.
+  const favoritos = dadosUsuario.favoritos;
+  const historico = dadosUsuario.historicoBuilds;
+  const recentes = dadosUsuario.recentes;
+  const compradosPorBuild = dadosUsuario.compradosPorBuild;
+  const preferencias = dadosUsuario.preferencias;
+  const atualizarDados = (atualizar) => {
+    setDadosUsuario((atual) => {
       const novo = atualizar(atual);
-      salvarDadosPerfil(localStorage, registro.ativoId, novo);
+      salvarDados(localStorage, novo);
       return novo;
     });
   };
   const setPreferencias = (nova) =>
-    atualizarDadosPerfil((d) => ({
+    atualizarDados((d) => ({
       ...d, preferencias: { ...d.preferencias, ...nova },
     }));
-  const perfilAtivoIdRef = useRef(registro.ativoId);
-  const atualizarDadosPerfilRef = useRef(atualizarDadosPerfil);
+  const atualizarDadosRef = useRef(atualizarDados);
   useEffect(() => {
-    perfilAtivoIdRef.current = registro.ativoId;
-    atualizarDadosPerfilRef.current = atualizarDadosPerfil;
+    atualizarDadosRef.current = atualizarDados;
   });
   const [permissaoNotificacao, setPermissaoNotificacao] = useState(() =>
     typeof Notification !== "undefined" ? Notification.permission : "indisponivel",
@@ -1786,18 +1599,15 @@ export default function App() {
     modoId, passoAtual, tela, abaResultado, perdendoLane, ouro, iniciante,
   };
   const estadoPartidaRef = useRef(estadoPartida);
-  const chavePartidaRef = useRef(chavePartidaPerfil(registro.ativoId));
   useEffect(() => {
     estadoPartidaRef.current = estadoPartida;
-    chavePartidaRef.current = chavePartidaPerfil(registro.ativoId);
-    salvarPartida(localStorage, estadoPartida, chavePartidaRef.current);
+    salvarPartida(localStorage, estadoPartida);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [campeaoId, oponenteId, aliadosIds, inimigosIds, problemas, rotaId,
-      modoId, passoAtual, tela, abaResultado, perdendoLane, ouro, iniciante,
-      registro.ativoId]);
+      modoId, passoAtual, tela, abaResultado, perdendoLane, ouro, iniciante]);
   useEffect(() => {
     const salvarNaSaida = () =>
-      salvarPartida(localStorage, estadoPartidaRef.current, chavePartidaRef.current);
+      salvarPartida(localStorage, estadoPartidaRef.current);
     const aoEsconder = () => { if (document.hidden) salvarNaSaida(); };
     window.addEventListener("pagehide", salvarNaSaida);
     document.addEventListener("visibilitychange", aoEsconder);
@@ -1807,8 +1617,8 @@ export default function App() {
     };
   }, []);
 
-  // Fonte maior, modo claro e alto contraste — preferências do perfil
-  // ativo, já persistidas dentro dos dados dele.
+  // Fonte maior, modo claro e alto contraste — preferências persistidas
+  // nos dados únicos do aparelho.
   useEffect(() => {
     const raiz = document.documentElement;
     raiz.dataset.tema = preferencias.altoContraste ? "contraste" : preferencias.tema;
@@ -1819,25 +1629,25 @@ export default function App() {
 
   const registrarRecente = (id) => {
     if (!id) return;
-    atualizarDadosPerfil((d) => ({ ...d, recentes: registrarUso(d.recentes, id) }));
+    atualizarDados((d) => ({ ...d, recentes: registrarUso(d.recentes, id) }));
   };
   const topoRef = useRef(null);
 
   const ehAram = modoId === "aram";
   const chaveBuild = campeaoId
-    ? `perfil:${registro.ativoId}|${campeaoId}|${ehAram ? "" : (oponenteId ?? "")}|${[...problemas].sort().join(",")}|${[...inimigosIds].sort().join(",")}|${[...aliadosIds].sort().join(",")}|${modoId}|${ehAram ? "" : (rotaId ?? "")}`
+    ? `${campeaoId}|${ehAram ? "" : (oponenteId ?? "")}|${[...problemas].sort().join(",")}|${[...inimigosIds].sort().join(",")}|${[...aliadosIds].sort().join(",")}|${modoId}|${ehAram ? "" : (rotaId ?? "")}`
     : null;
   const favorito = chaveBuild ? favoritos.some((f) => f.chave === chaveBuild) : false;
   const prioritarios = useMemo(
     () => [...new Set([
-      ...dadosPerfil.campeoes,
+      ...dadosUsuario.campeoes,
       ...favoritos.map((f) => f.campeaoId),
       ...recentes,
       ...historico.map((h) => h.campeaoId),
     ])],
-    [dadosPerfil.campeoes, favoritos, recentes, historico],
+    [dadosUsuario.campeoes, favoritos, recentes, historico],
   );
-  const atalhosPerfil = dadosPerfil.campeoes
+  const atalhosCampeoes = dadosUsuario.campeoes
     .map((id) => dados.campeoes.find((c) => c.id === id))
     .filter(Boolean);
   const comprados = chaveBuild ? (compradosPorBuild[chaveBuild] ?? []) : [];
@@ -1848,7 +1658,7 @@ export default function App() {
   const alternarComprado = (itemId) => {
     ultimaCompraLocalRef.current = Date.now();
     if (!chaveBuild) return;
-    atualizarDadosPerfil((d) => {
+    atualizarDados((d) => {
       const lista = d.compradosPorBuild[chaveBuild] ?? [];
       const nova = lista.includes(itemId)
         ? lista.filter((x) => x !== itemId)
@@ -1859,7 +1669,7 @@ export default function App() {
   const desfazerCompra = () => {
     ultimaCompraLocalRef.current = Date.now();
     if (!chaveBuild) return;
-    atualizarDadosPerfil((d) => {
+    atualizarDados((d) => {
       const lista = d.compradosPorBuild[chaveBuild] ?? [];
       return {
         ...d,
@@ -1888,7 +1698,7 @@ export default function App() {
 
   useEffect(() => {
     if (!campeaoId) return;
-    atualizarDadosPerfil((d) => {
+    atualizarDados((d) => {
       const entrada = { chave: chaveBuild, campeaoId, oponenteId, problemas, inimigosIds, aliadosIds, modoId, rotaId };
       return {
         ...d,
@@ -1900,7 +1710,7 @@ export default function App() {
 
   const alternarFavorito = () => {
     if (!chaveBuild) return;
-    atualizarDadosPerfil((d) => ({
+    atualizarDados((d) => ({
       ...d,
       favoritos: favorito
         ? d.favoritos.filter((f) => f.chave !== chaveBuild)
@@ -2049,11 +1859,12 @@ export default function App() {
   // Compras marcadas direto da notificação (Android): o service worker
   // avança no estado compartilhado e avisa por mensagem se o app estiver
   // aberto; ao voltar ao foco, o app relê o estado e reflete os itens.
-  const aplicarCompradosDaNotificacao = (chave, compradosIds) => {
-    if (!chave || !Array.isArray(compradosIds)) return;
-    // Notificação de outro perfil não toca nos dados deste.
-    if (!chave.startsWith(`perfil:${perfilAtivoIdRef.current}|`)) return;
-    atualizarDadosPerfilRef.current((d) => {
+  const aplicarCompradosDaNotificacao = (chaveBruta, compradosIds) => {
+    if (!chaveBruta || !Array.isArray(compradosIds)) return;
+    // Notificação antiga pode trazer a chave com prefixo de perfil:
+    // normaliza para a chave única da build.
+    const chave = normalizarChaveBuild(chaveBruta);
+    atualizarDadosRef.current((d) => {
       const antes = d.compradosPorBuild[chave] ?? [];
       if (antes.length === compradosIds.length &&
           antes.every((id, i) => id === compradosIds[i])) return d;
@@ -2248,20 +2059,20 @@ export default function App() {
     clearTimeout(confirmarLimparTimer.current);
     setConfirmarLimpar(false);
     if (chaveBuild) {
-      atualizarDadosPerfil((d) => {
+      atualizarDados((d) => {
         const compradosPorBuild = { ...d.compradosPorBuild };
         delete compradosPorBuild[chaveBuild];
         return { ...d, compradosPorBuild };
       });
     }
-    limparPartida(localStorage, chavePartidaPerfil(registro.ativoId));
+    limparPartida(localStorage);
     fecharNotificacaoBuild();
     setCampeaoId(null);
     setOponenteId(null);
     setAliadosIds([]);
     setInimigosIds([]);
     setProblemas([]);
-    setRotaId(dadosPerfil.rotaPreferida);
+    setRotaId(dadosUsuario.rotaPreferida);
     setPartidaRegistrada(false);
     setOuro("");
     setPerdendoLane(false);
@@ -2271,99 +2082,17 @@ export default function App() {
     setPassoAtual(1);
   };
 
-  // --- Troca/criação/exclusão de perfil, sem misturar dados ---
-  // Aplica um perfil: carrega SÓ os dados e a partida dele das chaves
-  // dele. O perfil anterior já estava gravado na chave dele a cada mudança.
-  const aplicarPerfil = (registroNovo, dadosNovoPerfil, partidaSalva) => {
-    const estado = partidaSalva ?? {
-      ...ESTADO_VAZIO,
-      rotaId: dadosNovoPerfil.rotaPreferida,
-      iniciante: dadosNovoPerfil.preferencias.iniciante,
-    };
-    setRegistro(registroNovo);
-    salvarRegistro(localStorage, registroNovo);
-    setDadosPerfil(dadosNovoPerfil);
-    setCampeaoId(estado.campeaoId);
-    setOponenteId(estado.oponenteId);
-    setAliadosIds(estado.aliadosIds);
-    setInimigosIds(estado.inimigosIds);
-    setProblemas(estado.problemas);
-    setRotaId(estado.rotaId ?? dadosNovoPerfil.rotaPreferida);
-    setModoId(estado.modoId);
-    setPassoAtual(estado.passoAtual);
-    setTela(estado.tela);
-    setAbaResultado(estado.abaResultado);
-    setPerdendoLane(estado.perdendoLane);
-    setOuro(estado.ouro);
-    setIniciante(dadosNovoPerfil.preferencias.iniciante);
-    setPartidaRegistrada(false);
-    setMensagemNotificacao("");
-    setCriandoPerfil(false);
-    setEditandoPerfil(false);
-    setConfirmarApagarHistorico(false);
-    fecharNotificacaoBuild();
-  };
-
-  const trocarPerfil = (id) => {
-    if (id === registro.ativoId) return;
-    // Grava a partida atual na chave do perfil que está saindo.
-    salvarPartida(localStorage, estadoPartidaRef.current, chavePartidaRef.current);
-    const dadosNovoPerfil = carregarDadosPerfil(localStorage, id, catalogos);
-    const partidaSalva = lerPartida(localStorage, catalogos, chavePartidaPerfil(id));
-    aplicarPerfil({ ...registro, ativoId: id }, dadosNovoPerfil, partidaSalva);
-  };
-
-  const criarPerfil = (nome, cor) => {
-    salvarPartida(localStorage, estadoPartidaRef.current, chavePartidaRef.current);
-    const id = gerarIdPerfil(nome, registro.perfis.map((perfil) => perfil.id));
-    const dadosNovoPerfil = dadosVaziosPerfil();
-    salvarDadosPerfil(localStorage, id, dadosNovoPerfil);
-    salvarPartida(localStorage, { ...ESTADO_VAZIO }, chavePartidaPerfil(id));
-    aplicarPerfil(
-      {
-        perfis: [...registro.perfis, { id, nome, cor, criadoEm: Date.now() }],
-        ativoId: id,
-      },
-      dadosNovoPerfil,
-      null,
-    );
-    setEditandoPerfil(true);
-  };
-
-  const excluirPerfilAtual = () => {
-    if (registro.perfis.length <= 1) return;
-    const restantes = registro.perfis.filter((perfil) => perfil.id !== registro.ativoId);
-    // Apaga só as chaves deste perfil; os outros ficam intactos.
-    apagarDadosPerfil(localStorage, registro.ativoId);
-    const proximoId = restantes[0].id;
-    aplicarPerfil(
-      { perfis: restantes, ativoId: proximoId },
-      carregarDadosPerfil(localStorage, proximoId, catalogos),
-      lerPartida(localStorage, catalogos, chavePartidaPerfil(proximoId)),
-    );
-  };
-
-  const atualizarMetaPerfil = (mudanca) => {
-    const registroNovo = {
-      ...registro,
-      perfis: registro.perfis.map((perfil) =>
-        perfil.id === registro.ativoId ? { ...perfil, ...mudanca } : perfil),
-    };
-    setRegistro(registroNovo);
-    salvarRegistro(localStorage, registroNovo);
-  };
-
-  // Atalho do perfil: campeão + rota preferida em um toque.
+  // Atalho: campeão + rota preferida em um toque.
   const selecionarAtalho = (id) => {
     selecionarCampeao(id);
-    if (!ehAram && dadosPerfil.rotaPreferida) setRotaId(dadosPerfil.rotaPreferida);
+    if (!ehAram && dadosUsuario.rotaPreferida) setRotaId(dadosUsuario.rotaPreferida);
     setPartidaRegistrada(false);
   };
 
 
   const registrarPartida = (resultadoPartida) => {
     if (!resultado || partidaRegistrada) return;
-    atualizarDadosPerfil((d) => registrarPartidaNoPerfil(d, {
+    atualizarDados((d) => registrarNoHistorico(d, {
       id: `p-${Date.now()}`,
       criadoEm: Date.now(),
       campeaoId: resultado.campeao.id,
@@ -2440,39 +2169,6 @@ export default function App() {
           </button>
         </div>
 
-        <BarraPerfis
-          registro={registro}
-          aoTrocar={trocarPerfil}
-          aoNovo={() => { setCriandoPerfil(!criandoPerfil); setEditandoPerfil(false); }}
-          aoEditar={() => { setEditandoPerfil(!editandoPerfil); setCriandoPerfil(false); }}
-          editando={editandoPerfil}
-        />
-        {criandoPerfil && (
-          <FormularioNovoPerfil
-            nomesExistentes={registro.perfis.map((perfil) => perfil.nome)}
-            aoCriar={criarPerfil}
-            aoCancelar={() => setCriandoPerfil(false)}
-          />
-        )}
-        {editandoPerfil && (
-          <EditorPerfil
-            key={perfilAtivo.id}
-            perfil={perfilAtivo}
-            dadosPerfil={dadosPerfil}
-            totalPerfis={registro.perfis.length}
-            aoRenomear={(nome) => atualizarMetaPerfil({ nome })}
-            aoMudarCor={(cor) => atualizarMetaPerfil({ cor })}
-            aoMudarRotaPreferida={(rota) => {
-              atualizarDadosPerfil((d) => ({ ...d, rotaPreferida: rota }));
-              if (!ehAram && rota) setRotaId(rota);
-            }}
-            aoAlternarCampeao={(id) =>
-              atualizarDadosPerfil((d) => alternarCampeaoPerfil(d, id))}
-            aoExcluir={excluirPerfilAtual}
-            aoFechar={() => setEditandoPerfil(false)}
-          />
-        )}
-
         {ajustesAbertos && (
           <div className="painel-ajustes">
             <div className="controle-acessibilidade" role="group" aria-label="Tamanho da fonte">
@@ -2513,7 +2209,7 @@ export default function App() {
                 : { altoContraste: true, fonte: "muito-grande" })}
             >
               Alto contraste: {preferencias.altoContraste ? "ligado" : "desligado"}
-              <small>fundo preto, texto amarelo/branco e fonte gigante — para ler no jogo; vale só para o perfil de {perfilAtivo.nome}</small>
+              <small>fundo preto, texto amarelo/branco e fonte gigante — para ler no jogo</small>
             </button>
             <button
               type="button"
@@ -2553,8 +2249,7 @@ export default function App() {
         <ModoRapido
           campeaoId={campeaoId}
           oponenteId={oponenteId}
-          atalhos={atalhosPerfil}
-          perfilNome={perfilAtivo.nome}
+          atalhos={atalhosCampeoes}
           aoCampeao={selecionarAtalho}
           aoOponente={selecionarOponente}
           prioritarios={prioritarios}
@@ -2567,18 +2262,23 @@ export default function App() {
         {tela === "ferramentas" ? (
           <section className="ferramentas" aria-label="Ferramentas">
             <p className="ajuda ferramentas-intro">
-              Apoio para a partida, fora do caminho da build: perfil, print
-              da tela de carregamento, favoritas e recentes, frases,
-              glossário e instalação.
+              Apoio para a partida, fora do caminho da build: seus campeões
+              e histórico, print da tela de carregamento, favoritas e
+              recentes, frases, glossário e instalação.
             </p>
-        <PainelPerfilFerramentas
-          perfil={perfilAtivo}
-          dadosPerfil={dadosPerfil}
+        <PainelFerramentasDados
+          dadosUsuario={dadosUsuario}
+          aoMudarRotaPreferida={(rota) => {
+            atualizarDados((d) => ({ ...d, rotaPreferida: rota }));
+            if (!ehAram && rota) setRotaId(rota);
+          }}
+          aoAlternarCampeao={(id) =>
+            atualizarDados((d) => alternarCampeaoAtalho(d, id))}
           aoResultadoPartida={(partidaId, resultadoPartida) =>
-            atualizarDadosPerfil((d) =>
+            atualizarDados((d) =>
               atualizarResultadoPartida(d, partidaId, resultadoPartida))}
           aoRemoverPartida={(partidaId) =>
-            atualizarDadosPerfil((d) => removerPartidaDoHistorico(d, partidaId))}
+            atualizarDados((d) => removerPartidaDoHistorico(d, partidaId))}
           confirmarApagarHistorico={confirmarApagarHistorico}
           aoApagarHistorico={() => {
             if (!confirmarApagarHistorico) {
@@ -2587,7 +2287,7 @@ export default function App() {
               return;
             }
             setConfirmarApagarHistorico(false);
-            atualizarDadosPerfil((d) => ({ ...d, historicoPartidas: [] }));
+            atualizarDados((d) => ({ ...d, historicoPartidas: [] }));
           }}
         />
         {(favoritos.length > 0 || historico.length > 0) && (
@@ -2743,10 +2443,9 @@ export default function App() {
               ativo={passoAtual === 1}
               prioritarios={prioritarios}
               mostrarFiltroRota={!ehAram}
-              atalhos={atalhosPerfil}
-              perfilNome={perfilAtivo.nome}
-              rotaPreferidaRotulo={dadosPerfil.rotaPreferida
-                ? dados.rotas.find((r) => r.id === dadosPerfil.rotaPreferida)?.rotulo
+              atalhos={atalhosCampeoes}
+              rotaPreferidaRotulo={dadosUsuario.rotaPreferida
+                ? dados.rotas.find((r) => r.id === dadosUsuario.rotaPreferida)?.rotulo
                 : null}
               aoAtalho={selecionarAtalho}
             />
@@ -2879,7 +2578,6 @@ export default function App() {
               notificarLigado={Boolean(preferencias.notificarBuild)}
               aoAlternarNotificar={alternarNotificar}
               mensagemNotificacao={mensagemNotificacao}
-              perfilNome={perfilAtivo.nome}
               aoRegistrarPartida={registrarPartida}
               partidaRegistrada={partidaRegistrada}
             />
