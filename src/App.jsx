@@ -16,6 +16,7 @@ import {
   removerPartidaDoHistorico, estatisticasHistorico, dicaHistorico,
   textoFalaProximoItem, normalizarChaveBuild,
 } from "./engine/usuario.js";
+import { TUTORIAIS_ROTAS, tutorialDaRota } from "./engine/rotas.js";
 import {
   montarEstadoNotificacao, notificacaoDoEstado, estadoSuporteNotificacao,
   MENSAGENS_NOTIFICACAO, TAG_NOTIFICACAO_BUILD, acoesNotificacaoBuild,
@@ -72,6 +73,227 @@ function SobreAutora() {
         © {AUTORA.ano} {AUTORA.nome} — código e conteúdo original do app.
         Campeões, itens e imagens do jogo pertencem à Riot Games.
       </p>
+    </section>
+  );
+}
+
+// ---------- Tutorial de rotas (ideia da Manu) ----------
+// Mapa esquemático próprio em SVG, sem imagem do jogo: base aliada no
+// canto inferior esquerdo, inimiga no superior direito, rio na diagonal,
+// as três rotas e os covis dos objetivos. A rota escolhida aparece
+// destacada em ciano tracejado (não depende só da cor) e os pontos
+// numerados têm legenda em texto logo abaixo.
+const CAMINHOS_ROTAS = {
+  barao: "M10 90 L10 14 Q10 10 14 10 L90 10",
+  meio: "M10 90 L90 10",
+  dragao: "M10 90 L86 90 Q90 90 90 86 L90 10",
+  suporte: "M10 90 L86 90 Q90 90 90 86 L90 10",
+};
+
+function MapaRota({ tutorial }) {
+  const destaque = CAMINHOS_ROTAS[tutorial.id];
+  return (
+    <figure className="mapa-rota">
+      <svg
+        viewBox="0 0 100 100" role="img"
+        aria-label={tutorial.mapaDescricao}
+      >
+        <title>{`Mapa esquemático da rota ${tutorial.rotulo}`}</title>
+        <desc>{tutorial.mapaDescricao}</desc>
+        <defs>
+          <clipPath id="mapa-recorte">
+            <rect x="1" y="1" width="98" height="98" rx="4" />
+          </clipPath>
+        </defs>
+        <rect className="mapa-fundo" x="1" y="1" width="98" height="98" rx="4" />
+        <g clipPath="url(#mapa-recorte)">
+        {/* Selva: áreas entre as rotas */}
+        <polygon className="mapa-selva" points="14,86 14,44 34,30 44,52 34,86" />
+        <polygon className="mapa-selva" points="86,14 86,56 66,70 56,48 66,14" />
+        {tutorial.id === "selva" && (
+          <>
+            <polygon className="mapa-selva-destaque" points="14,86 14,44 34,30 44,52 34,86" />
+            <polygon className="mapa-selva-destaque" points="86,14 86,56 66,70 56,48 66,14" />
+          </>
+        )}
+        {/* Rio */}
+        <path className="mapa-rio" d="M26 2 Q42 30 52 50 Q62 70 76 98" />
+        {/* Rotas */}
+        <path className="mapa-linha" d={CAMINHOS_ROTAS.barao} />
+        <path className="mapa-linha" d={CAMINHOS_ROTAS.meio} />
+        <path className="mapa-linha" d={CAMINHOS_ROTAS.dragao} />
+        {destaque && <path className="mapa-linha-destaque" d={destaque} />}
+        {/* Covis dos objetivos */}
+        <g className="mapa-covil">
+          <circle cx="38" cy="30" r="5.2" />
+          <text x="38" y="32.4">A/B</text>
+        </g>
+        <g className="mapa-covil">
+          <circle cx="64" cy="72" r="5.2" />
+          <text x="64" y="74.4">D</text>
+        </g>
+        {/* Bases */}
+        <g className="mapa-base mapa-base-aliada">
+          <rect x="2.5" y="84" width="13" height="11" rx="2" />
+          <text x="9.5" y="92">Você</text>
+        </g>
+        <g className="mapa-base mapa-base-inimiga">
+          <rect x="84.5" y="5" width="13" height="11" rx="2" />
+          <text x="90.5" y="13">Rival</text>
+        </g>
+        </g>
+        {/* Pontos numerados do tutorial */}
+        {tutorial.pontos.map((ponto, i) => (
+          <g key={ponto.rotulo} className="mapa-ponto">
+            <circle cx={ponto.x} cy={ponto.y} r="4.4" />
+            <text x={ponto.x} y={ponto.y + 1.7}>{i + 1}</text>
+          </g>
+        ))}
+      </svg>
+      <figcaption>
+        <ol className="mapa-legenda">
+          {tutorial.pontos.map((ponto) => (
+            <li key={ponto.rotulo}>{ponto.rotulo}</li>
+          ))}
+        </ol>
+        <p className="mapa-legenda-extra">
+          A/B = covil do arauto e do barão · D = covil do dragão. Desenho
+          esquemático para se orientar, não é o mapa do jogo.
+        </p>
+      </figcaption>
+    </figure>
+  );
+}
+
+function TutorialRotas({ rotaTutorialId, aoMudarRotaTutorial, iniciante, aoMontarBuildNaRota }) {
+  const tutorial = tutorialDaRota(rotaTutorialId);
+  const [marcados, setMarcados] = useState({});
+  const alternarCheck = (indice) => {
+    const chave = `${tutorial.id}:${indice}`;
+    setMarcados((atual) => ({ ...atual, [chave]: !atual[chave] }));
+  };
+  const feitos = tutorial.checklist.filter(
+    (_, i) => marcados[`${tutorial.id}:${i}`],
+  ).length;
+  return (
+    <section className="rotas-tutorial" aria-label="Tutorial de rotas">
+      <div className="painel painel-rotas-cabecalho">
+        <div className="painel-cabecalho">
+          <h2>Tutorial de rotas</h2>
+        </div>
+        <p className="ajuda">
+          O passo a passo de cada rota, em linguagem simples: onde começar,
+          quando sair para ajudar o time, os objetivos e o que fazer depois
+          da torre. Escolha a rota que você vai jogar:
+        </p>
+        <div className="seletor-rotas-tutorial" role="group" aria-label="Escolher rota do tutorial">
+          {TUTORIAIS_ROTAS.map((rota) => (
+            <button
+              key={rota.id} type="button" className="botao-rota-tutorial"
+              aria-pressed={tutorial.id === rota.id}
+              onClick={() => aoMudarRotaTutorial(rota.id)}
+            >
+              <strong>{rota.rotulo}</strong>
+              <small>{rota.apelido}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="rotas-conteudo">
+        <div className="rotas-coluna-mapa">
+          <div className="painel painel-mapa-rota">
+            <div className="painel-cabecalho">
+              <h3>{tutorial.rotulo} — {tutorial.apelido}</h3>
+            </div>
+            <p className="ajuda">{tutorial.resumo}</p>
+            <MapaRota tutorial={tutorial} />
+            <p className="missao-rota">{tutorial.missao}</p>
+            <button
+              type="button" className="filtro filtro-montar-rota"
+              onClick={() => aoMontarBuildNaRota(tutorial.id)}
+            >
+              Montar build nesta rota →
+            </button>
+          </div>
+        </div>
+
+        <div className="rotas-coluna-etapas">
+          <ol className="etapas-rota">
+            {tutorial.etapas.map((etapa, i) => (
+              <li key={etapa.titulo} className="painel etapa-rota">
+                <div className="etapa-rota-cabecalho">
+                  <span className="etapa-rota-numero" aria-hidden="true">{i + 1}</span>
+                  <div>
+                    <h3>{etapa.titulo}</h3>
+                    <p className="etapa-rota-quando">{etapa.quando}</p>
+                  </div>
+                </div>
+                <p className="ajuda">{etapa.texto}</p>
+                {iniciante && etapa.dicas.length > 0 && (
+                  <ul className="dicas-rota">
+                    {etapa.dicas.map((dica) => (
+                      <li key={dica}>{dica}</li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ol>
+
+          <div className="rotas-fechamento">
+            <div className="painel painel-erros-rota">
+              <div className="painel-cabecalho">
+                <h3>Erros comuns de iniciante</h3>
+              </div>
+              <ul className="lista-erros-rota">
+                {tutorial.erros.map((erro) => (
+                  <li key={erro}>{erro}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="painel painel-checklist-rota">
+              <div className="painel-cabecalho">
+                <h3>Checklist rápido</h3>
+              </div>
+              <p className="ajuda">
+                Marque durante a partida: {feitos} de {tutorial.checklist.length} feitos.
+              </p>
+              <ul className="checklist-rota">
+                {tutorial.checklist.map((item, i) => {
+                  const chave = `${tutorial.id}:${i}`;
+                  return (
+                    <li key={item}>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={Boolean(marcados[chave])}
+                          onChange={() => alternarCheck(i)}
+                        />
+                        <span>{item}</span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+              {feitos > 0 && (
+                <button
+                  type="button" className="filtro"
+                  onClick={() => setMarcados((atual) => {
+                    const novo = { ...atual };
+                    tutorial.checklist.forEach((_, i) => {
+                      delete novo[`${tutorial.id}:${i}`];
+                    });
+                    return novo;
+                  })}
+                >
+                  Desmarcar tudo
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
@@ -1508,7 +1730,9 @@ export default function App() {
   // navegador do celular descarta a aba em segundo plano durante o jogo.
   const [inicial] = useState(() => {
     const params = new URLSearchParams(window.location.search);
-    const telaParam = params.get("tela") === "ferramentas" ? "ferramentas" : null;
+    const telaParam = ["ferramentas", "rotas"].includes(params.get("tela"))
+      ? params.get("tela")
+      : null;
     // Toque na notificação da build: abre direto na build pronta, na aba
     // Build, com o próximo item em destaque (no iPhone é assim que se
     // marca a compra, já que lá a notificação não tem botão).
@@ -2146,6 +2370,13 @@ export default function App() {
               Montar build
             </button>
             <button
+              type="button" aria-current={tela === "rotas" ? "page" : undefined}
+              className="nav-tela" data-ativa={tela === "rotas"}
+              onClick={() => setTela("rotas")}
+            >
+              Rotas
+            </button>
+            <button
               type="button" aria-current={tela === "ferramentas" ? "page" : undefined}
               className="nav-tela" data-ativa={tela === "ferramentas"}
               onClick={() => setTela("ferramentas")}
@@ -2259,7 +2490,20 @@ export default function App() {
       )}
 
       <div ref={topoRef} className="area-trabalho">
-        {tela === "ferramentas" ? (
+        {tela === "rotas" ? (
+          <TutorialRotas
+            rotaTutorialId={
+              dadosUsuario.tutorialRotaId ?? dadosUsuario.rotaPreferida ?? "dragao"
+            }
+            aoMudarRotaTutorial={(rota) =>
+              atualizarDados((d) => ({ ...d, tutorialRotaId: rota }))}
+            iniciante={iniciante}
+            aoMontarBuildNaRota={(rota) => {
+              if (!ehAram) setRotaId(rota);
+              setTela("build");
+            }}
+          />
+        ) : tela === "ferramentas" ? (
           <section className="ferramentas" aria-label="Ferramentas">
             <p className="ajuda ferramentas-intro">
               Apoio para a partida, fora do caminho da build: seus campeões

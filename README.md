@@ -46,6 +46,15 @@ início:
 Nenhum campeão pode estar nas duas equipes: escolher alguém de um lado bloqueia
 no outro, e trocar seu campeão/adversário limpa conflitos automaticamente.
 
+**Tutorial de rotas** (aba **Rotas** no topo, ideia da Manu): passo a passo
+completo das 5 rotas em linguagem simples — onde começar, o que fazer na
+rota, quando sair/rotacionar, dragão/arauto/barão (só orientação, sem
+cronômetro), o que fazer depois de derrubar a torre, erros comuns de
+iniciante e checklist rápido marcável. Cada rota tem mapa esquemático
+próprio em SVG (sem imagem do jogo) com a rota destacada, pontos numerados
+e legenda em texto; a última rota vista fica salva no aparelho e há atalho
+para montar a build já naquela rota.
+
 **Modos de jogo** (seletor no topo, entra no link como `&m=ranqueada|aram`):
 **Normal** (5v5 sem ban, para treinar), **Ranqueada** (draft com bans; cartão
 "Sugestão de ban" com top 3 derivados de rota + traços que punem seu arquétipo
@@ -235,6 +244,7 @@ src/
   engine/experiencia.js    apelidos, glossário, frases, progresso
   engine/partida.js        persistência/restauração da partida em andamento
   engine/usuario.js        dados únicos no aparelho (atalhos, histórico, preferências)
+  engine/rotas.js          tutorial completo das 5 rotas (conteúdo + mapa)
 scripts/gerar-dados.py     fonte editável dos dados
 test/recommend.test.js     testes (cobertura total + arquétipos + inferência)
 test/experiencia.test.js   testes de experiência (apelidos, glossário, frases…)

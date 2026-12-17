@@ -48,6 +48,8 @@ export function dadosPadrao() {
   return {
     campeoes: [...CAMPEOES_PADRAO],
     rotaPreferida: ROTA_PREFERIDA_PADRAO,
+    // Última rota aberta no tutorial de rotas (null = usar a preferida).
+    tutorialRotaId: null,
     historicoPartidas: [],
     favoritos: [],
     historicoBuilds: [],
@@ -119,6 +121,7 @@ export function sanearDados(bruto, catalogos) {
   return {
     campeoes: listaIds(d.campeoes, idsCampeoes, 8),
     rotaPreferida: idsRotas.has(d.rotaPreferida) ? d.rotaPreferida : null,
+    tutorialRotaId: idsRotas.has(d.tutorialRotaId) ? d.tutorialRotaId : null,
     historicoPartidas: (Array.isArray(d.historicoPartidas)
       ? d.historicoPartidas
       : [])

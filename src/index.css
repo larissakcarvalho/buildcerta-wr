@@ -1795,3 +1795,220 @@ html[data-tema="contraste"] small { color: #fff; }
     overflow-wrap: anywhere;
   }
 }
+
+/* ---------- Tutorial de rotas ---------- */
+/* Navegação principal com três áreas: Montar build | Rotas | Ferramentas.
+   No celular a barra já ocupa a linha toda (regra acima); os rótulos
+   quebram em duas linhas se precisar, sem truncar. */
+.nav-telas { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 560px; }
+@media (max-width: 640px) { .nav-telas { max-width: none; } }
+
+.rotas-tutorial { display: grid; gap: var(--e4); margin-top: var(--e4); }
+.painel-rotas-cabecalho .ajuda { max-width: 46rem; }
+.seletor-rotas-tutorial {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--e2); margin-top: var(--e4);
+}
+.botao-rota-tutorial {
+  min-height: 58px; padding: var(--e2);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font: inherit; color: var(--texto-suave); cursor: pointer; text-align: center;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, var(--superficie-2), var(--superficie)) padding-box,
+    var(--moldura-ouro) border-box;
+  clip-path: var(--chanfro-pequeno);
+}
+.botao-rota-tutorial strong { font-size: 1rem; line-height: 1.15; overflow-wrap: anywhere; }
+.botao-rota-tutorial small { font-size: 0.74rem; line-height: 1.2; color: var(--texto-fraco); }
+.botao-rota-tutorial:hover { color: var(--texto); }
+.botao-rota-tutorial[aria-pressed="true"] {
+  color: #1a1206;
+  background: var(--ouro-grad);
+}
+.botao-rota-tutorial[aria-pressed="true"] small { color: #4a380f; }
+@media (max-width: 640px) {
+  .seletor-rotas-tutorial { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .botao-rota-tutorial { grid-column: span 2; }
+  .botao-rota-tutorial:nth-child(4), .botao-rota-tutorial:nth-child(5) { grid-column: span 3; }
+  .botao-rota-tutorial { min-height: 54px; padding-inline: var(--e1); }
+  .botao-rota-tutorial strong { font-size: 0.94rem; }
+  .botao-rota-tutorial small { font-size: 0.68rem; }
+}
+
+.rotas-conteudo { display: grid; gap: var(--e4); align-items: start; }
+@media (min-width: 980px) {
+  .rotas-conteudo { grid-template-columns: minmax(320px, 430px) minmax(0, 1fr); }
+  .rotas-coluna-mapa { position: sticky; top: var(--e4); }
+}
+.painel-mapa-rota h3 { margin: 0; }
+.missao-rota {
+  margin: var(--e4) 0 0; padding: var(--e3);
+  border-left: 3px solid var(--hextech);
+  background: rgba(10, 200, 185, 0.07);
+  color: var(--texto); line-height: 1.55;
+}
+.filtro-montar-rota { margin-top: var(--e4); min-height: 48px; font-weight: 800; }
+
+.mapa-rota { margin: var(--e4) 0 0; }
+.mapa-rota svg { display: block; width: 100%; height: auto; }
+.mapa-fundo { fill: var(--superficie); stroke: var(--borda); stroke-width: 0.7; }
+.mapa-selva { fill: rgba(10, 200, 185, 0.05); }
+.mapa-selva-destaque {
+  fill: rgba(10, 200, 185, 0.2);
+  stroke: var(--hextech); stroke-width: 0.8; stroke-dasharray: 2.4 1.6;
+}
+.mapa-rio {
+  fill: none; stroke: var(--hextech-escuro); stroke-width: 5;
+  stroke-linecap: round; opacity: 0.32;
+}
+.mapa-linha {
+  fill: none; stroke: var(--dourado); stroke-width: 2.1;
+  stroke-linecap: round; stroke-linejoin: round; opacity: 0.5;
+}
+.mapa-linha-destaque {
+  fill: none; stroke: var(--hextech); stroke-width: 4.2;
+  stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 4.5 2.2;
+}
+.mapa-covil circle {
+  fill: var(--superficie-2); stroke: var(--dourado-claro); stroke-width: 0.9;
+}
+.mapa-covil text {
+  fill: var(--dourado-claro); font-size: 4.6px; font-weight: 800;
+  text-anchor: middle;
+}
+.mapa-base rect { stroke-width: 0.9; }
+.mapa-base-aliada rect { fill: rgba(10, 200, 185, 0.22); stroke: var(--hextech); }
+.mapa-base-inimiga rect { fill: rgba(200, 60, 60, 0.2); stroke: #c85a5a; }
+.mapa-base text {
+  fill: var(--texto); font-size: 3.5px; font-weight: 700; text-anchor: middle;
+}
+.mapa-ponto circle {
+  fill: var(--dourado-claro); stroke: #1a1206; stroke-width: 0.7;
+}
+.mapa-ponto text {
+  fill: #1a1206; font-size: 5px; font-weight: 800; text-anchor: middle;
+}
+.mapa-legenda {
+  margin: var(--e3) 0 0; padding-left: 1.4em;
+  color: var(--texto-suave); line-height: 1.5; font-size: 0.92rem;
+}
+.mapa-legenda li { margin-top: 2px; }
+.mapa-legenda-extra {
+  margin: var(--e2) 0 0; color: var(--texto-fraco);
+  font-size: 0.82rem; line-height: 1.45;
+}
+
+.rotas-coluna-etapas { display: grid; gap: var(--e4); min-width: 0; }
+.etapas-rota {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: var(--e4);
+}
+.etapa-rota-cabecalho { display: flex; align-items: center; gap: var(--e3); }
+.etapa-rota-numero {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; flex: none;
+  font-family: var(--fonte-display); font-weight: 700; font-size: 1.05rem;
+  color: #1a1206; background: var(--ouro-grad);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.etapa-rota-cabecalho h3 { margin: 0; }
+.etapa-rota-cabecalho h3::after { content: none; }
+.etapa-rota-quando {
+  margin: 2px 0 0; color: var(--hextech);
+  font-size: 0.8rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.etapa-rota .ajuda { max-width: none; }
+.dicas-rota {
+  margin: var(--e3) 0 0; padding-left: 1.2em;
+  color: var(--texto-suave); line-height: 1.55;
+}
+.dicas-rota li { margin-top: var(--e1); }
+.dicas-rota li::marker { color: var(--hextech); }
+
+.rotas-fechamento { display: grid; gap: var(--e4); }
+@media (min-width: 720px) {
+  .rotas-fechamento { grid-template-columns: 1fr 1fr; align-items: start; }
+}
+.lista-erros-rota {
+  margin: var(--e3) 0 0; padding-left: 1.2em;
+  color: var(--texto-suave); line-height: 1.55;
+}
+.lista-erros-rota li { margin-top: var(--e2); }
+.lista-erros-rota li::marker { color: #c85a5a; }
+.checklist-rota { list-style: none; margin: var(--e3) 0 0; padding: 0; display: grid; gap: var(--e1); }
+.checklist-rota label {
+  display: flex; align-items: flex-start; gap: var(--e3);
+  min-height: 44px; padding: var(--e2);
+  color: var(--texto-suave); line-height: 1.45; cursor: pointer;
+  border: 1px solid rgba(200, 155, 60, 0.18);
+  background: rgba(1, 10, 19, 0.25);
+}
+.checklist-rota input[type="checkbox"] {
+  width: 22px; height: 22px; flex: none; margin-top: 1px;
+  accent-color: var(--hextech-escuro);
+}
+.checklist-rota input:checked + span {
+  color: var(--texto-fraco); text-decoration: line-through;
+}
+.painel-checklist-rota .filtro { margin-top: var(--e3); min-height: 44px; }
+
+/* Web/desktop: tutorial compacto, aproveitando a largura para rolar
+   bem menos (pedido da Larissa). Mapa + resumo + missão ficam na
+   coluna fixa à esquerda; as 6 etapas viram grade de 2 colunas e o
+   fechamento (erros + checklist) fica lado a lado, tudo com respiros
+   menores. Mobile não muda. */
+@media (min-width: 980px) {
+  .rotas-tutorial { gap: var(--e3); margin-top: var(--e3); }
+  .painel-rotas-cabecalho { padding: var(--e4) var(--e5); }
+  .painel-rotas-cabecalho .ajuda { margin-top: var(--e2); max-width: none; }
+  .seletor-rotas-tutorial { margin-top: var(--e3); }
+  .botao-rota-tutorial { min-height: 48px; }
+  .rotas-conteudo { grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); gap: var(--e3); }
+  .painel-mapa-rota { padding: var(--e4); }
+  .painel-mapa-rota .ajuda { margin-top: var(--e2); }
+  .mapa-rota { margin-top: var(--e3); }
+  .mapa-legenda { font-size: 0.86rem; line-height: 1.4; }
+  .missao-rota { margin-top: var(--e3); padding: var(--e2) var(--e3); line-height: 1.45; }
+  .filtro-montar-rota { margin-top: var(--e3); min-height: 44px; }
+  .rotas-coluna-etapas { gap: var(--e3); }
+  .etapas-rota { grid-template-columns: 1fr 1fr; gap: var(--e3); align-items: start; }
+  .etapa-rota { padding: var(--e4); }
+  .etapa-rota-numero { width: 30px; height: 30px; font-size: 0.95rem; }
+  .etapa-rota .ajuda { margin-top: var(--e2); line-height: 1.5; }
+  .dicas-rota { margin-top: var(--e2); line-height: 1.45; font-size: 0.94rem; }
+  .rotas-fechamento { gap: var(--e3); }
+  .painel-erros-rota, .painel-checklist-rota { padding: var(--e4); }
+  .lista-erros-rota { line-height: 1.45; }
+  .lista-erros-rota li { margin-top: var(--e1); }
+  .checklist-rota label { min-height: 38px; padding: var(--e1) var(--e2); }
+}
+
+/* Modo claro e alto contraste no tutorial (as variáveis já cuidam da
+   maior parte; aqui só os fundos fixos). */
+html[data-tema="claro"] .botao-rota-tutorial,
+html[data-tema="claro"] .checklist-rota label {
+  background: #fffdf6; color: var(--texto);
+}
+html[data-tema="claro"] .botao-rota-tutorial[aria-pressed="true"] {
+  background: var(--ouro-grad); color: #1a1206;
+}
+html[data-tema="claro"] .missao-rota { background: rgba(4, 122, 110, 0.09); }
+html[data-tema="contraste"] .botao-rota-tutorial,
+html[data-tema="contraste"] .checklist-rota label {
+  background: #000; color: #fff; border: 2px solid #ffe600;
+}
+html[data-tema="contraste"] .botao-rota-tutorial[aria-pressed="true"] {
+  background: #ffe600; color: #000;
+}
+html[data-tema="contraste"] .botao-rota-tutorial small,
+html[data-tema="contraste"] .botao-rota-tutorial[aria-pressed="true"] small {
+  color: inherit;
+}
+html[data-tema="contraste"] .missao-rota { background: #000; border-left-color: #00e5ff; }
+html[data-tema="contraste"] .mapa-fundo { fill: #000; }
+@media (max-width: 640px) {
+  /* Fonte gigante (A++): "Ferramentas" quebra dentro da aba, sem vazar. */
+  .nav-tela { overflow-wrap: anywhere; }
+}

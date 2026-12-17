@@ -80,7 +80,7 @@ export function sanearEstado(bruto, catalogos) {
     rotaId: idsRotas.has(e.rotaId) ? e.rotaId : null,
     modoId,
     passoAtual,
-    tela: e.tela === "ferramentas" ? "ferramentas" : "build",
+    tela: ["ferramentas", "rotas"].includes(e.tela) ? e.tela : "build",
     abaResultado: ["build", "equipes", "dicas"].includes(e.abaResultado)
       ? e.abaResultado
       : "build",
