@@ -1,3 +1,6 @@
+// Mapa de ícones (src/data/icones.json): toda URL é de fonte
+// aprovada (Riot oficial/WildRift Alpha) e campeão/item sem ícone
+// confiável fica fora do mapa, para a interface usar o fallback.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

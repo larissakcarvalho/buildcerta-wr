@@ -4,6 +4,9 @@
 // em dist/ a cada build (local e na Vercel).
 import icones from './icones-app-dados.js'
 
+// Plugin do Vite: no generateBundle, decodifica cada ícone do
+// base64 e emite como asset na raiz de dist/, com o nome que o
+// index.html e o manifesto esperam (favicon-32x32.png etc.).
 export default function faviconPlugin() {
   return {
     name: 'buildcerta-favicon',

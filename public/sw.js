@@ -1,3 +1,9 @@
+// Service worker do BuildCerta WR (arquivo estático, sem bundler):
+// 1) cache do app shell para abrir offline entre partidas;
+// 2) notificação da build: marcar "✓ Comprei" direto da barra
+//    (Android) e abrir o app na build ao tocar (iPhone).
+// A versão do cache do shell (CACHE) sobe a cada release que muda a
+// interface; o cache de estado da notificação nunca é apagado aqui.
 // Service worker simples: cache do app shell para abrir offline entre partidas.
 const CACHE = "buildcerta-wr-v19";
 // Estado da build que está na notificação (ordem de compra + comprados),
@@ -10,6 +16,8 @@ const TAG_BUILD = "buildcerta-build";
 // Ícones vêm por hotlink das fontes aprovadas (Riot oficial + WildRift Alpha); o cache abaixo guarda
 // as imagens já vistas para o app continuar bonito offline entre partidas.
 
+// Instalação: pré-cacheia o shell mínimo e assume na hora
+// (skipWaiting), para a versão nova valer já na próxima abertura.
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE).then((cache) => cache.addAll(["/", "/manifest.webmanifest", "/icon.svg", "/favicon-32x32.png", "/apple-touch-icon.png", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png"])),
@@ -17,6 +25,9 @@ self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
 
+// Ativação: apaga caches de versões antigas do shell, preservando o
+// cache de estado da notificação (a compra em andamento sobrevive à
+// troca de versão) e passa a controlar as abas abertas.
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -30,6 +41,9 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+// Rede primeiro, cache como reserva: online sempre mostra a versão
+// atual (build/dados novos sem esperar expiração); offline, serve o
+// que já foi visto — inclusive ícones hotlinkados já carregados.
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   // O estado compartilhado não é uma página: nunca buscar na rede nem

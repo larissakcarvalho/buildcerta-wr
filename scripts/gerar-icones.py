@@ -53,11 +53,17 @@ PAGINA_CAMPEOES_WR = "https://wildrift.leagueoflegends.com/en-gb/champions/"
 
 
 def normalizar(texto):
+    """Chave de comparação de nomes: minúsculas, sem acento nem
+    pontuação — casa o nome do WR com o do Data Dragon mesmo com
+    grafia levemente diferente."""
     texto = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]", "", texto.lower())
 
 
 def baixar_json(url):
+    """Baixa JSON de fonte pública (Data Dragon/página oficial).
+    Sem correspondência confiável, o item fica fora do mapa —
+    nunca inventar URL de ícone."""
     with urllib.request.urlopen(url, timeout=30) as resposta:
         return json.load(resposta)
 
@@ -80,6 +86,10 @@ def retratos_wild_rift():
 
 
 def main():
+    """Monta src/data/icones.json: retrato oficial do WR primeiro,
+    Data Dragon como reserva, apelidos conferidos à mão e, só para
+    exclusivos do WR, o ícone externo verificado. Imprime quem ficou
+    sem ícone (fallback na interface) para conferência humana."""
     dados = json.loads((RAIZ / "src/data/patch-7.3h.json").read_text())
     versao = baixar_json("https://ddragon.leagueoflegends.com/api/versions.json")[0]
     base = f"https://ddragon.leagueoflegends.com/cdn/{versao}"

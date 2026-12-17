@@ -1,3 +1,6 @@
+// Motor de recomendação (src/engine/recommend.js) contra o catálogo
+// real: cobertura dos 144 campeões/5 rotas, situacionais por problema
+// e composição, ajustes de rota/modo (suporte, selva, ARAM) e bans.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

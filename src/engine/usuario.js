@@ -44,6 +44,11 @@ export const PREFERENCIAS_PADRAO = Object.freeze({
   iniciante: true,
 });
 
+/**
+ * Dados de quem abre o app pela primeira vez (ou sem nada salvo
+ * aproveitável): atalhos e rota preferida da Larissa, histórico e
+ * favoritos vazios e preferências padrão de acessibilidade.
+ */
 export function dadosPadrao() {
   return {
     campeoes: [...CAMPEOES_PADRAO],
@@ -102,6 +107,12 @@ const sanearSelecoes = (valor, idsCampeoes, limite) => {
     .slice(0, limite);
 };
 
+/**
+ * Saneia dados salvos/migrados contra os catálogos atuais: id de
+ * campeão que saiu do patch, preferência inválida ou histórico
+ * adulterado caem para o padrão em vez de quebrar a abertura.
+ * Nunca lança — o pior caso é voltar ao dadosPadrao().
+ */
 export function sanearDados(bruto, catalogos) {
   const idsCampeoes = new Set(catalogos.campeoes.map((c) => c.id));
   const idsRotas = new Set(catalogos.rotas.map((r) => r.id));
@@ -161,6 +172,11 @@ const gravarJSON = (armazenamento, chave, valor) => {
   }
 };
 
+/**
+ * Grava os dados únicos na chave do aparelho. Retorna false se o
+ * armazenamento está cheio/indisponível (modo privado): o app segue
+ * funcionando na sessão, só não persiste.
+ */
 export function salvarDados(armazenamento, dados) {
   return gravarJSON(armazenamento, CHAVE_DADOS, dados);
 }
@@ -248,6 +264,9 @@ export function inicializarDados(armazenamento, catalogos) {
 
 // --- Operações puras sobre os dados únicos ---
 
+// Liga/desliga um atalho de campeão, respeitando o limite da lista
+// (atalho demais deixa de ser atalho). Retorna dados novos, sem
+// mutar os atuais — as operações desta seção são puras assim.
 export function alternarCampeaoAtalho(dados, campeaoId, limite = 8) {
   const campeoes = dados.campeoes.includes(campeaoId)
     ? dados.campeoes.filter((id) => id !== campeaoId)
@@ -257,6 +276,8 @@ export function alternarCampeaoAtalho(dados, campeaoId, limite = 8) {
   return { ...dados, campeoes };
 }
 
+// Nova partida entra no topo do histórico, com teto de registros
+// para o localStorage não crescer sem fim no aparelho.
 export function registrarNoHistorico(dados, partida) {
   return {
     ...dados,
@@ -264,6 +285,8 @@ export function registrarNoHistorico(dados, partida) {
   };
 }
 
+// Marca vitória/derrota de uma partida do histórico; tocar de novo
+// no mesmo resultado desmarca (volta a "sem resultado").
 export function atualizarResultadoPartida(dados, partidaId, resultado) {
   return {
     ...dados,
@@ -282,6 +305,9 @@ export function removerPartidaDoHistorico(dados, partidaId) {
   };
 }
 
+// Resumo do histórico: total, vitórias, derrotas, sem resultado e
+// percentual só sobre partidas decididas (null sem nenhuma decidida,
+// para a tela não mostrar "0%" enganoso).
 export function estatisticasHistorico(partidas) {
   const total = partidas.length;
   const vitorias = partidas.filter((p) => p.resultado === "vitoria").length;

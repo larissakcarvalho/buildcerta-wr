@@ -111,6 +111,12 @@ export function notificacaoDoEstado(estado) {
   };
 }
 
+/**
+ * Atalho para a interface: do resultado da engine direto para o
+ * título/corpo da notificação, sem montar o estado compartilhado.
+ * Quem também precisa do botão "✓ Comprei" usa montarEstadoNotificacao
+ * + notificacaoDoEstado, para app e service worker lerem o mesmo estado.
+ */
 export function montarNotificacaoBuild(resultado, compradosIds = [], opcoes = {}) {
   return notificacaoDoEstado(montarEstadoNotificacao(resultado, compradosIds, opcoes));
 }
@@ -178,6 +184,11 @@ export function explicacaoAcoesNotificacao({ ehIOS = false, suportaAcoes = false
 // "melhor esforço": armazenamento indisponível nunca quebra o app — no
 // pior caso, a notificação volta a ser só leitura, como antes.
 
+/**
+ * Grava o estado da build no cache compartilhado com o service
+ * worker. Retorna false (sem lançar) se o armazenamento não existe
+ * ou falha: notificação é ajuda, nunca pode quebrar a build.
+ */
 export async function salvarEstadoNotificacao(cachesImpl, estado) {
   if (!cachesImpl || !estado) return false;
   try {
@@ -194,6 +205,11 @@ export async function salvarEstadoNotificacao(cachesImpl, estado) {
   }
 }
 
+/**
+ * Lê o estado compartilhado; null quando não há build salva ou o
+ * conteúdo está ilegível/sem ordem de compra (estado de versão
+ * antiga, por exemplo, é ignorado em vez de quebrar a tela).
+ */
 export async function lerEstadoNotificacao(cachesImpl) {
   if (!cachesImpl) return null;
   try {
@@ -207,6 +223,10 @@ export async function lerEstadoNotificacao(cachesImpl) {
   }
 }
 
+/**
+ * Apaga o estado compartilhado (notificação desligada ou nova
+ * partida), para um toque antigo na barra não ressuscitar build velha.
+ */
 export async function limparEstadoNotificacao(cachesImpl) {
   if (!cachesImpl) return false;
   try {

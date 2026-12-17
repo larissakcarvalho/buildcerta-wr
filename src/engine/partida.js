@@ -16,9 +16,17 @@ export const CHAVE_PARTIDA = "buildcerta.partida.v1";
 // estado salvo é ignorado na abertura (o link vira a partida atual).
 const PARAMS_COMPARTILHADOS = ["c", "o", "a", "e", "p", "r", "m"];
 
+/**
+ * Diz se a URL traz escolhas de uma build compartilhada (campeão,
+ * adversário, equipes, problemas, rota, modo). Parâmetro de tela
+ * (?tela=rotas) ou de abertura (?abrir=build) não conta: são
+ * navegação, não uma partida de outra pessoa.
+ */
 export const temLinkCompartilhado = (params) =>
   PARAMS_COMPARTILHADOS.some((p) => params.has(p));
 
+// Estado inicial de uma partida nova. Congelado de propósito: quem
+// usa copia com {...ESTADO_VAZIO} e muda a cópia, nunca o molde.
 export const ESTADO_VAZIO = Object.freeze({
   campeaoId: null,
   oponenteId: null,

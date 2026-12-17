@@ -24,6 +24,7 @@ SS = 4  # supersampling
 
 
 def lerp(a, b, t):
+    """Interpola duas cores RGB (gradientes do ícone)."""
     return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
 
 
@@ -44,6 +45,8 @@ def fundo(tamanho):
 
 
 def gradiente(tamanho, paradas, diagonal=True):
+    """Gradiente linear entre paradas (posição, cor), como o do
+    SVG de origem — o PNG precisa reproduzir o desenho próprio."""
     y, x = np.mgrid[0:tamanho, 0:tamanho].astype(np.float32)
     t = ((x + y) / (2 * tamanho)) if diagonal else (y / tamanho)
     img = np.zeros((tamanho, tamanho, 3), dtype=np.uint8)
@@ -56,6 +59,7 @@ def gradiente(tamanho, paradas, diagonal=True):
 
 
 def bezier(p0, p1, p2, p3, passos=48):
+    """Pontos de uma curva de Bézier cúbica (contorno do escudo)."""
     pontos = []
     for i in range(passos + 1):
         t = i / passos
@@ -68,6 +72,8 @@ def bezier(p0, p1, p2, p3, passos=48):
 
 
 def contorno_escudo(escala=1.0, centro=(256, 256)):
+    """Contorno do escudo hextech desenhado por código, na escala
+    pedida — maskable usa escala menor para caber na zona segura."""
     """Mesmo caminho do SVG, opcionalmente reduzido em torno do centro."""
     bruto = [(256, 52), (412, 116), (412, 252)]
     bruto += bezier((412, 252), (412, 362), (348, 430), (256, 468))
@@ -80,6 +86,8 @@ def contorno_escudo(escala=1.0, centro=(256, 256)):
 
 
 def desenhar(tamanho_final, escala_escudo=1.0):
+    """Desenha o ícone (fundo, escudo dourado, check) com
+    supersampling e reduz ao tamanho final, para a borda não serrilhar."""
     n = 512 * SS
     img = fundo(n)
     d = ImageDraw.Draw(img, "RGBA")
@@ -148,11 +156,15 @@ def desenhar(tamanho_final, escala_escudo=1.0):
 
 
 def salvar(img, caminho):
+    """Salva o PNG em public/ quantizado em 256 cores: ícone pequeno
+    não precisa de cor cheia e o base64 versionado fica menor."""
     img.quantize(colors=256, method=Image.FASTOCTREE).save(caminho, optimize=True)
     print(caminho, os.path.getsize(caminho), "bytes")
 
 
 def main():
+    """Gera todos os tamanhos (favicon, Apple touch, PWA e maskable)
+    e o módulo base64 que o build usa para emitir os binários."""
     publico = os.path.join(RAIZ, "public")
     arquivos = {}
     for nome, tamanho, escala in [
