@@ -92,6 +92,14 @@ matchup** nomeando adversário/equipes, **fonte maior (A/A+/A++) e modo
 claro** persistidos, e **convite para instalar como app** (prompt do navegador
 quando disponível + instruções iOS/Android).
 
+**Partida salva automaticamente**: campeão, rota, equipes, modo, problemas,
+etapa/aba, ouro e itens comprados são gravados no aparelho a cada mudança
+(`src/engine/partida.js`) e restaurados ao abrir — se o navegador do celular
+descartar a aba em segundo plano durante o jogo, nada se perde e o app volta
+exatamente onde estava, inclusive na build pronta. Link compartilhado tem
+prioridade sobre o salvo. O botão **↺ Nova partida** (dois toques para
+confirmar) limpa só a partida atual, sem apagar favoritos/histórico.
+
 Extras: **composição inimiga inteira** (problemas repetidos no time todo —
 cura, escudo, tanque, CC, dano mágico, explosão — ajustam os situacionais com
 explicação de quem traz cada um) e **leitura da sua equipe** (cobertura aliada
@@ -189,6 +197,7 @@ src/
   data/icones.json         mapa de ícones oficiais Riot + fallback (gerado)
   engine/recommend.js      motor de recomendação puro e testável
   engine/experiencia.js    apelidos, glossário, frases, progresso
+  engine/partida.js        persistência/restauração da partida em andamento
 scripts/gerar-dados.py     fonte editável dos dados
 test/recommend.test.js     testes (cobertura total + arquétipos + inferência)
 test/experiencia.test.js   testes de experiência (apelidos, glossário, frases…)

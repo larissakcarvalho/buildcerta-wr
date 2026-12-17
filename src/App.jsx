@@ -6,6 +6,10 @@ import {
   buscarCampeoes, ordenarPorUso, registrarUso, GLOSSARIO, FRASES_CHAT,
   progressoCompra, exemploDoItem,
 } from "./engine/experiencia.js";
+import {
+  temLinkCompartilhado, estadoConfereComLink, sanearEstado, salvarPartida, lerPartida,
+  limparPartida, ESTADO_VAZIO,
+} from "./engine/partida.js";
 
 const formatarOuro = (valor) => `${valor.toLocaleString("pt-BR")} de ouro`;
 
@@ -614,8 +618,7 @@ function SeloPatch({ balanceamento }) {
   );
 }
 
-function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAlternarPerdendo, favorito, aoFavoritar, aoCompartilhar, copiado, ouro, aoMudarOuro, rotaId, aoMudarRota, comprados = [], aoAlternarComprado, aoDesfazerCompra }) {
-  const [aba, setAba] = useState("build");
+function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAlternarPerdendo, favorito, aoFavoritar, aoCompartilhar, copiado, ouro, aoMudarOuro, rotaId, aoMudarRota, comprados = [], aoAlternarComprado, aoDesfazerCompra, aba = "build", aoMudarAba }) {
   const plano = resultado && ouro !== "" ? planejarCompra(resultado.ordemCompra, ouro) : null;
   const progresso = resultado ? progressoCompra(resultado.ordemCompra, comprados) : null;
   return (
@@ -691,7 +694,7 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
                 role="tab"
                 aria-selected={aba === a.id}
                 className="aba-resultado"
-                onClick={() => setAba(a.id)}
+                onClick={() => aoMudarAba(a.id)}
               >
                 {a.rotulo}
               </button>
@@ -1181,57 +1184,90 @@ const lerLocal = (chave, padrao) => {
 };
 
 export default function App() {
-  const params = new URLSearchParams(window.location.search);
-  const valido = (id) => dados.campeoes.some((c) => c.id === id);
-  const campeaoInicial = valido(params.get("c")) ? params.get("c") : null;
-  const oponenteInicial =
-    valido(params.get("o")) && params.get("o") !== campeaoInicial
-      ? params.get("o")
-      : null;
-  const [campeaoId, setCampeaoId] = useState(campeaoInicial);
-  const [oponenteId, setOponenteId] = useState(oponenteInicial);
-  const [problemas, setProblemas] = useState(() =>
-    (params.get("p") ?? "").split(",").filter((p) => dados.problemas.some((x) => x.id === p)),
-  );
-  const modoInicial = MODOS_JOGO.some((m) => m.id === params.get("m"))
-    ? params.get("m")
-    : "normal";
-  const [inimigosIds, setInimigosIds] = useState(() =>
-    [...new Set((params.get("e") ?? "").split(","))]
-      .filter((id) => valido(id) && id !== campeaoInicial && id !== oponenteInicial)
-      .slice(0, modoInicial === "aram" ? 5 : 4),
-  );
-  const [aliadosIds, setAliadosIds] = useState(() =>
-    [...new Set((params.get("a") ?? "").split(","))]
-      .filter(
-        (id) =>
-          valido(id) &&
-          id !== campeaoInicial &&
-          id !== oponenteInicial &&
-          !(params.get("e") ?? "").split(",").includes(id),
-      )
-      .slice(0, 4),
-  );
-  const [rotaId, setRotaId] = useState(() =>
-    dados.rotas.some((r) => r.id === params.get("r")) ? params.get("r") : null,
-  );
-  const [modoId, setModoId] = useState(modoInicial);
-  const [ouro, setOuro] = useState("");
-  const [iniciante, setIniciante] = useState(true);
-  const [perdendoLane, setPerdendoLane] = useState(false);
+  const catalogos = {
+    campeoes: dados.campeoes, problemas: dados.problemas,
+    rotas: dados.rotas, modos: MODOS_JOGO,
+  };
+  // Abertura: link compartilhado (com parâmetros) tem prioridade; sem ele,
+  // restaura a partida salva no aparelho — é o que evita "resetar" quando o
+  // navegador do celular descarta a aba em segundo plano durante o jogo.
+  const [inicial] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    const telaParam = params.get("tela") === "ferramentas" ? "ferramentas" : null;
+    const salva = lerPartida(localStorage, catalogos);
+    // Sem link, ou com a URL da própria partida restaurada: vale o salvo.
+    // Link compartilhado com escolhas diferentes tem prioridade.
+    if (!temLinkCompartilhado(params) || estadoConfereComLink(salva, params)) {
+      if (salva) return telaParam ? { ...salva, tela: telaParam } : salva;
+      return { ...ESTADO_VAZIO, tela: telaParam ?? "build" };
+    }
+    const valido = (id) => dados.campeoes.some((c) => c.id === id);
+    const campeaoId = valido(params.get("c")) ? params.get("c") : null;
+    const modoId = MODOS_JOGO.some((m) => m.id === params.get("m"))
+      ? params.get("m")
+      : "normal";
+    return sanearEstado({
+      campeaoId,
+      oponenteId: valido(params.get("o")) ? params.get("o") : null,
+      problemas: (params.get("p") ?? "").split(","),
+      inimigosIds: (params.get("e") ?? "").split(","),
+      aliadosIds: (params.get("a") ?? "").split(","),
+      rotaId: params.get("r"),
+      modoId,
+      // Link compartilhado com campeão abre direto na build pronta.
+      passoAtual: campeaoId ? 7 : 1,
+      tela: telaParam ?? "build",
+    }, catalogos);
+  });
+  const [campeaoId, setCampeaoId] = useState(inicial.campeaoId);
+  const [oponenteId, setOponenteId] = useState(inicial.oponenteId);
+  const [problemas, setProblemas] = useState(inicial.problemas);
+  const [inimigosIds, setInimigosIds] = useState(inicial.inimigosIds);
+  const [aliadosIds, setAliadosIds] = useState(inicial.aliadosIds);
+  const [rotaId, setRotaId] = useState(inicial.rotaId);
+  const [modoId, setModoId] = useState(inicial.modoId);
+  const [ouro, setOuro] = useState(inicial.ouro);
+  const [iniciante, setIniciante] = useState(inicial.iniciante);
+  const [perdendoLane, setPerdendoLane] = useState(inicial.perdendoLane);
   const [copiado, setCopiado] = useState(false);
   const [favoritos, setFavoritos] = useState(() => lerLocal("buildcerta.favoritos", []));
   const [historico, setHistorico] = useState(() => lerLocal("buildcerta.historico", []));
-  // Link compartilhado (com campeão) abre direto na build pronta.
-  const [passoAtual, setPassoAtual] = useState(campeaoInicial ? 7 : 1);
-  const [tela, setTela] = useState(params.get("tela") === "ferramentas" ? "ferramentas" : "build");
+  const [passoAtual, setPassoAtual] = useState(inicial.passoAtual);
+  const [tela, setTela] = useState(inicial.tela);
+  const [abaResultado, setAbaResultado] = useState(inicial.abaResultado);
   const [ajustesAbertos, setAjustesAbertos] = useState(false);
   const [modoRapido, setModoRapido] = useState(false);
+  const [confirmarLimpar, setConfirmarLimpar] = useState(false);
   const [recentes, setRecentes] = useState(() => lerLocal("buildcerta.recentes", []));
   const [compradosPorBuild, setCompradosPorBuild] = useState(() => lerLocal("buildcerta.comprados", {}));
   const [preferencias, setPreferencias] = useState(() =>
     lerLocal("buildcerta.preferencias", { fonte: "normal", tema: "escuro" }),
   );
+
+  // Salva a partida inteira a cada mudança, de forma síncrona: se o celular
+  // matar a aba ao alternar para o jogo, nada se perde. pagehide e
+  // visibilitychange são a rede de segurança na saída.
+  const estadoPartida = {
+    campeaoId, oponenteId, aliadosIds, inimigosIds, problemas, rotaId,
+    modoId, passoAtual, tela, abaResultado, perdendoLane, ouro, iniciante,
+  };
+  const estadoPartidaRef = useRef(estadoPartida);
+  useEffect(() => {
+    estadoPartidaRef.current = estadoPartida;
+    salvarPartida(localStorage, estadoPartida);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [campeaoId, oponenteId, aliadosIds, inimigosIds, problemas, rotaId,
+      modoId, passoAtual, tela, abaResultado, perdendoLane, ouro, iniciante]);
+  useEffect(() => {
+    const salvarNaSaida = () => salvarPartida(localStorage, estadoPartidaRef.current);
+    const aoEsconder = () => { if (document.hidden) salvarNaSaida(); };
+    window.addEventListener("pagehide", salvarNaSaida);
+    document.addEventListener("visibilitychange", aoEsconder);
+    return () => {
+      window.removeEventListener("pagehide", salvarNaSaida);
+      document.removeEventListener("visibilitychange", aoEsconder);
+    };
+  }, []);
 
   // Fonte maior e modo claro, persistidos no aparelho.
   useEffect(() => {
@@ -1341,6 +1377,7 @@ export default function App() {
     );
     if (MODOS_JOGO.some((m) => m.id === b.modoId)) setModoId(b.modoId);
     setRotaId(dados.rotas.some((r) => r.id === b.rotaId) ? b.rotaId : null);
+    setTela("build");
     setPassoAtual(7);
   };
 
@@ -1453,6 +1490,42 @@ export default function App() {
     }
   };
 
+  // Nova partida: limpa só o estado atual (mantém modo, favoritos,
+  // histórico, recentes e preferências). Dois toques para confirmar, para
+  // um toque errado durante o jogo não apagar tudo.
+  const confirmarLimparTimer = useRef(null);
+  const novaPartida = () => {
+    if (!confirmarLimpar) {
+      setConfirmarLimpar(true);
+      clearTimeout(confirmarLimparTimer.current);
+      confirmarLimparTimer.current = setTimeout(() => setConfirmarLimpar(false), 4000);
+      return;
+    }
+    clearTimeout(confirmarLimparTimer.current);
+    setConfirmarLimpar(false);
+    if (chaveBuild) {
+      setCompradosPorBuild((atual) => {
+        const novo = { ...atual };
+        delete novo[chaveBuild];
+        try { localStorage.setItem("buildcerta.comprados", JSON.stringify(novo)); } catch { /* sem armazenamento */ }
+        return novo;
+      });
+    }
+    limparPartida(localStorage);
+    setCampeaoId(null);
+    setOponenteId(null);
+    setAliadosIds([]);
+    setInimigosIds([]);
+    setProblemas([]);
+    setRotaId(null);
+    setOuro("");
+    setPerdendoLane(false);
+    setModoRapido(false);
+    setAbaResultado("build");
+    setTela("build");
+    setPassoAtual(1);
+  };
+
   const podeAvancar = passoAtual !== 1 || Boolean(campeaoId);
   const rotuloAvancar =
     passoSeguinte === 7 ? "Ver minha build" : "Continuar";
@@ -1505,6 +1578,13 @@ export default function App() {
             onClick={() => { setTela("build"); setModoRapido(!modoRapido); }}
           >
             ⚡ Rápido
+          </button>
+          <button
+            type="button" className="filtro filtro-nova-partida"
+            aria-label={confirmarLimpar ? "Confirmar: apagar a partida atual e começar do zero" : "Nova partida: limpar as escolhas atuais"}
+            onClick={novaPartida}
+          >
+            {confirmarLimpar ? "Apagar tudo? Toque de novo" : "↺ Nova partida"}
           </button>
         </div>
 
@@ -1849,6 +1929,8 @@ export default function App() {
               comprados={comprados}
               aoAlternarComprado={alternarComprado}
               aoDesfazerCompra={desfazerCompra}
+              aba={abaResultado}
+              aoMudarAba={setAbaResultado}
             />
           </div>
         </main>
@@ -1875,9 +1957,9 @@ export default function App() {
             <button
               type="button"
               className="botao botao-avancar"
-              onClick={() => irParaPasso(1)}
+              onClick={novaPartida}
             >
-              Montar outra build
+              {confirmarLimpar ? "Apagar tudo? Toque de novo" : "Nova partida"}
             </button>
           )}
         </div>

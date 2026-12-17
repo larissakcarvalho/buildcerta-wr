@@ -1598,3 +1598,10 @@ footer .assinatura strong { color: var(--dourado-claro); }
 }
 html[data-tema="claro"] .links-autora a { background: var(--superficie-plana); }
 html[data-tema="claro"] footer .assinatura strong { color: var(--dourado-escuro); }
+
+/* nova partida: limpar o estado salvo sem apagar favoritos/histórico */
+.topo-acoes { flex-wrap: wrap; }
+.filtro-nova-partida { min-height: 48px; padding-inline: var(--e3); white-space: nowrap; }
+@media (max-width: 560px) {
+  .filtro-nova-partida { padding-inline: var(--e2); font-size: 0.9rem; }
+}
