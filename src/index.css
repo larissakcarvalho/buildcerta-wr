@@ -493,9 +493,10 @@ button.slot-escolhido:hover {
 }
 .resumo .icone-grande, .resumo .inicial-grande { width: 60px; height: 60px; }
 
-.acoes-build { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e2); margin-top: var(--e3); }
+.acoes-build { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e2); margin-top: var(--e3); }
 .acoes-build .filtro { padding-inline: var(--e2); font-size: 0.9rem; }
-@media (max-width: 480px) { .acoes-build { grid-template-columns: 1fr 1fr; } }
+.aviso-notificacao { margin-top: var(--e2); }
+.painel-ajustes .aviso-notificacao { flex-basis: 100%; margin-top: 0; }
 
 .abas-resultado {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e1);

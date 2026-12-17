@@ -100,6 +100,18 @@ exatamente onde estava, inclusive na build pronta. Link compartilhado tem
 prioridade sobre o salvo. O botão **↺ Nova partida** (dois toques para
 confirmar) limpa só a partida atual, sem apagar favoritos/histórico.
 
+**Notificação da build no celular** (2026-12-16): botão **🔔 Avisar no
+celular** na tela da build (e toggle em Ajustes) manda a ordem de compra
+para a barra de notificações — próximo item em destaque e sequência
+numerada com preços — para ler puxando a barra durante a partida, sem sair
+do jogo. É notificação **local** (Web Notifications API + service worker,
+`src/engine/notificacao.js`), sem servidor de push: dispara ao chegar na
+tela da build e a mesma notificação (tag fixa) se atualiza ao marcar
+“Comprei esse”; tocar nela foca/abre o app na build; Nova partida a fecha.
+A permissão só é pedida ao tocar no botão. No **Android** funciona pelo
+Chrome; no **iPhone** só com o app instalado na Tela de Início (iOS 16.4+) —
+fora dela, o app explica o passo a passo em vez de falhar em silêncio.
+
 Extras: **composição inimiga inteira** (problemas repetidos no time todo —
 cura, escudo, tanque, CC, dano mágico, explosão — ajustam os situacionais com
 explicação de quem traz cada um) e **leitura da sua equipe** (cobertura aliada

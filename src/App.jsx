@@ -10,6 +10,10 @@ import {
   temLinkCompartilhado, estadoConfereComLink, sanearEstado, salvarPartida, lerPartida,
   limparPartida, ESTADO_VAZIO,
 } from "./engine/partida.js";
+import {
+  montarNotificacaoBuild, estadoSuporteNotificacao, MENSAGENS_NOTIFICACAO,
+  TAG_NOTIFICACAO_BUILD,
+} from "./engine/notificacao.js";
 
 const formatarOuro = (valor) => `${valor.toLocaleString("pt-BR")} de ouro`;
 
@@ -618,7 +622,7 @@ function SeloPatch({ balanceamento }) {
   );
 }
 
-function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAlternarPerdendo, favorito, aoFavoritar, aoCompartilhar, copiado, ouro, aoMudarOuro, rotaId, aoMudarRota, comprados = [], aoAlternarComprado, aoDesfazerCompra, aba = "build", aoMudarAba }) {
+function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAlternarPerdendo, favorito, aoFavoritar, aoCompartilhar, copiado, ouro, aoMudarOuro, rotaId, aoMudarRota, comprados = [], aoAlternarComprado, aoDesfazerCompra, aba = "build", aoMudarAba, notificarLigado = false, aoAlternarNotificar, mensagemNotificacao = "" }) {
   const plano = resultado && ouro !== "" ? planejarCompra(resultado.ordemCompra, ouro) : null;
   const progresso = resultado ? progressoCompra(resultado.ordemCompra, comprados) : null;
   return (
@@ -680,7 +684,19 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
             <button type="button" className="filtro" aria-pressed={perdendoLane} onClick={aoAlternarPerdendo}>
               {resultado.modo.id === "aram" ? "Perdendo a luta" : "Perdendo"}: {perdendoLane ? "sim" : "não"}
             </button>
+            <button
+              type="button" className="filtro" aria-pressed={notificarLigado}
+              onClick={aoAlternarNotificar}
+              aria-label={notificarLigado
+                ? "Notificação da build ligada: tocar para desligar"
+                : "Avisar no celular: mandar a ordem de compra para a barra de notificações"}
+            >
+              {notificarLigado ? "🔔 Avisando ✓" : "🔔 Avisar no celular"}
+            </button>
           </div>
+          {mensagemNotificacao && (
+            <p className="ajuda aviso-notificacao" role="status">{mensagemNotificacao}</p>
+          )}
 
           <div className="abas-resultado" role="tablist" aria-label="Partes do resultado">
             {[
@@ -1240,9 +1256,14 @@ export default function App() {
   const [confirmarLimpar, setConfirmarLimpar] = useState(false);
   const [recentes, setRecentes] = useState(() => lerLocal("buildcerta.recentes", []));
   const [compradosPorBuild, setCompradosPorBuild] = useState(() => lerLocal("buildcerta.comprados", {}));
-  const [preferencias, setPreferencias] = useState(() =>
-    lerLocal("buildcerta.preferencias", { fonte: "normal", tema: "escuro" }),
+  const [preferencias, setPreferencias] = useState(() => ({
+    fonte: "normal", tema: "escuro", notificarBuild: false,
+    ...lerLocal("buildcerta.preferencias", {}),
+  }));
+  const [permissaoNotificacao, setPermissaoNotificacao] = useState(() =>
+    typeof Notification !== "undefined" ? Notification.permission : "indisponivel",
   );
+  const [mensagemNotificacao, setMensagemNotificacao] = useState("");
 
   // Salva a partida inteira a cada mudança, de forma síncrona: se o celular
   // matar a aba ao alternar para o jogo, nada se perde. pagehide e
@@ -1414,6 +1435,101 @@ export default function App() {
     return recomendar(dados, { campeaoId, oponenteId, inimigosIds, aliadosIds, modoId, problemasMarcados: problemas, rotaId });
   }, [campeaoId, oponenteId, inimigosIds, aliadosIds, modoId, problemas, rotaId]);
 
+  // Notificação local da build: sem servidor de push, o próprio app manda
+  // a ordem de compra para a barra de notificações ao montar a build e
+  // atualiza a mesma notificação (tag fixa) ao marcar "Comprei esse" —
+  // assim ela lê o próximo item puxando a barra, sem sair do jogo.
+  // No iPhone só funciona com o app instalado na Tela de Início (iOS 16.4+).
+  const suporteNotificacao = estadoSuporteNotificacao({
+    temNotification: typeof Notification !== "undefined",
+    temServiceWorker: "serviceWorker" in navigator,
+    ehIOS:
+      /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
+    instalado:
+      window.matchMedia("(display-mode: standalone)").matches ||
+      navigator.standalone === true,
+  });
+  const ultimaNotificacaoRef = useRef("");
+  const enviarNotificacaoBuild = async ({ forcar = false, renotify = false } = {}) => {
+    const notificacao = montarNotificacaoBuild(resultado, comprados);
+    const permitida =
+      typeof Notification !== "undefined" && Notification.permission === "granted";
+    if (!notificacao || !permitida) return false;
+    const assinatura = `${notificacao.titulo}\n${notificacao.corpo}`;
+    if (!forcar && assinatura === ultimaNotificacaoRef.current) return true;
+    try {
+      const registro = await navigator.serviceWorker.getRegistration();
+      if (!registro) return false;
+      await registro.showNotification(notificacao.titulo, {
+        body: notificacao.corpo,
+        icon: "/icon-192.png",
+        badge: "/icon-192.png",
+        tag: notificacao.tag,
+        renotify,
+        requireInteraction: true,
+        data: { url: `${window.location.pathname}${window.location.search}` },
+      });
+      ultimaNotificacaoRef.current = assinatura;
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const fecharNotificacaoBuild = async () => {
+    ultimaNotificacaoRef.current = "";
+    try {
+      const registro = await navigator.serviceWorker.getRegistration();
+      const abertas = await registro?.getNotifications({ tag: TAG_NOTIFICACAO_BUILD });
+      abertas?.forEach((n) => n.close());
+    } catch { /* sem notificação aberta */ }
+  };
+
+  // Com a preferência ligada, dispara ao chegar na tela da build e
+  // atualiza (sem apitar de novo) quando a build ou os comprados mudam.
+  useEffect(() => {
+    if (!preferencias.notificarBuild || passoAtual !== 7 || !resultado) return;
+    const timer = setTimeout(() => { enviarNotificacaoBuild(); }, 500);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resultado, comprados, preferencias.notificarBuild, passoAtual, permissaoNotificacao]);
+
+  // Botão/toggle: a permissão só é pedida aqui, na hora certa — nunca ao abrir.
+  const alternarNotificar = async () => {
+    if (preferencias.notificarBuild) {
+      setPreferencias({ ...preferencias, notificarBuild: false });
+      setMensagemNotificacao(MENSAGENS_NOTIFICACAO.desligada);
+      fecharNotificacaoBuild();
+      return;
+    }
+    if (suporteNotificacao !== "ok") {
+      setMensagemNotificacao(MENSAGENS_NOTIFICACAO[suporteNotificacao]);
+      return;
+    }
+    let permissao = Notification.permission;
+    if (permissao === "default") {
+      try {
+        permissao = await Notification.requestPermission();
+      } catch {
+        permissao = Notification.permission;
+      }
+      setPermissaoNotificacao(permissao);
+    }
+    if (permissao === "denied") {
+      setMensagemNotificacao(MENSAGENS_NOTIFICACAO.negada);
+      return;
+    }
+    if (permissao !== "granted") {
+      setMensagemNotificacao(MENSAGENS_NOTIFICACAO.recusadaAgora);
+      return;
+    }
+    setPermissaoNotificacao("granted");
+    setPreferencias({ ...preferencias, notificarBuild: true });
+    setMensagemNotificacao(MENSAGENS_NOTIFICACAO.ligada);
+    // Manda a build atual na hora, como confirmação do que ela vai ver.
+    enviarNotificacaoBuild({ forcar: true, renotify: true });
+  };
+
   const selecionarCampeao = (id) => {
     setCampeaoId(id);
     registrarRecente(id);
@@ -1512,6 +1628,7 @@ export default function App() {
       });
     }
     limparPartida(localStorage);
+    fecharNotificacaoBuild();
     setCampeaoId(null);
     setOponenteId(null);
     setAliadosIds([]);
@@ -1628,6 +1745,22 @@ export default function App() {
               Modo iniciante: {iniciante ? "ligado" : "desligado"}
               <small>{iniciante ? "explicações completas" : "só a build"}</small>
             </button>
+            <button
+              type="button"
+              className="filtro filtro-iniciante"
+              aria-pressed={Boolean(preferencias.notificarBuild)}
+              onClick={alternarNotificar}
+            >
+              🔔 Notificar ao montar a build: {preferencias.notificarBuild ? "ligado" : "desligado"}
+              <small>
+                {suporteNotificacao === "precisa-instalar"
+                  ? "no iPhone, instale na Tela de Início antes (Compartilhar → Adicionar à Tela de Início)"
+                  : "ordem de compra na barra de notificações, sem sair do jogo"}
+              </small>
+            </button>
+            {mensagemNotificacao && (
+              <p className="ajuda aviso-notificacao" role="status">{mensagemNotificacao}</p>
+            )}
           </div>
         )}
       </header>
@@ -1931,6 +2064,9 @@ export default function App() {
               aoDesfazerCompra={desfazerCompra}
               aba={abaResultado}
               aoMudarAba={setAbaResultado}
+              notificarLigado={Boolean(preferencias.notificarBuild)}
+              aoAlternarNotificar={alternarNotificar}
+              mensagemNotificacao={mensagemNotificacao}
             />
           </div>
         </main>
