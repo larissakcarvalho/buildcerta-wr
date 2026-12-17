@@ -744,20 +744,20 @@ li.situacional .slot-numero {
 }
 .rota-resumo strong { color: var(--texto); }
 
-/* ---------- Salvas (recolhível) e print ---------- */
-.painel-salvas, .painel-print { margin-top: var(--e5); }
-.painel-salvas summary {
+/* ---------- Favoritas/recentes (recolhível) e print ---------- */
+.painel-favoritas, .painel-print { margin-top: var(--e5); }
+.painel-favoritas summary {
   font-family: var(--fonte-display); font-weight: 700; letter-spacing: 0.07em;
   text-transform: uppercase; cursor: pointer; min-height: 48px;
   display: flex; align-items: center; gap: var(--e3); list-style: none;
 }
-.painel-salvas summary::-webkit-details-marker { display: none; }
-.painel-salvas summary::after {
+.painel-favoritas summary::-webkit-details-marker { display: none; }
+.painel-favoritas summary::after {
   content: "◆"; margin-left: auto; color: var(--dourado); font-size: 0.8rem;
 }
-.painel-salvas[open ] summary::after { content: "◇"; }
-.painel-salvas h3 { margin-top: var(--e4); }
-.lista-salvas { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.painel-favoritas[open ] summary::after { content: "◇"; }
+.painel-favoritas h3 { margin-top: var(--e4); }
+.lista-favoritas { display: flex; flex-wrap: wrap; gap: var(--e2); }
 .filtro-build { display: inline-flex; align-items: center; gap: var(--e2); }
 
 /* Botão primário dourado (com brilho) e secundário fantasma */
@@ -1195,7 +1195,7 @@ html[data-tema="claro"] .barra-progresso { background: rgba(217, 196, 143, 0.4);
 /* Ferramentas: fora do caminho principal */
 .ferramentas { display: grid; gap: var(--e4); margin-top: var(--e4); align-content: start; }
 .ferramentas-intro { margin: 0; max-width: 44rem; }
-.ferramentas .painel-salvas, .ferramentas .painel-print,
+.ferramentas .painel-favoritas, .ferramentas .painel-print,
 .ferramentas .painel-frases,
 .ferramentas .painel-glossario, .ferramentas .painel-instalar { margin-top: 0; }
 .painel-rapido { margin-top: var(--e4); }
@@ -1500,7 +1500,7 @@ li.situacional .slot-inventario { border-color: rgba(10, 200, 185, 0.6); box-sha
   .ferramentas { grid-template-columns: 1fr 1fr; align-items: start; }
   .ferramentas-intro { grid-column: 1 / -1; }
 }
-.painel-salvas summary, .painel-frases summary, .painel-glossario summary {
+.painel-favoritas summary, .painel-frases summary, .painel-glossario summary {
   font-family: inherit; font-size: 1rem; letter-spacing: 0.01em; text-transform: none; min-height: 44px;
 }
 .painel-rapido { border-left: 3px solid var(--hextech); margin-top: var(--e4); }
@@ -1615,7 +1615,7 @@ html[data-tema="claro"] footer .assinatura strong { color: var(--dourado-escuro)
   .filtro-nova-partida { padding-inline: var(--e2); font-size: 0.9rem; }
 }
 
-/* ---------- Perfis locais isolados + atalhos + builds salvas + histórico ---------- */
+/* ---------- Perfis locais isolados + atalhos + histórico ---------- */
 .barra-perfis {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e3);
   margin-top: var(--e3);
@@ -1687,19 +1687,13 @@ html[data-tema="claro"] footer .assinatura strong { color: var(--dourado-escuro)
   --cor-perfil: var(--dourado);
   border: 1px solid var(--cor-perfil);
 }
-.lista-builds-salvas, .lista-historico { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e3); }
-.cartao-build-salva, .cartao-historico {
+.lista-historico { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e3); }
+.cartao-historico {
   padding: var(--e3);
   background: linear-gradient(180deg, #0c1a30, var(--superficie));
   border: 1px solid rgba(200, 155, 60, 0.35);
   clip-path: var(--chanfro-pequeno);
 }
-.build-salva-topo { display: flex; gap: var(--e3); align-items: center; }
-.build-salva-topo small { display: block; color: var(--texto-fraco); }
-.build-salva-itens { margin: var(--e3) 0; padding: 0; list-style: none; display: grid; gap: var(--e2); }
-.build-salva-itens li { display: flex; gap: var(--e2); align-items: center; }
-.build-salva-itens .selo { margin-left: var(--e2); }
-.botao-usar-build { min-height: 48px; }
 .stats-historico {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e2);
   margin: var(--e3) 0; text-align: center;
@@ -1766,7 +1760,6 @@ html[data-tema="contraste"] .bloco-dicas,
 html[data-tema="contraste"] .membro-equipe,
 html[data-tema="contraste"] .chip-perfil,
 html[data-tema="contraste"] .atalho-campeao,
-html[data-tema="contraste"] .cartao-build-salva,
 html[data-tema="contraste"] .cartao-historico,
 html[data-tema="contraste"] .stats-historico span,
 html[data-tema="contraste"] .progresso-item,

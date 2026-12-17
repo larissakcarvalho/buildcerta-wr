@@ -6,8 +6,8 @@
 //   buildcerta.perfis.v1                    → só o registro (id, nome, cor)
 //                                             + qual perfil está ativo
 //   buildcerta.perfil.<id>.dados.v1         → campeões/atalhos, rota
-//                                             preferida, builds salvas,
-//                                             histórico de partidas,
+//                                             preferida, histórico de
+//                                             partidas,
 //                                             favoritos, recentes, itens
 //                                             comprados e preferências
 //   buildcerta.perfil.<id>.partida.v1       → partida em andamento
@@ -81,7 +81,6 @@ export function dadosVaziosPerfil({ campeoes = [], rotaPreferida = null } = {}) 
   return {
     campeoes: [...campeoes],
     rotaPreferida,
-    buildsSalvas: [],
     historicoPartidas: [],
     favoritos: [],
     historicoBuilds: [],
@@ -110,39 +109,6 @@ const listaIds = (valor, validos, limite) =>
   [...new Set(Array.isArray(valor) ? valor : [])]
     .filter((id) => validos.has(id))
     .slice(0, limite);
-
-function sanearBuildSalva(bruta, idsCampeoes, idsRotas) {
-  if (!bruta || typeof bruta !== "object") return null;
-  if (!idsCampeoes.has(bruta.campeaoId)) return null;
-  const itens = (Array.isArray(bruta.itens) ? bruta.itens : [])
-    .filter((i) => i && typeof i.itemId === "string" && typeof i.nome === "string")
-    .slice(0, 8)
-    .map((i) => ({
-      itemId: i.itemId,
-      nome: i.nome,
-      preco: typeof i.preco === "number" ? i.preco : null,
-      etapa: typeof i.etapa === "string" ? i.etapa : "",
-      porque: typeof i.porque === "string" ? i.porque : "",
-    }));
-  return {
-    campeaoId: bruta.campeaoId,
-    oponenteId: idsCampeoes.has(bruta.oponenteId) ? bruta.oponenteId : null,
-    aliadosIds: listaIds(bruta.aliadosIds, idsCampeoes, 4),
-    inimigosIds: listaIds(bruta.inimigosIds, idsCampeoes, 5),
-    problemas: Array.isArray(bruta.problemas)
-      ? bruta.problemas.filter((p) => typeof p === "string")
-      : [],
-    rotaId: idsRotas.has(bruta.rotaId) ? bruta.rotaId : null,
-    modoId: typeof bruta.modoId === "string" ? bruta.modoId : "normal",
-    itens,
-    botas:
-      bruta.botas && typeof bruta.botas.nome === "string"
-        ? { itemId: String(bruta.botas.itemId ?? ""), nome: bruta.botas.nome }
-        : null,
-    patch: typeof bruta.patch === "string" ? bruta.patch : "",
-    salvoEm: typeof bruta.salvoEm === "number" ? bruta.salvoEm : 0,
-  };
-}
 
 function sanearPartidaHistorico(bruta, idsCampeoes, idsRotas) {
   if (!bruta || typeof bruta !== "object") return null;
@@ -189,10 +155,6 @@ export function sanearDadosPerfil(bruto, catalogos) {
   return {
     campeoes: listaIds(d.campeoes, idsCampeoes, 8),
     rotaPreferida: idsRotas.has(d.rotaPreferida) ? d.rotaPreferida : null,
-    buildsSalvas: (Array.isArray(d.buildsSalvas) ? d.buildsSalvas : [])
-      .map((b) => sanearBuildSalva(b, idsCampeoes, idsRotas))
-      .filter(Boolean)
-      .slice(0, 24),
     historicoPartidas: (Array.isArray(d.historicoPartidas)
       ? d.historicoPartidas
       : [])
@@ -362,25 +324,6 @@ export function alternarCampeaoPerfil(dados, campeaoId, limite = 8) {
       ? dados.campeoes
       : [...dados.campeoes, campeaoId];
   return { ...dados, campeoes };
-}
-
-// Build salva específica por campeão: salvar de novo substitui a anterior
-// daquele campeão (é a build "dela" para ele, sempre a mais recente).
-export function salvarBuildNoPerfil(dados, build) {
-  return {
-    ...dados,
-    buildsSalvas: [
-      build,
-      ...dados.buildsSalvas.filter((b) => b.campeaoId !== build.campeaoId),
-    ].slice(0, 24),
-  };
-}
-
-export function removerBuildDoPerfil(dados, campeaoId) {
-  return {
-    ...dados,
-    buildsSalvas: dados.buildsSalvas.filter((b) => b.campeaoId !== campeaoId),
-  };
 }
 
 export function registrarPartidaNoPerfil(dados, partida) {

@@ -14,8 +14,7 @@ import {
   CORES_PERFIL, corDoPerfil, gerarIdPerfil, dadosVaziosPerfil,
   inicializarPerfis, carregarDadosPerfil, salvarDadosPerfil,
   apagarDadosPerfil, salvarRegistro, chavePartidaPerfil,
-  alternarCampeaoPerfil, salvarBuildNoPerfil, removerBuildDoPerfil,
-  registrarPartidaNoPerfil, atualizarResultadoPartida,
+  alternarCampeaoPerfil, registrarPartidaNoPerfil, atualizarResultadoPartida,
   removerPartidaDoHistorico, estatisticasHistorico, dicaHistorico,
   textoFalaProximoItem,
 } from "./engine/perfis.js";
@@ -671,7 +670,7 @@ function SeloPatch({ balanceamento }) {
   );
 }
 
-function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAlternarPerdendo, favorito, aoFavoritar, aoCompartilhar, copiado, ouro, aoMudarOuro, rotaId, aoMudarRota, comprados = [], aoAlternarComprado, aoDesfazerCompra, aba = "build", aoMudarAba, notificarLigado = false, aoAlternarNotificar, mensagemNotificacao = "", perfilNome = "", buildSalvaNoPerfil = false, aoSalvarBuildPerfil, aoRegistrarPartida, partidaRegistrada = false }) {
+function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAlternarPerdendo, favorito, aoFavoritar, aoCompartilhar, copiado, ouro, aoMudarOuro, rotaId, aoMudarRota, comprados = [], aoAlternarComprado, aoDesfazerCompra, aba = "build", aoMudarAba, notificarLigado = false, aoAlternarNotificar, mensagemNotificacao = "", perfilNome = "", aoRegistrarPartida, partidaRegistrada = false }) {
   const plano = resultado && ouro !== "" ? planejarCompra(resultado.ordemCompra, ouro) : null;
   const progresso = resultado ? progressoCompra(resultado.ordemCompra, comprados) : null;
   const [mensagemFala, setMensagemFala] = useState("");
@@ -751,15 +750,6 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
             </button>
             <button type="button" className="filtro" onClick={aoCompartilhar} aria-label="Copiar resumo para WhatsApp">
               {copiado ? "✓ Copiado" : "WhatsApp"}
-            </button>
-            <button
-              type="button" className="filtro" aria-pressed={buildSalvaNoPerfil}
-              onClick={aoSalvarBuildPerfil}
-              aria-label={buildSalvaNoPerfil
-                ? `Build de ${resultado.campeao.nome} salva no perfil de ${perfilNome}: tocar para atualizar`
-                : `Salvar esta build como a build de ${resultado.campeao.nome} no perfil de ${perfilNome}`}
-            >
-              {buildSalvaNoPerfil ? `✓ Build de ${perfilNome}` : `Salvar p/ ${perfilNome}`}
             </button>
             <button type="button" className="filtro" aria-pressed={perdendoLane} onClick={aoAlternarPerdendo}>
               {resultado.modo.id === "aram" ? "Perdendo a luta" : "Perdendo"}: {perdendoLane ? "sim" : "não"}
@@ -1512,8 +1502,8 @@ function EditorPerfil({ perfil, dadosPerfil, totalPerfis, aoRenomear, aoMudarCor
         <div>
           <h2>Perfil de {perfil.nome}</h2>
           <p className="ajuda">
-            Campeões, builds salvas, histórico, preferências e partida em
-            andamento ficam só neste perfil, neste aparelho.
+            Campeões, histórico, preferências e partida em andamento ficam
+            só neste perfil, neste aparelho.
           </p>
         </div>
       </div>
@@ -1575,8 +1565,8 @@ function EditorPerfil({ perfil, dadosPerfil, totalPerfis, aoRenomear, aoMudarCor
   );
 }
 
-// Builds salvas + histórico de partidas do perfil ativo (aba Ferramentas).
-function PainelPerfilFerramentas({ perfil, dadosPerfil, aoUsarBuild, aoRemoverBuild, aoCopiarBuild, buildCopiada, aoResultadoPartida, aoRemoverPartida, aoApagarHistorico, confirmarApagarHistorico }) {
+// Histórico de partidas do perfil ativo (aba Ferramentas).
+function PainelPerfilFerramentas({ perfil, dadosPerfil, aoResultadoPartida, aoRemoverPartida, aoApagarHistorico, confirmarApagarHistorico }) {
   const stats = estatisticasHistorico(dadosPerfil.historicoPartidas);
   const dica = dicaHistorico(dadosPerfil.historicoPartidas, nomeCampeao);
   const rotuloModo = (id) => MODOS_JOGO.find((m) => m.id === id)?.rotulo ?? id;
@@ -1600,64 +1590,6 @@ function PainelPerfilFerramentas({ perfil, dadosPerfil, aoUsarBuild, aoRemoverBu
           </p>
         </div>
       </div>
-
-      <h3>Builds salvas de {perfil.nome}</h3>
-      {dadosPerfil.buildsSalvas.length === 0 ? (
-        <p className="ajuda">
-          Nenhuma ainda. Monte uma build e toque em “Salvar p/ {perfil.nome}”
-          na tela da build: ela fica guardada aqui, específica por campeão,
-          para reutilizar com um toque.
-        </p>
-      ) : (
-        <ul className="lista-builds-salvas">
-          {dadosPerfil.buildsSalvas.map((build) => (
-            <li key={build.campeaoId} className="cartao-build-salva">
-              <div className="build-salva-topo">
-                <Icone src={icones.campeoes[build.campeaoId]} nome={nomeCampeao(build.campeaoId)} tamanho="grande" />
-                <span>
-                  <strong>Build de {nomeCampeao(build.campeaoId)}</strong>
-                  <small>
-                    {build.modoId === "aram"
-                      ? "ARAM"
-                      : `${dados.rotas.find((r) => r.id === build.rotaId)?.rotulo ?? "Rota"}${build.oponenteId ? ` × ${nomeCampeao(build.oponenteId)}` : ""}`}
-                    {build.patch ? ` · patch ${build.patch}` : ""}
-                  </small>
-                </span>
-              </div>
-              {build.itens.length > 0 && (
-                <ol className="build-salva-itens">
-                  {build.itens.map((item, i) => (
-                    <li key={item.itemId}>
-                      <Icone src={icones.itens[item.itemId]} nome={item.nome} tamanho="pequeno" />
-                      <span>
-                        <strong>{i + 1}. {item.nome}</strong>
-                        {item.preco != null ? ` — ${formatarOuro(item.preco)}` : ""}
-                        {i === 0 && <span className="selo">próximo</span>}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              )}
-              {build.itens[0]?.porque && (
-                <p className="ajuda">
-                  <strong>Por que esse item?</strong> {build.itens[0].porque}
-                </p>
-              )}
-              <div className="acoes-registrar">
-                <button type="button" className="botao botao-avancar botao-usar-build" onClick={() => aoUsarBuild(build)}>
-                  Usar esta build
-                </button>
-                <button type="button" className="filtro" onClick={() => aoCopiarBuild(build)}>
-                  {buildCopiada === build.campeaoId ? "✓ Copiada" : "Copiar p/ WhatsApp"}
-                </button>
-                <button type="button" className="filtro" onClick={() => aoRemoverBuild(build.campeaoId)}>
-                  Remover
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
 
       <h3>Histórico de partidas de {perfil.nome}</h3>
       {stats.total === 0 ? (
@@ -1810,7 +1742,6 @@ export default function App() {
   const [criandoPerfil, setCriandoPerfil] = useState(false);
   const [editandoPerfil, setEditandoPerfil] = useState(false);
   const [partidaRegistrada, setPartidaRegistrada] = useState(false);
-  const [buildCopiada, setBuildCopiada] = useState(null);
   const [confirmarApagarHistorico, setConfirmarApagarHistorico] = useState(false);
   const [passoAtual, setPassoAtual] = useState(inicial.passoAtual);
   const [tela, setTela] = useState(inicial.tela);
@@ -2429,33 +2360,6 @@ export default function App() {
     setPartidaRegistrada(false);
   };
 
-  const buildSalvaNoPerfil = Boolean(
-    campeaoId && dadosPerfil.buildsSalvas.some((b) => b.campeaoId === campeaoId),
-  );
-  const salvarBuildPerfil = () => {
-    if (!resultado) return;
-    atualizarDadosPerfil((d) => salvarBuildNoPerfil(d, {
-      campeaoId: resultado.campeao.id,
-      oponenteId: resultado.oponente?.id ?? null,
-      aliadosIds: resultado.equipe.aliados.map((a) => a.id),
-      inimigosIds: resultado.composicao.inimigos
-        .map((i) => i.id)
-        .filter((id) => id !== resultado.oponente?.id),
-      problemas,
-      rotaId: ehAram ? null : (rotaId ?? resultado.rota.id),
-      modoId,
-      itens: resultado.ordemCompra.map((passo) => ({
-        itemId: passo.itemId,
-        nome: passo.nome,
-        preco: passo.preco,
-        etapa: passo.etapa,
-        porque: passo.situacional?.justificativa ?? passo.explicacao ?? "",
-      })),
-      botas: { itemId: resultado.botas.itemId, nome: resultado.botas.nome },
-      patch: dados.patch,
-      salvoEm: Date.now(),
-    }));
-  };
 
   const registrarPartida = (resultadoPartida) => {
     if (!resultado || partidaRegistrada) return;
@@ -2473,20 +2377,6 @@ export default function App() {
     setPartidaRegistrada(true);
   };
 
-  const copiarBuildSalva = async (build) => {
-    const linhas = [
-      `BuildCerta WR — build de ${nomeCampeao(build.campeaoId)} salva para ${perfilAtivo.nome}${build.patch ? ` (patch ${build.patch})` : ""}`,
-      ...build.itens.map((item, i) =>
-        `${i + 1}. ${item.nome}${item.preco != null ? ` (${formatarOuro(item.preco)})` : ""}`),
-      ...(build.botas ? [`Botas: ${build.botas.nome}`] : []),
-      window.location.origin + window.location.pathname,
-    ];
-    try {
-      await navigator.clipboard.writeText(linhas.join("\n"));
-      setBuildCopiada(build.campeaoId);
-      setTimeout(() => setBuildCopiada(null), 2500);
-    } catch { setBuildCopiada(null); }
-  };
 
   const podeAvancar = passoAtual !== 1 || Boolean(campeaoId);
   const rotuloAvancar =
@@ -2678,17 +2568,12 @@ export default function App() {
           <section className="ferramentas" aria-label="Ferramentas">
             <p className="ajuda ferramentas-intro">
               Apoio para a partida, fora do caminho da build: perfil, print
-              da tela de carregamento, builds salvas, frases, glossário e
-              instalação.
+              da tela de carregamento, favoritas e recentes, frases,
+              glossário e instalação.
             </p>
         <PainelPerfilFerramentas
           perfil={perfilAtivo}
           dadosPerfil={dadosPerfil}
-          aoUsarBuild={(build) => { aplicarBuild(build); setPartidaRegistrada(false); }}
-          aoRemoverBuild={(campeaoIdBuild) =>
-            atualizarDadosPerfil((d) => removerBuildDoPerfil(d, campeaoIdBuild))}
-          aoCopiarBuild={copiarBuildSalva}
-          buildCopiada={buildCopiada}
           aoResultadoPartida={(partidaId, resultadoPartida) =>
             atualizarDadosPerfil((d) =>
               atualizarResultadoPartida(d, partidaId, resultadoPartida))}
@@ -2706,12 +2591,12 @@ export default function App() {
           }}
         />
         {(favoritos.length > 0 || historico.length > 0) && (
-          <details className="painel painel-salvas">
-            <summary>Builds salvas e recentes</summary>
+          <details className="painel painel-favoritas">
+            <summary>Favoritas e recentes</summary>
             {favoritos.length > 0 && (
               <>
                 <h3>★ Favoritas</h3>
-                <div className="lista-salvas">
+                <div className="lista-favoritas">
                   {favoritos.map((f) => (
                     <button key={f.chave} type="button" className="filtro filtro-build" onClick={() => aplicarBuild(f)}>
                       <Icone src={icones.campeoes[f.campeaoId]} nome={nomeCampeao(f.campeaoId)} tamanho="pequeno" />
@@ -2725,7 +2610,7 @@ export default function App() {
             {historico.length > 0 && (
               <>
                 <h3>Recentes</h3>
-                <div className="lista-salvas">
+                <div className="lista-favoritas">
                   {historico.map((h) => (
                     <button key={h.chave} type="button" className="filtro filtro-build" onClick={() => aplicarBuild(h)}>
                       <Icone src={icones.campeoes[h.campeaoId]} nome={nomeCampeao(h.campeaoId)} tamanho="pequeno" />
@@ -2995,8 +2880,6 @@ export default function App() {
               aoAlternarNotificar={alternarNotificar}
               mensagemNotificacao={mensagemNotificacao}
               perfilNome={perfilAtivo.nome}
-              buildSalvaNoPerfil={buildSalvaNoPerfil}
-              aoSalvarBuildPerfil={salvarBuildPerfil}
               aoRegistrarPartida={registrarPartida}
               partidaRegistrada={partidaRegistrada}
             />

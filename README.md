@@ -75,7 +75,7 @@ tema e modo iniciante), modo de jogo em uma linha compacta e etapas com
 rótulos curtos. No **celular**, a grade de campeões já aparece na primeira
 tela e cada passo é uma tela; no **desktop**, escolhas à esquerda e build
 fixa à direita. O secundário saiu do caminho principal: leitura de print,
-builds salvas, frases, glossário e instalação vivem na aba
+favoritas e recentes, frases, glossário e instalação vivem na aba
 **Ferramentas** (`?tela=ferramentas`); no resultado, exemplo de cada item e
 custo/ouro são recolhíveis. Link compartilhado com campeão abre direto na
 build pronta.
@@ -99,7 +99,7 @@ Miss Fortune e Samira; rota Dragão já selecionada) e **Manu** (vazio, para ela
 preencher), ambos editáveis em **✎ Editar perfil** (nome, cor, rota preferida,
 campeões do perfil, excluir). Isolamento total: o registro
 (`buildcerta.perfis.v1`) guarda só id/nome/cor; campeões/atalhos, rota
-preferida, builds salvas, histórico de partidas, favoritos, recentes, itens
+preferida, histórico de partidas, favoritos, recentes, itens
 comprados, preferências e a **partida em andamento** de cada perfil vivem em
 chaves próprias (`buildcerta.perfil.<id>.dados.v1` e
 `buildcerta.perfil.<id>.partida.v1`, `src/engine/perfis.js`). O app só carrega
@@ -108,10 +108,7 @@ o outro, excluir apaga só as chaves daquele perfil, e os dados antigos
 (globais) foram migrados para a Larissa sem perda. Testes de isolamento em
 `test/perfis.test.js`. Com isso: **atalhos** — os campeões do perfil aparecem
 no topo da seleção (e no modo rápido) com a rota preferida já marcada, build
-em poucos toques; **builds salvas por campeão** — "Salvar p/ <nome>" na tela
-da build guarda a build específica daquele campeão no perfil (com o "por que
-esse item?"), reutilizável com um toque em Ferramentas → Perfil, com cópia
-para WhatsApp; **histórico de partidas por perfil** — Vitória/Derrota (ou
+em poucos toques; **histórico de partidas por perfil** — Vitória/Derrota (ou
 decidir depois) no fim da tela da build, lista editável com estatísticas
 (total, vitórias, %) e dica honesta só com dados suficientes, com apagar
 histórico; e **acessibilidade por perfil** — alto contraste (fundo preto,

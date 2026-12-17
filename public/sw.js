@@ -1,5 +1,5 @@
 // Service worker simples: cache do app shell para abrir offline entre partidas.
-const CACHE = "buildcerta-wr-v16";
+const CACHE = "buildcerta-wr-v17";
 // Estado da build que está na notificação (ordem de compra + comprados),
 // compartilhado com o app pela Cache API — service worker não acessa
 // localStorage. Este cache NÃO é apagado na troca de versão do app shell:

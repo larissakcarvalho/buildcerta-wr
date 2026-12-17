@@ -5,8 +5,8 @@ import {
   CHAVE_REGISTRO_PERFIS, CHAVES_LEGADO, chaveDadosPerfil, chavePartidaPerfil,
   idPerfilValido, gerarIdPerfil, dadosVaziosPerfil, sanearDadosPerfil,
   sanearRegistro, inicializarPerfis, carregarDadosPerfil, salvarDadosPerfil,
-  apagarDadosPerfil, alternarCampeaoPerfil, salvarBuildNoPerfil,
-  removerBuildDoPerfil, registrarPartidaNoPerfil, atualizarResultadoPartida,
+  apagarDadosPerfil, alternarCampeaoPerfil, registrarPartidaNoPerfil,
+  atualizarResultadoPartida,
   estatisticasHistorico, dicaHistorico, textoFalaProximoItem,
 } from "../src/engine/perfis.js";
 import { salvarPartida, lerPartida, ESTADO_VAZIO } from "../src/engine/partida.js";
@@ -39,7 +39,6 @@ test("perfis iniciais: Larissa com a pool e Dragão, Manu vazia", () => {
   const manu = carregarDadosPerfil(store, "manu", catalogos);
   assert.deepEqual(manu.campeoes, []);
   assert.equal(manu.rotaPreferida, null);
-  assert.deepEqual(manu.buildsSalvas, []);
   assert.deepEqual(manu.historicoPartidas, []);
 });
 
@@ -179,11 +178,15 @@ test("ids seguros: nome vira slug único e id inválido não escapa do namespace
 test("saneamento descarta campeão/rota inválidos e mantém o resto", () => {
   const dadosSaneados = sanearDadosPerfil({
     campeoes: ["jinx", "nao-existe", "jinx"],
+    // Dado antigo do recurso removido (builds salvas por campeão): é
+    // simplesmente ignorado, sem afetar os outros dados do perfil.
+    buildsSalvas: [{ campeaoId: "jinx", itens: [] }],
     rotaPreferida: "rota-x",
     preferencias: { fonte: "gigante", altoContraste: "sim" },
     historicoPartidas: [{ campeaoId: "nao-existe" }, { campeaoId: "lux", resultado: "empate" }],
   }, catalogos);
   assert.deepEqual(dadosSaneados.campeoes, ["jinx"]);
+  assert.equal("buildsSalvas" in dadosSaneados, false);
   assert.equal(dadosSaneados.rotaPreferida, null);
   assert.equal(dadosSaneados.preferencias.fonte, "normal");
   assert.equal(dadosSaneados.preferencias.altoContraste, false);
@@ -191,24 +194,12 @@ test("saneamento descarta campeão/rota inválidos e mantém o resto", () => {
   assert.equal(dadosSaneados.historicoPartidas[0].resultado, null);
 });
 
-test("atalhos, build salva por campeão e histórico do perfil", () => {
+test("atalhos e histórico do perfil", () => {
   let dadosPerfil = dadosVaziosPerfil();
   dadosPerfil = alternarCampeaoPerfil(dadosPerfil, "lux");
   dadosPerfil = alternarCampeaoPerfil(dadosPerfil, "ashe");
   dadosPerfil = alternarCampeaoPerfil(dadosPerfil, "lux");
   assert.deepEqual(dadosPerfil.campeoes, ["ashe"]);
-
-  const buildLux = {
-    campeaoId: "lux", oponenteId: null, rotaId: "meio", modoId: "normal",
-    itens: [{ itemId: "x", nome: "Item X", preco: 100, porque: "porque sim" }],
-    botas: null, patch: "7.3h", salvoEm: 1,
-  };
-  dadosPerfil = salvarBuildNoPerfil(dadosPerfil, buildLux);
-  dadosPerfil = salvarBuildNoPerfil(dadosPerfil, { ...buildLux, salvoEm: 2 });
-  assert.equal(dadosPerfil.buildsSalvas.length, 1);
-  assert.equal(dadosPerfil.buildsSalvas[0].salvoEm, 2);
-  dadosPerfil = removerBuildDoPerfil(dadosPerfil, "lux");
-  assert.deepEqual(dadosPerfil.buildsSalvas, []);
 
   dadosPerfil = registrarPartidaNoPerfil(dadosPerfil, {
     id: "p1", criadoEm: 1, campeaoId: "lux", resultado: null,
