@@ -92,10 +92,10 @@ export function sanearEstado(bruto, catalogos) {
 
 // Salva o estado atual. Retorna true se gravou; armazenamento cheio ou
 // indisponível (modo privado) só desliga a persistência, sem quebrar o app.
-export function salvarPartida(armazenamento, estado) {
+export function salvarPartida(armazenamento, estado, chave = CHAVE_PARTIDA) {
   try {
     armazenamento.setItem(
-      CHAVE_PARTIDA,
+      chave,
       JSON.stringify({ ...estado, salvoEm: Date.now() }),
     );
     return true;
@@ -105,9 +105,9 @@ export function salvarPartida(armazenamento, estado) {
 }
 
 // Lê e saneia o estado salvo; null quando não há nada salvo ou está ilegível.
-export function lerPartida(armazenamento, catalogos) {
+export function lerPartida(armazenamento, catalogos, chave = CHAVE_PARTIDA) {
   try {
-    const bruto = armazenamento.getItem(CHAVE_PARTIDA);
+    const bruto = armazenamento.getItem(chave);
     if (!bruto) return null;
     return sanearEstado(JSON.parse(bruto), catalogos);
   } catch {
@@ -118,9 +118,9 @@ export function lerPartida(armazenamento, catalogos) {
 // Limpa só a partida em andamento. Favoritos, histórico, recentes, itens
 // comprados de outras builds e preferências vivem em outras chaves e não
 // são tocados aqui.
-export function limparPartida(armazenamento) {
+export function limparPartida(armazenamento, chave = CHAVE_PARTIDA) {
   try {
-    armazenamento.removeItem(CHAVE_PARTIDA);
+    armazenamento.removeItem(chave);
     return true;
   } catch {
     return false;

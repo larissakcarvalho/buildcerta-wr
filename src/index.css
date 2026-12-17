@@ -1614,3 +1614,247 @@ html[data-tema="claro"] footer .assinatura strong { color: var(--dourado-escuro)
 @media (max-width: 560px) {
   .filtro-nova-partida { padding-inline: var(--e2); font-size: 0.9rem; }
 }
+
+/* ---------- Perfis locais isolados + atalhos + builds salvas + histórico ---------- */
+.barra-perfis {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e3);
+  margin-top: var(--e3);
+}
+.lista-perfis { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.chip-perfil {
+  --cor-perfil: var(--dourado);
+  display: inline-flex; align-items: center; gap: var(--e2);
+  min-height: 48px; padding: var(--e2) var(--e3);
+  font: inherit; font-weight: 700; color: var(--texto); cursor: pointer;
+  background: linear-gradient(180deg, #0c1a30, var(--superficie));
+  border: 1px solid var(--cor-perfil);
+  clip-path: var(--chanfro-pequeno);
+}
+.chip-perfil[aria-pressed="true"] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--cor-perfil) 34%, #0a1428), var(--superficie));
+  box-shadow: inset 0 0 0 1px var(--cor-perfil), 0 0 14px color-mix(in srgb, var(--cor-perfil) 45%, transparent);
+}
+.avatar-perfil {
+  --cor-perfil: var(--dourado);
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: none; border-radius: 50%; font-weight: 800; color: #fff;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--cor-perfil) 65%, #fff), var(--cor-perfil) 70%);
+  border: 2px solid color-mix(in srgb, var(--cor-perfil) 70%, #fff);
+}
+.avatar-perfil-pequeno { width: 28px; height: 28px; font-size: 0.85rem; }
+.avatar-perfil-medio { width: 40px; height: 40px; }
+.avatar-perfil-grande { width: 56px; height: 56px; font-size: 1.5rem; }
+.painel-perfil-form {
+  --cor-perfil: var(--dourado);
+  display: grid; gap: var(--e3); margin-top: var(--e3);
+  padding: var(--e4);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--cor-perfil) 16%, #0a1428), var(--painel));
+  border: 1px solid var(--cor-perfil);
+  clip-path: var(--chanfro);
+}
+.painel-perfil-form h2 { margin: 0; }
+.perfil-cabecalho { display: flex; gap: var(--e3); align-items: center; }
+.perfil-cabecalho h2 { margin: 0; }
+.perfil-cabecalho .ajuda { margin: var(--e1) 0 0; }
+.amostra-cor {
+  --cor-perfil: var(--dourado);
+  width: 48px; height: 48px; border-radius: 50%; cursor: pointer;
+  font: inherit; font-weight: 900; color: #fff;
+  background: var(--cor-perfil);
+  border: 2px solid transparent;
+}
+.amostra-cor[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px var(--cor-perfil); }
+.aviso-erro { color: #ff9d9d; font-weight: 700; }
+.botao-excluir-perfil { color: #ff9d9d; border-color: rgba(231, 76, 60, 0.6); }
+.editor-campeoes { display: grid; gap: var(--e2); }
+.atalhos-perfil { display: grid; gap: var(--e2); margin: var(--e3) 0; }
+.linha-atalhos { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.atalho-campeao {
+  display: grid; justify-items: center; gap: var(--e1);
+  min-width: 72px; min-height: 84px; padding: var(--e2);
+  font: inherit; font-weight: 700; font-size: 0.88rem; color: var(--texto);
+  cursor: pointer;
+  background: linear-gradient(180deg, #0e1d36, var(--superficie));
+  border: 1px solid rgba(200, 155, 60, 0.45);
+  clip-path: var(--chanfro-pequeno);
+}
+.atalho-campeao .icone-grande, .atalho-campeao .inicial-grande { width: 52px; height: 52px; }
+.atalho-campeao[aria-pressed="true"] {
+  border-color: var(--hextech);
+  box-shadow: inset 0 0 0 1px var(--hextech), 0 0 14px rgba(10, 200, 185, 0.35);
+}
+.painel-perfil {
+  --cor-perfil: var(--dourado);
+  border: 1px solid var(--cor-perfil);
+}
+.lista-builds-salvas, .lista-historico { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e3); }
+.cartao-build-salva, .cartao-historico {
+  padding: var(--e3);
+  background: linear-gradient(180deg, #0c1a30, var(--superficie));
+  border: 1px solid rgba(200, 155, 60, 0.35);
+  clip-path: var(--chanfro-pequeno);
+}
+.build-salva-topo { display: flex; gap: var(--e3); align-items: center; }
+.build-salva-topo small { display: block; color: var(--texto-fraco); }
+.build-salva-itens { margin: var(--e3) 0; padding: 0; list-style: none; display: grid; gap: var(--e2); }
+.build-salva-itens li { display: flex; gap: var(--e2); align-items: center; }
+.build-salva-itens .selo { margin-left: var(--e2); }
+.botao-usar-build { min-height: 48px; }
+.stats-historico {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e2);
+  margin: var(--e3) 0; text-align: center;
+}
+.stats-historico span {
+  display: grid; padding: var(--e3) var(--e2);
+  background: linear-gradient(180deg, #0c1a30, var(--superficie));
+  border: 1px solid rgba(200, 155, 60, 0.35);
+  clip-path: var(--chanfro-pequeno);
+}
+.stats-historico strong { font-size: 1.6rem; line-height: 1.1; }
+.stats-historico small { color: var(--texto-fraco); }
+.texto-vitoria { color: #2ecc71; }
+.dica-historico {
+  padding: var(--e3); margin: 0 0 var(--e3);
+  background: rgba(46, 204, 113, 0.12);
+  border: 1px solid rgba(46, 204, 113, 0.55);
+  clip-path: var(--chanfro-pequeno);
+}
+.cartao-historico { display: flex; gap: var(--e3); align-items: center; }
+.cartao-historico.historico-vitoria { border-color: rgba(46, 204, 113, 0.65); }
+.cartao-historico.historico-derrota { border-color: rgba(231, 76, 60, 0.55); }
+.historico-texto { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.historico-texto small { color: var(--texto-fraco); }
+.historico-itens { display: flex; gap: var(--e1); align-items: center; margin-top: var(--e1); }
+.historico-acoes { display: flex; gap: var(--e1); flex-wrap: wrap; justify-content: flex-end; }
+.historico-acoes .filtro { min-width: 48px; min-height: 48px; justify-content: center; }
+.acoes-registrar { display: flex; flex-wrap: wrap; gap: var(--e2); align-items: center; }
+.acoes-registrar .filtro, .acoes-registrar .botao { min-height: 48px; }
+.botao-vitoria { color: #2ecc71; border-color: rgba(46, 204, 113, 0.65); font-weight: 800; }
+.botao-derrota { color: #ff9d9d; border-color: rgba(231, 76, 60, 0.55); font-weight: 800; }
+.registrar-partida { margin-top: var(--e4); }
+.botao-ouvir { min-height: 52px; font-weight: 800; }
+
+/* ---------- Alto contraste (acessibilidade no jogo) ---------- */
+html[data-tema="contraste"] {
+  --fundo: #000; --superficie: #000; --superficie-2: #111; --painel: #000;
+  --texto: #fff; --texto-suave: #fff; --texto-fraco: #e8e8e8;
+  --dourado: #ffe600; --dourado-claro: #ffe600; --dourado-escuro: #ffe600;
+  --dourado-fundo: #333; --hextech: #00e5ff; --hextech-claro: #00e5ff;
+  --hextech-escuro: #00e5ff; --borda: #ffe600; --foco: #ffe600;
+  --ouro-grad: linear-gradient(180deg, #ffe600, #ffe600);
+  --moldura-ouro: linear-gradient(160deg, #ffe600, #ffe600);
+  --moldura-ouro-viva: linear-gradient(160deg, #ffe600, #ffe600);
+}
+html[data-tema="contraste"] body { background: #000; }
+html[data-tema="contraste"] body::before { display: none; }
+html[data-tema="contraste"] .topo,
+html[data-tema="contraste"] .painel,
+html[data-tema="contraste"] .painel-resultado,
+html[data-tema="contraste"] .painel-perfil-form,
+html[data-tema="contraste"] .progresso,
+html[data-tema="contraste"] .navegacao-passos {
+  background: #000; border: 2px solid #ffe600; box-shadow: none;
+}
+html[data-tema="contraste"] .filtro,
+html[data-tema="contraste"] .cartao-campeao,
+html[data-tema="contraste"] .cartao-problema,
+html[data-tema="contraste"] .cartao-rota,
+html[data-tema="contraste"] .slot-equipe,
+html[data-tema="contraste"] .build li,
+html[data-tema="contraste"] .botas,
+html[data-tema="contraste"] .bloco-dicas,
+html[data-tema="contraste"] .membro-equipe,
+html[data-tema="contraste"] .chip-perfil,
+html[data-tema="contraste"] .atalho-campeao,
+html[data-tema="contraste"] .cartao-build-salva,
+html[data-tema="contraste"] .cartao-historico,
+html[data-tema="contraste"] .stats-historico span,
+html[data-tema="contraste"] .progresso-item,
+html[data-tema="contraste"] .lista-frases li,
+html[data-tema="contraste"] .lista-glossario > div {
+  background: #000; color: #fff; border: 2px solid #ffe600; box-shadow: none;
+}
+html[data-tema="contraste"] .filtro[aria-pressed="true"],
+html[data-tema="contraste"] .cartao-campeao[aria-pressed="true"],
+html[data-tema="contraste"] .cartao-problema[aria-pressed="true"],
+html[data-tema="contraste"] .cartao-rota[aria-pressed="true"],
+html[data-tema="contraste"] .chip-perfil[aria-pressed="true"],
+html[data-tema="contraste"] .atalho-campeao[aria-pressed="true"],
+html[data-tema="contraste"] .progresso-item[data-ativo="true"] {
+  background: #ffe600; color: #000; border-color: #fff;
+}
+html[data-tema="contraste"] .botao-avancar,
+html[data-tema="contraste"] .nav-tela[data-ativa="true"] {
+  background: #ffe600; color: #000; font-weight: 900;
+}
+html[data-tema="contraste"] .botao-ouvir {
+  background: #0057b8; color: #fff; border: 2px solid #fff;
+  font-size: 1.15rem; min-height: 64px;
+}
+html[data-tema="contraste"] .botao-comprei-proximo {
+  background: #007a33; color: #fff; border: 2px solid #fff;
+  font-size: 1.1rem; min-height: 64px;
+}
+html[data-tema="contraste"] .busca input {
+  background: #000; color: #fff; border: 2px solid #ffe600;
+}
+html[data-tema="contraste"] .busca input::placeholder { color: #ccc; }
+html[data-tema="contraste"] a { color: #ffe600; text-decoration: underline; }
+html[data-tema="contraste"] :focus-visible {
+  outline: 3px solid #ffe600; outline-offset: 2px;
+}
+html[data-tema="contraste"] .topo h1,
+html[data-tema="contraste"] .topo h1 span {
+  background: none; color: #ffe600; -webkit-text-fill-color: #ffe600;
+}
+html[data-tema="contraste"] .ajuda,
+html[data-tema="contraste"] .justificativa,
+html[data-tema="contraste"] small { color: #fff; }
+
+/* ---------- Topo no celular: nenhum rótulo truncado ----------
+   Correção do print da Larissa (iPhone ~390px): "Montar build" e
+   "Ferramentas" apareciam como "Mo…"/"Fer…". No mobile as abas ocupam
+   uma linha própria de largura toda e Rápido/Nova partida vão para a
+   linha seguinte, metade para cada — nomes inteiros, inclusive em A++. */
+@media (max-width: 640px) {
+  .topo-linha { flex-wrap: wrap; }
+  .botao-ajustes { white-space: nowrap; }
+  .topo-acoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--e2);
+  }
+  .nav-telas {
+    grid-column: 1 / -1;
+    width: auto; max-width: none; flex: none;
+  }
+  .nav-tela {
+    min-width: 0; overflow: visible; text-overflow: clip;
+    white-space: normal; text-align: center; line-height: 1.2;
+    padding-inline: var(--e2);
+  }
+  .filtro-rapido, .filtro-nova-partida {
+    width: auto; min-width: 0; justify-content: center; text-align: center;
+    white-space: normal; line-height: 1.2;
+  }
+  .chip-perfil { max-width: 100%; overflow-wrap: anywhere; }
+  .progresso-rotulo {
+    white-space: normal; overflow: visible; text-overflow: clip;
+    text-align: center; line-height: 1.15; overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 640px) {
+  .topo-marca { min-width: 0; flex: 1; }
+  .topo h1 { font-size: 1.02rem; white-space: normal; overflow-wrap: anywhere; }
+  .topo-sub { white-space: normal; overflow: visible; text-overflow: clip; }
+  .progresso-item { flex-direction: column; gap: 2px; padding-inline: 1px; }
+  .progresso-numero { width: 22px; height: 22px; }
+  .progresso-rotulo { font-size: 0.6rem; overflow-wrap: normal; }
+}
+@media (max-width: 640px) {
+  .filtros-modo .filtro {
+    min-width: 0; padding-inline: var(--e1);
+    white-space: normal; text-align: center; line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+}
