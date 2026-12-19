@@ -4,14 +4,12 @@
 // É contagem agregada para saber se o app ajuda de verdade — sem
 // cookies, sem nome, sem e-mail e sem identificar pessoa nenhuma.
 //
-// Para ligar: criar a conta gratuita em https://cloud.umami.is,
-// adicionar o site buildcerta-wr.vercel.app e colar o ID do site
-// (Website ID) na constante abaixo — ou definir a variável
-// VITE_UMAMI_WEBSITE_ID na Vercel, que tem prioridade. Enquanto o ID
-// estiver vazio, nada é carregado e nenhum evento sai do aparelho.
+// Ligado em 19/12/2026: conta gratuita no Umami Cloud com o site
+// buildcerta-wr.vercel.app. A variável VITE_UMAMI_WEBSITE_ID na
+// Vercel, se definida, tem prioridade sobre a constante abaixo.
 
-// ID do site no Umami Cloud (colar aqui quando a conta existir).
-export const UMAMI_WEBSITE_ID = "";
+// ID público do site no Umami Cloud.
+export const UMAMI_WEBSITE_ID = "7de68d61-831e-47df-9646-53f8c82622be";
 
 // Endereço do script oficial do Umami Cloud.
 export const UMAMI_SCRIPT_URL = "https://cloud.umami.is/script.js";
