@@ -34,6 +34,7 @@ import {
   textoFalaProximoItem, normalizarChaveBuild,
 } from "./engine/usuario.js";
 import { TUTORIAIS_ROTAS, tutorialDaRota } from "./engine/rotas.js";
+import { registrarEvento } from "./engine/analytics.js";
 import {
   montarEstadoNotificacao, notificacaoDoEstado, estadoSuporteNotificacao,
   MENSAGENS_NOTIFICACAO, TAG_NOTIFICACAO_BUILD, acoesNotificacaoBuild,
@@ -1943,6 +1944,8 @@ export default function App() {
   const alternarComprado = (itemId) => {
     ultimaCompraLocalRef.current = Date.now();
     if (!chaveBuild) return;
+    // Uso real na partida: marcou um item como comprado (desmarcar não conta).
+    if (!comprados.includes(itemId)) registrarEvento("item_comprado_marcado");
     atualizarDados((d) => {
       const lista = d.compradosPorBuild[chaveBuild] ?? [];
       const nova = lista.includes(itemId)
@@ -2040,6 +2043,7 @@ export default function App() {
     ];
     try {
       await navigator.clipboard.writeText(linhas.join("\n"));
+      registrarEvento("compartilhou");
       setCopiado(true);
       setTimeout(() => setCopiado(false), 2500);
     } catch {
@@ -2051,6 +2055,20 @@ export default function App() {
     if (!campeaoId) return null;
     return recomendar(dados, { campeaoId, oponenteId, inimigosIds, aliadosIds, modoId, problemasMarcados: problemas, rotaId });
   }, [campeaoId, oponenteId, inimigosIds, aliadosIds, modoId, problemas, rotaId]);
+
+  // Analytics de uso (agregado, sem dado pessoal): build gerada conta
+  // uma vez por build vista na tela final; tutorial conta ao abrir a
+  // tela Rotas. Sem o ID do Umami configurado, nada sai do aparelho.
+  const ultimaBuildContadaRef = useRef(null);
+  useEffect(() => {
+    if (!resultado || tela !== "build" || passoAtual !== 7) return;
+    if (ultimaBuildContadaRef.current === chaveBuild) return;
+    ultimaBuildContadaRef.current = chaveBuild;
+    registrarEvento("build_gerada");
+  }, [resultado, tela, passoAtual, chaveBuild]);
+  useEffect(() => {
+    if (tela === "rotas") registrarEvento("tutorial_rota_aberto");
+  }, [tela]);
 
   // Notificação local da build: sem servidor de push, o próprio app manda
   // a ordem de compra para a barra de notificações ao montar a build e
