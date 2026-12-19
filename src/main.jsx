@@ -7,12 +7,17 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.jsx";
+import { carregarAnalytics } from "./engine/analytics.js";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <App />
   </StrictMode>,
 );
+
+// Analytics leve (Umami, sem cookies): só carrega se o ID do site
+// estiver configurado em src/engine/analytics.js ou na Vercel.
+carregarAnalytics();
 
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
   window.addEventListener("load", () => {
