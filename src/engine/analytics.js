@@ -20,10 +20,13 @@ export const EVENTOS_ANALYTICS = [
   "tutorial_rota_aberto",
   "item_comprado_marcado",
   "compartilhou",
-  // Coach IA: só contagem de uso e de fallback, nunca o conteúdo
-  // da pergunta.
+  // Coach IA: só contagem de uso, de fallback e do voto
+  // "ajudou / não ajudou" — nunca o conteúdo da pergunta nem
+  // qualquer dado de quem votou.
   "coach_perguntou",
   "coach_fallback",
+  "coach_ajudou",
+  "coach_nao_ajudou",
 ];
 
 // ID válido: variável de ambiente (Vercel) ou a constante acima.
