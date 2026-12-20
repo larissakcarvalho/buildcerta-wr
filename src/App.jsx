@@ -939,12 +939,16 @@ function SeloPatch({ balanceamento }) {
 // sem rede ou com resposta inválida, o servidor responde "regras" e
 // aqui aparece só o aviso gentil — a build acima continua valendo.
 // A pergunta vai sem nome nem conta; nada é guardado no aparelho.
+// Depois da resposta, o voto "ajudou / não ajudou" vai só como
+// contagem agregada no Umami (sem a pergunta, sem cookie novo e
+// sem dado pessoal), para medir se o coach ajuda de verdade.
 function CoachIA({ resultado }) {
   const [pergunta, setPergunta] = useState("");
   const [eloId, setEloId] = useState("iniciante");
   const [estiloId, setEstiloId] = useState("equilibrado");
   const [estado, setEstado] = useState("ocioso"); // ocioso | perguntando | pronto
   const [resposta, setResposta] = useState(null);
+  const [feedback, setFeedback] = useState(null); // null | "ajudou" | "nao-ajudou"
 
   const perguntar = async (evento) => {
     evento.preventDefault();
@@ -976,6 +980,9 @@ function CoachIA({ resultado }) {
       });
       const json = retorno.ok ? await retorno.json() : null;
       if (json?.fonte === "ia" && Array.isArray(json.ordemItens)) {
+        // Resposta nova libera um voto novo; o anterior continua
+        // valendo até aqui, para não votar duas vezes na mesma.
+        setFeedback(null);
         setResposta(json);
       } else {
         registrarEvento("coach_fallback");
@@ -988,6 +995,15 @@ function CoachIA({ resultado }) {
       clearTimeout(relogio);
       setEstado("pronto");
     }
+  };
+
+  // Um voto por resposta, só nesta tela: sem cookie nem armazenamento
+  // no aparelho, recarregar a página permite votar de novo. É um
+  // termômetro agregado do coach, não votação à prova de repetição.
+  const votar = (voto) => {
+    if (feedback) return;
+    setFeedback(voto);
+    registrarEvento(voto === "ajudou" ? "coach_ajudou" : "coach_nao_ajudou");
   };
 
   const passoPorId = new Map(resultado.ordemCompra.map((p) => [p.itemId, p]));
@@ -1070,6 +1086,41 @@ function CoachIA({ resultado }) {
               O núcleo da build acima não muda. Botas e item de suporte
               continuam onde estavam.
             </p>
+            <div className="coach-feedback">
+              <p className="ajuda">
+                Essa resposta ajudou? O voto é anônimo e só entra na
+                contagem geral — a pergunta não vai junto.
+              </p>
+              <div
+                className="coach-feedback-botoes"
+                role="group"
+                aria-label="Essa resposta ajudou?"
+              >
+                <button
+                  type="button"
+                  className="filtro coach-feedback-botao"
+                  aria-pressed={feedback === "ajudou"}
+                  disabled={feedback !== null}
+                  onClick={() => votar("ajudou")}
+                >
+                  Ajudou
+                </button>
+                <button
+                  type="button"
+                  className="filtro coach-feedback-botao"
+                  aria-pressed={feedback === "nao-ajudou"}
+                  disabled={feedback !== null}
+                  onClick={() => votar("nao-ajudou")}
+                >
+                  Não ajudou
+                </button>
+              </div>
+              {feedback && (
+                <p className="ajuda" role="status">
+                  Obrigado pelo voto!
+                </p>
+              )}
+            </div>
           </div>
         )}
         {resposta?.fonte === "regras" && (

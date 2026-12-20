@@ -559,6 +559,18 @@ button.slot-escolhido:hover {
 .coach-ordem li::marker { color: var(--hextech); }
 .coach-ordem strong { color: var(--texto); }
 .selo-coach { border-color: var(--hextech); color: var(--hextech); }
+
+/* Feedback do coach: dois botões grandes o bastante para o toque e
+   sem texto livre — só o voto entra na contagem agregada. */
+.coach-feedback { margin-top: var(--e4); padding-top: var(--e3); border-top: 1px solid rgba(10, 200, 185, 0.25); }
+
+.coach-feedback .ajuda { margin-top: 0; }
+
+.coach-feedback-botoes { display: flex; flex-wrap: wrap; gap: var(--e2); margin-top: var(--e3); }
+
+.coach-feedback-botao { min-height: 48px; flex: 1 1 140px; }
+
+.coach-feedback-botao[aria-pressed="true"] { border-color: var(--hextech); color: var(--texto); box-shadow: inset 0 0 0 1px var(--hextech), 0 0 14px rgba(10, 200, 185, 0.25); }
 .dicas { padding-left: 20px; margin: 0; color: var(--texto-suave); }
 .dicas li { margin: var(--e2) 0; }
 .dicas li::marker { color: var(--dourado); }

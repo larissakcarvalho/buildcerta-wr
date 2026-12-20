@@ -316,7 +316,11 @@ Como funciona por dentro: a pergunta vai para a função serverless
 primeiro, chama um modelo pequeno (Gemini Flash-Lite) com limite por IP e
 teto global diário, valida a resposta contra os dados do patch e só então
 responde. A pergunta não é guardada nem registrada; o analytics conta só
-quantas perguntas e quantos fallbacks, sem conteúdo.
+quantas perguntas, quantos fallbacks e quantos votos "ajudou / não ajudou"
+depois da resposta, sem conteúdo e sem dado pessoal. A taxa que importa é
+ajudou ÷ (ajudou + não ajudou). Um voto por resposta nesta tela, sem cookie
+novo: recarregar permite votar de novo, então é termômetro agregado, não
+votação à prova de repetição.
 
 **Ligar o coach** (opcional): criar uma chave no Google AI Studio e definir
 `IA_API_KEY` nas Environment Variables da Vercel (Production), depois
