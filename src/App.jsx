@@ -2951,6 +2951,15 @@ export default function App() {
           Ícones de campeões e itens via Data Dragon, CDN público da Riot. Builds núcleo por tipo de campeão, a validar jogando —
           sem estatísticas inventadas, porque a Riot não publica API do Wild Rift.
         </p>
+        {/* Aviso de privacidade visível: o analytics é o Umami, que não
+            usa cookies nem coleta dado pessoal — só conta uso agregado
+            (visitas e ações), para saber se o app está sendo usado.
+            Suas escolhas e preferências ficam salvas só neste aparelho. */}
+        <p>
+          Privacidade: sem cookies e sem cadastro. As estatísticas de uso
+          são agregadas e anônimas (Umami), sem dado pessoal, e suas
+          escolhas ficam salvas só neste aparelho.
+        </p>
       </footer>
     </div>
   );
