@@ -94,6 +94,7 @@ export function montarPrompt(dados, resultado, pergunta) {
     "Responda somente com JSON válido, sem markdown, neste formato:",
     "{\"ordemItens\": [\"id\", \"...\"], \"explicacao\": \"texto curto\", \"motivos\": {\"id\": \"frase curta\"}}",
     "ordemItens deve conter exatamente os mesmos ids da lista, cada um uma vez, na ordem de compra sugerida.",
+    "explicacao com no máximo 500 caracteres e cada motivo com no máximo 150 caracteres.",
   ].join("\n");
 
   const contexto = {
@@ -251,7 +252,12 @@ export async function processarCoach({
     const prompt = montarPrompt(dados, resultado, pedido.pergunta);
     const texto = await chamarIA(prompt);
     const validada = validarRespostaIA(dados, resultado, texto);
-    if (!validada) return respostaRegras(resultado);
+    if (!validada) {
+      // Só o fato, sem pergunta nem resposta: ajuda a diagnosticar
+      // nos logs da Vercel sem guardar conteúdo da jogadora.
+      console.error("coach: resposta da IA fora do contrato, usando regras");
+      return respostaRegras(resultado);
+    }
     return { fonte: "ia", ...validada };
   } catch {
     // Timeout, provedor fora do ar, cota estourada: silêncio e regras.
@@ -259,13 +265,17 @@ export async function processarCoach({
   }
 }
 
-// Chamada ao provedor (Gemini Flash-Lite, REST) isolada atrás de uma
+// Chamada ao provedor (Gemini 3.5 Flash-Lite, REST) isolada atrás de uma
 // função só: trocar de provedor depois não toca no app nem no motor.
 // A chave vai no cabeçalho, nunca na URL, e a saída é limitada.
 // fetchFn e relógio são injetáveis para testar sem rede.
 export async function chamarGemini({
   chave,
-  modelo = "gemini-2.5-flash-lite",
+  // Modelo padrão precisa ser um que projeto novo consegue chamar:
+  // o acesso aos modelos 2.5 ficou restrito a projetos com uso
+  // anterior deles, e projeto recém-criado no AI Studio recebe 404
+  // no generateContent. O 3.5 Flash-Lite é o equivalente atual.
+  modelo = "gemini-3.5-flash-lite",
   prompt,
   fetchFn = fetch,
   timeoutMs = 8000,
@@ -285,15 +295,22 @@ export async function chamarGemini({
           systemInstruction: { parts: [{ text: prompt.sistema }] },
           contents: [{ role: "user", parts: [{ text: prompt.usuario }] }],
           generationConfig: {
-            maxOutputTokens: 500,
-            temperature: 0.4,
+            // Folga para o raciocínio mínimo do modelo não truncar
+            // o JSON; temperature saiu porque os modelos 3.x a
+            // ignoram (parâmetro depreciado).
+            maxOutputTokens: 1000,
             responseMimeType: "application/json",
           },
         }),
         signal: controle.signal,
       },
     );
-    if (!resposta.ok) throw new Error(`provedor respondeu ${resposta.status}`);
+    if (!resposta.ok) {
+      // Status no log da Vercel, sem chave e sem corpo da resposta:
+      // 401/403 é chave, 404 é modelo sem acesso, 429 é cota.
+      console.error(`coach: provedor respondeu ${resposta.status}`);
+      throw new Error(`provedor respondeu ${resposta.status}`);
+    }
     const json = await resposta.json();
     const texto = json?.candidates?.[0]?.content?.parts
       ?.map((parte) => parte?.text ?? "")
