@@ -298,13 +298,18 @@ em voz pt-BR — preferências salvas no aparelho.
 ## Coach em linguagem natural (IA opcional)
 
 Na tela da build há a caixa **"Pergunta pro coach"**: a jogadora escreve com
-as palavras dela ("tô contra muito tanque, compro o quê primeiro?") e recebe
-a **mesma build do motor de regras**, só reordenada e explicada em linguagem
-simples, com o selo "sugerido pelo coach IA". A IA não inventa item nem
-estatística: ela recebe a lista fechada de itens da build atual e qualquer
-resposta fora disso (item inventado, JSON quebrado, porcentagem) é descartada
-no servidor, que devolve a build das regras. Sem rede, sem cota ou com o
-coach desligado, o app funciona exatamente como sempre, offline inclusive.
+as palavras dela ("tô contra muito tanque, compro o quê primeiro?"), declara
+**elo e estilo** (equilibrado, jogo seguro, quero dano, morro muito) e recebe
+a **build do motor de regras sob medida** para os dois times, o elo e o
+estilo: reordenada e explicada em linguagem simples, com o selo "sugerido
+pelo coach IA". A IA pode trocar no máximo 2 itens situacionais por
+alternativas que o próprio motor listou para os problemas da partida — o
+núcleo da build é intocável e, para iniciante, nenhuma troca é feita (build
+simples primeiro). A IA não inventa item nem estatística: ela recebe listas
+fechadas e qualquer resposta fora disso (item inventado, troca de núcleo,
+JSON quebrado, porcentagem) é descartada no servidor, que devolve a build
+das regras. Sem rede, sem cota ou com o coach desligado, o app funciona
+exatamente como sempre, offline inclusive.
 
 Como funciona por dentro: a pergunta vai para a função serverless
 `api/coach.js` (mesma Vercel, sem servidor novo), que roda o motor de regras

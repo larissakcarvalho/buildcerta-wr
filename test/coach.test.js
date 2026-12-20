@@ -1,13 +1,17 @@
-// Coach em linguagem natural (fase 1 do plano de IA): a IA só
-// reordena e explica a build do motor de regras. Estes testes cobrem
-// o saneamento do pedido, o validador (item inventado, JSON quebrado,
-// estatística inventada), o limite de uso, o fallback sem chave e a
-// chamada ao provedor com fetch falso — sem rede de verdade.
+// Coach em linguagem natural (fases 1 e 2 do plano de IA): a IA
+// reordena e explica a build do motor de regras e, pesando os dois
+// times, o elo e o estilo, pode trocar até 2 situacionais por
+// alternativas do próprio motor. Estes testes cobrem o saneamento
+// do pedido, o validador (item inventado, troca de núcleo, troca
+// para iniciante, JSON quebrado, estatística inventada), o limite
+// de uso, o fallback sem chave e a chamada ao provedor com fetch
+// falso — sem rede de verdade.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { recomendar } from "../src/engine/recommend.js";
 import {
+  alternativasSituacionais,
   chamarGemini,
   criarLimitador,
   itensReordenaveis,
@@ -262,4 +266,153 @@ test("provedor fora do ar ou sem texto vira erro para o fallback", async () => {
       fetchFn: async () => ({ ok: true, json: async () => ({ candidates: [] }) }),
     }),
   );
+});
+
+// ---- Fase 2: build sob medida (dois times, elo e estilo) ----
+
+// Cenário com problema de sobra: o motor fecha a build com até 3
+// situacionais e os problemas restantes viram alternativas.
+const resultadoSobMedida = recomendar(dados, {
+  campeaoId: "jinx",
+  oponenteId: "malphite",
+  inimigosIds: ["malphite", "leona", "soraka", "yasuo"],
+  aliadosIds: ["lulu", "amumu"],
+  problemasMarcados: [
+    "muito-tank", "muita-cura", "assassino-fed",
+    "muito-ap", "muito-cc", "muito-escudo",
+  ],
+});
+const alternativas = alternativasSituacionais(dados, resultadoSobMedida);
+const ordemSobMedida = itensReordenaveis(resultadoSobMedida);
+const situacionalNaBuild = resultadoSobMedida.ordemCompra
+  .find((passo) => passo.situacional && ordemSobMedida.includes(passo.itemId));
+const nucleoNaBuild = resultadoSobMedida.ordemCompra
+  .find((passo) => !passo.situacional && ordemSobMedida.includes(passo.itemId));
+
+test("saneamento aceita elo e estilo válidos e padroniza os inválidos", () => {
+  const valido = sanearPedido(dados, {
+    pergunta: "compro o quê?", campeaoId: "jinx",
+    eloId: "medio", estiloId: "morro-muito",
+  });
+  assert.equal(valido.eloId, "medio");
+  assert.equal(valido.estiloId, "morro-muito");
+  const invalido = sanearPedido(dados, {
+    pergunta: "compro o quê?", campeaoId: "jinx",
+    eloId: "desafiante-inventado", estiloId: "agressivo-inventado",
+  });
+  assert.equal(invalido.eloId, "iniciante");
+  assert.equal(invalido.estiloId, "equilibrado");
+});
+
+test("alternativas são situacionais do motor fora da build, no máximo 3", () => {
+  assert.ok(alternativas.length >= 1);
+  assert.ok(alternativas.length <= 3);
+  const naBuild = new Set(resultadoSobMedida.ordemCompra.map((p) => p.itemId));
+  for (const alternativa of alternativas) {
+    assert.ok(!naBuild.has(alternativa.itemId));
+    assert.ok(dados.itens[alternativa.itemId], alternativa.itemId);
+    assert.notEqual(
+      dados.itens[alternativa.itemId]?.balanceamento?.tipo, "nerf",
+    );
+  }
+});
+
+test("validador aceita troca de situacional e devolve trocas e nomes", () => {
+  assert.ok(situacionalNaBuild, "cenário precisa de situacional na build");
+  const entra = alternativas[0].itemId;
+  const ordem = ordemSobMedida.map(
+    (id) => (id === situacionalNaBuild.itemId ? entra : id),
+  );
+  const validada = validarRespostaIA(dados, resultadoSobMedida, JSON.stringify({
+    ordemItens: ordem,
+    explicacao: "Pelo time inimigo e pelo seu estilo, essa troca responde melhor agora.",
+    motivos: { [entra]: "Responde ao problema que mais pesa nesta partida." },
+  }), { eloId: "medio" });
+  assert.deepEqual(validada.trocas, [{ sai: situacionalNaBuild.itemId, entra }]);
+  assert.equal(validada.nomes[entra], alternativas[0].nome);
+});
+
+test("iniciante nunca recebe troca, nem com alternativa válida", () => {
+  const entra = alternativas[0].itemId;
+  const ordem = ordemSobMedida.map(
+    (id) => (id === situacionalNaBuild.itemId ? entra : id),
+  );
+  const texto = JSON.stringify({
+    ordemItens: ordem,
+    explicacao: "Troquei um situacional.",
+  });
+  assert.equal(
+    validarRespostaIA(dados, resultadoSobMedida, texto, { eloId: "iniciante" }),
+    null,
+  );
+  assert.equal(validarRespostaIA(dados, resultadoSobMedida, texto), null);
+});
+
+test("validador recusa trocar núcleo e mais de 2 trocas", () => {
+  assert.ok(nucleoNaBuild, "cenário precisa de núcleo na build");
+  const entra = alternativas[0].itemId;
+  const trocandoNucleo = ordemSobMedida.map(
+    (id) => (id === nucleoNaBuild.itemId ? entra : id),
+  );
+  assert.equal(validarRespostaIA(dados, resultadoSobMedida, JSON.stringify({
+    ordemItens: trocandoNucleo,
+    explicacao: "Troquei o núcleo.",
+  }), { eloId: "alto" }), null);
+
+  const tresTrocas = [
+    ...ordemSobMedida.slice(0, -3),
+    alternativas[0].itemId, "item-inventado-1", "item-inventado-2",
+  ];
+  assert.equal(validarRespostaIA(dados, resultadoSobMedida, JSON.stringify({
+    ordemItens: tresTrocas,
+    explicacao: "Troquei três itens.",
+  }), { eloId: "alto" }), null);
+});
+
+test("prompt da fase 2 leva fatores, elo, estilo e alternativas", () => {
+  const prompt = montarPrompt(dados, resultadoSobMedida, "compro o quê?", {
+    eloId: "medio", estiloId: "morro-muito",
+  });
+  assert.ok(prompt.usuario.includes("Platina a Esmeralda"));
+  assert.ok(prompt.usuario.includes("morro muito"));
+  assert.ok(prompt.usuario.includes(alternativas[0].itemId));
+  assert.ok(prompt.usuario.includes("causadoPor"));
+  // Para iniciante, alternativa nem entra no prompt.
+  const promptIniciante = montarPrompt(dados, resultadoSobMedida, "compro o quê?", {
+    eloId: "iniciante", estiloId: "equilibrado",
+  });
+  assert.ok(!promptIniciante.usuario.includes(alternativas[0].itemId));
+});
+
+test("processarCoach devolve a troca validada com fonte ia", async () => {
+  const entra = alternativas[0].itemId;
+  const ordem = ordemSobMedida.map(
+    (id) => (id === situacionalNaBuild.itemId ? entra : id),
+  );
+  const resposta = await processarCoach({
+    dados,
+    corpo: {
+      pergunta: "morro muito contra esse time, compro o quê?",
+      campeaoId: "jinx",
+      oponenteId: "malphite",
+      inimigosIds: ["malphite", "leona", "soraka", "yasuo"],
+      aliadosIds: ["lulu", "amumu"],
+      problemasMarcados: [
+        "muito-tank", "muita-cura", "assassino-fed",
+        "muito-ap", "muito-cc", "muito-escudo",
+      ],
+      eloId: "medio",
+      estiloId: "morro-muito",
+    },
+    ip: "1.1.1.1",
+    chaveConfigurada: true,
+    limitador: criarLimitador(),
+    recomendar,
+    chamarIA: async () => JSON.stringify({
+      ordemItens: ordem,
+      explicacao: "Pelo seu estilo e pelo time inimigo, antecipei a resposta certa.",
+    }),
+  });
+  assert.equal(resposta.fonte, "ia");
+  assert.deepEqual(resposta.trocas, [{ sai: situacionalNaBuild.itemId, entra }]);
 });
