@@ -538,6 +538,18 @@ button.slot-escolhido:hover {
 .cartao-sobrevivencia, .cartao-ouro { border-left-color: var(--hextech); }
 .cartao-equipes, .cartao-composicao { border-left-color: var(--dourado); }
 .cartao-coach { border-left-color: var(--hextech); }
+.coach-ajustes { display: flex; gap: var(--e2); margin-top: var(--e3); }
+.coach-ajuste { flex: 1; min-width: 0; }
+.coach-ajuste select {
+  width: 100%; min-height: 50px; padding: var(--e2) 12px;
+  font: inherit; font-size: 1rem; color: var(--texto);
+  background: #050f1d; border: 1px solid var(--dourado-fundo);
+  border-radius: var(--raio-p);
+}
+.coach-ajuste select:focus-visible {
+  outline: none; border-color: var(--hextech-escuro);
+  box-shadow: inset 0 0 0 1px var(--hextech), 0 0 16px rgba(10, 200, 185, 0.25);
+}
 .coach-formulario { display: flex; gap: var(--e2); align-items: end; margin-top: var(--e3); }
 .coach-campo { flex: 1; min-width: 0; }
 .coach-botao { min-height: 50px; white-space: nowrap; }

@@ -931,14 +931,18 @@ function SeloPatch({ balanceamento }) {
 // rota, runas/feitiços) e ações (favoritar, compartilhar, notificar,
 // registrar partida). Recebe tudo por props: quem decide é o App e
 // quem calcula é a engine — aqui é só apresentação e toques.
-// Coach em linguagem natural (fase 1 do plano de IA): a jogadora
-// pergunta com as palavras dela e o servidor devolve a MESMA build do
-// motor de regras, só reordenada e explicada. Sem chave configurada,
+// Coach em linguagem natural (fases 1 e 2 do plano de IA): a jogadora
+// pergunta com as palavras dela, declara elo e estilo, e o servidor
+// devolve a build do motor de regras reordenada para os dois times,
+// o elo e o estilo — com troca de no máximo 2 situacionais por
+// alternativas que o próprio motor listou. Sem chave configurada,
 // sem rede ou com resposta inválida, o servidor responde "regras" e
 // aqui aparece só o aviso gentil — a build acima continua valendo.
 // A pergunta vai sem nome nem conta; nada é guardado no aparelho.
 function CoachIA({ resultado }) {
   const [pergunta, setPergunta] = useState("");
+  const [eloId, setEloId] = useState("iniciante");
+  const [estiloId, setEstiloId] = useState("equilibrado");
   const [estado, setEstado] = useState("ocioso"); // ocioso | perguntando | pronto
   const [resposta, setResposta] = useState(null);
 
@@ -957,6 +961,8 @@ function CoachIA({ resultado }) {
         signal: controle.signal,
         body: JSON.stringify({
           pergunta: texto,
+          eloId,
+          estiloId,
           campeaoId: resultado.campeao.id,
           oponenteId: resultado.oponente?.id ?? null,
           inimigosIds: resultado.composicao.inimigos.map((i) => i.id),
@@ -991,10 +997,31 @@ function CoachIA({ resultado }) {
       <h3>Pergunta pro coach</h3>
       <p className="ajuda">
         Escreva com suas palavras, ex.: “tô contra muito tanque, compro o
-        quê primeiro?”. O coach só reordena e explica a build acima — ele
-        não inventa item. A pergunta vai sem nome nem conta, então não
-        escreva dados pessoais.
+        quê primeiro?”. O coach pesa os dois times, seu elo e seu estilo,
+        reordena a build acima e pode trocar item situacional por outra
+        resposta que o app já conhece — ele não inventa item. A pergunta
+        vai sem nome nem conta, então não escreva dados pessoais.
       </p>
+      <div className="coach-ajustes">
+        <label className="busca coach-ajuste">
+          <span className="rotulo-busca">Seu elo</span>
+          <select value={eloId} onChange={(e) => setEloId(e.target.value)}>
+            <option value="iniciante">Iniciante</option>
+            <option value="baixo">Ferro a Ouro</option>
+            <option value="medio">Platina a Esmeralda</option>
+            <option value="alto">Diamante ou acima</option>
+          </select>
+        </label>
+        <label className="busca coach-ajuste">
+          <span className="rotulo-busca">Seu estilo</span>
+          <select value={estiloId} onChange={(e) => setEstiloId(e.target.value)}>
+            <option value="equilibrado">Equilibrado</option>
+            <option value="seguro">Jogo seguro</option>
+            <option value="dano">Quero dano</option>
+            <option value="morro-muito">Morro muito</option>
+          </select>
+        </label>
+      </div>
       <form className="coach-formulario" onSubmit={perguntar}>
         <label className="busca coach-campo">
           <span className="rotulo-busca">Sua pergunta sobre esta build</span>
@@ -1024,16 +1051,24 @@ function CoachIA({ resultado }) {
             <ol className="coach-ordem">
               {resposta.ordemItens.map((itemId) => (
                 <li key={itemId}>
-                  <strong>{passoPorId.get(itemId)?.nome ?? itemId}</strong>
+                  <strong>{resposta.nomes?.[itemId] ?? passoPorId.get(itemId)?.nome ?? itemId}</strong>
                   {resposta.motivos?.[itemId] && (
                     <span className="coach-motivo"> — {resposta.motivos[itemId]}</span>
                   )}
                 </li>
               ))}
             </ol>
+            {(resposta.trocas ?? []).map((troca) => (
+              <p className="ajuda" key={troca.entra}>
+                Troca sugerida: sai{" "}
+                <strong>{resposta.nomes?.[troca.sai] ?? troca.sai}</strong>,
+                entra{" "}
+                <strong>{resposta.nomes?.[troca.entra] ?? troca.entra}</strong>.
+              </p>
+            ))}
             <p className="ajuda">
-              Mesmos itens da build acima, só a ordem muda. Botas e item de
-              suporte continuam onde estavam.
+              O núcleo da build acima não muda. Botas e item de suporte
+              continuam onde estavam.
             </p>
           </div>
         )}
