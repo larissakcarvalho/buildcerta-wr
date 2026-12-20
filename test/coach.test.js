@@ -239,11 +239,12 @@ test("chamada ao provedor manda chave no cabeçalho e lê o texto", async () => 
     },
   });
   assert.equal(texto, "{\"ok\":true}");
-  assert.ok(pedido.url.includes("gemini-2.5-flash-lite:generateContent"));
+  assert.ok(pedido.url.includes("gemini-3.5-flash-lite:generateContent"));
   assert.ok(!pedido.url.includes("chave-de-teste"));
   assert.equal(pedido.opcoes.headers["x-goog-api-key"], "chave-de-teste");
   const corpo = JSON.parse(pedido.opcoes.body);
-  assert.equal(corpo.generationConfig.maxOutputTokens, 500);
+  assert.equal(corpo.generationConfig.maxOutputTokens, 1000);
+  assert.equal(corpo.generationConfig.temperature, undefined);
 });
 
 test("provedor fora do ar ou sem texto vira erro para o fallback", async () => {
