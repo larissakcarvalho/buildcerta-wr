@@ -931,6 +931,123 @@ function SeloPatch({ balanceamento }) {
 // rota, runas/feitiços) e ações (favoritar, compartilhar, notificar,
 // registrar partida). Recebe tudo por props: quem decide é o App e
 // quem calcula é a engine — aqui é só apresentação e toques.
+// Coach em linguagem natural (fase 1 do plano de IA): a jogadora
+// pergunta com as palavras dela e o servidor devolve a MESMA build do
+// motor de regras, só reordenada e explicada. Sem chave configurada,
+// sem rede ou com resposta inválida, o servidor responde "regras" e
+// aqui aparece só o aviso gentil — a build acima continua valendo.
+// A pergunta vai sem nome nem conta; nada é guardado no aparelho.
+function CoachIA({ resultado }) {
+  const [pergunta, setPergunta] = useState("");
+  const [estado, setEstado] = useState("ocioso"); // ocioso | perguntando | pronto
+  const [resposta, setResposta] = useState(null);
+
+  const perguntar = async (evento) => {
+    evento.preventDefault();
+    const texto = pergunta.trim();
+    if (!texto || estado === "perguntando") return;
+    setEstado("perguntando");
+    registrarEvento("coach_perguntou");
+    const controle = new AbortController();
+    const relogio = setTimeout(() => controle.abort(), 12000);
+    try {
+      const retorno = await fetch("/api/coach", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controle.signal,
+        body: JSON.stringify({
+          pergunta: texto,
+          campeaoId: resultado.campeao.id,
+          oponenteId: resultado.oponente?.id ?? null,
+          inimigosIds: resultado.composicao.inimigos.map((i) => i.id),
+          aliadosIds: resultado.equipe.aliados.map((a) => a.id),
+          modoId: resultado.modo.id,
+          rotaId: resultado.rota.id === "aram" ? null : resultado.rota.id,
+          problemasMarcados: resultado.problemas
+            .filter((p) => p.origem === "marcado")
+            .map((p) => p.id),
+        }),
+      });
+      const json = retorno.ok ? await retorno.json() : null;
+      if (json?.fonte === "ia" && Array.isArray(json.ordemItens)) {
+        setResposta(json);
+      } else {
+        registrarEvento("coach_fallback");
+        setResposta({ fonte: "regras" });
+      }
+    } catch {
+      registrarEvento("coach_fallback");
+      setResposta({ fonte: "regras" });
+    } finally {
+      clearTimeout(relogio);
+      setEstado("pronto");
+    }
+  };
+
+  const passoPorId = new Map(resultado.ordemCompra.map((p) => [p.itemId, p]));
+
+  return (
+    <div className="bloco-dicas cartao-coach">
+      <h3>Pergunta pro coach</h3>
+      <p className="ajuda">
+        Escreva com suas palavras, ex.: “tô contra muito tanque, compro o
+        quê primeiro?”. O coach só reordena e explica a build acima — ele
+        não inventa item. A pergunta vai sem nome nem conta, então não
+        escreva dados pessoais.
+      </p>
+      <form className="coach-formulario" onSubmit={perguntar}>
+        <label className="busca coach-campo">
+          <span className="rotulo-busca">Sua pergunta sobre esta build</span>
+          <input
+            type="text"
+            value={pergunta}
+            maxLength={500}
+            onChange={(e) => setPergunta(e.target.value)}
+            placeholder="Ex.: morro muito, o que compro primeiro?"
+          />
+        </label>
+        <button
+          type="submit"
+          className="filtro coach-botao"
+          disabled={!pergunta.trim() || estado === "perguntando"}
+        >
+          {estado === "perguntando" ? "Pensando…" : "Perguntar"}
+        </button>
+      </form>
+      <div aria-live="polite">
+        {resposta?.fonte === "ia" && (
+          <div className="coach-resposta">
+            <p>
+              <span className="selo selo-coach">sugerido pelo coach IA</span>
+            </p>
+            <p className="justificativa">{resposta.explicacao}</p>
+            <ol className="coach-ordem">
+              {resposta.ordemItens.map((itemId) => (
+                <li key={itemId}>
+                  <strong>{passoPorId.get(itemId)?.nome ?? itemId}</strong>
+                  {resposta.motivos?.[itemId] && (
+                    <span className="coach-motivo"> — {resposta.motivos[itemId]}</span>
+                  )}
+                </li>
+              ))}
+            </ol>
+            <p className="ajuda">
+              Mesmos itens da build acima, só a ordem muda. Botas e item de
+              suporte continuam onde estavam.
+            </p>
+          </div>
+        )}
+        {resposta?.fonte === "regras" && (
+          <p className="ajuda" role="status">
+            O coach não respondeu agora — vale a build acima, montada pelas
+            regras do app.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAlternarPerdendo, favorito, aoFavoritar, aoCompartilhar, copiado, ouro, aoMudarOuro, rotaId, aoMudarRota, comprados = [], aoAlternarComprado, aoDesfazerCompra, aba = "build", aoMudarAba, notificarLigado = false, aoAlternarNotificar, mensagemNotificacao = "", aoRegistrarPartida, partidaRegistrada = false }) {
   const plano = resultado && ouro !== "" ? planejarCompra(resultado.ordemCompra, ouro) : null;
   const progresso = resultado ? progressoCompra(resultado.ordemCompra, comprados) : null;
@@ -1214,6 +1331,12 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
               </span>
             </div>
           )}
+          {/* A chave remonta o coach quando a build muda: resposta
+              antiga falava de outra ordem de itens e não vale mais. */}
+          <CoachIA
+            key={`${resultado.campeao.id}:${resultado.ordemCompra.map((p) => p.itemId).join(",")}`}
+            resultado={resultado}
+          />
           <h3 className="titulo-ordem">Ordem de compra</h3>
           <div className="progresso-compra">
             <p aria-live="polite">

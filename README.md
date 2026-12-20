@@ -241,6 +241,8 @@ src/
   data/patch-7.3h.json     144 campeões, itens, situacionais (gerado)
   data/icones.json         mapa de ícones oficiais Riot + fallback (gerado)
   engine/recommend.js      motor de recomendação puro e testável
+  engine/coach.js          coach IA: saneamento, prompt, validador, limites
+api/coach.js               função serverless do coach (chave só no servidor)
   engine/experiencia.js    apelidos, glossário, frases, progresso
   engine/partida.js        persistência/restauração da partida em andamento
   engine/usuario.js        dados únicos no aparelho (atalhos, histórico, preferências)
@@ -292,6 +294,36 @@ respeito a `prefers-reduced-motion`, busca com rótulo e contagem anunciada,
 fonte maior (A/A+/A++), modo claro para ler no sol, **modo alto contraste**
 (fundo preto, texto amarelo/branco, fonte gigante) e **ouvir o próximo item**
 em voz pt-BR — preferências salvas no aparelho.
+
+## Coach em linguagem natural (IA opcional)
+
+Na tela da build há a caixa **"Pergunta pro coach"**: a jogadora escreve com
+as palavras dela ("tô contra muito tanque, compro o quê primeiro?") e recebe
+a **mesma build do motor de regras**, só reordenada e explicada em linguagem
+simples, com o selo "sugerido pelo coach IA". A IA não inventa item nem
+estatística: ela recebe a lista fechada de itens da build atual e qualquer
+resposta fora disso (item inventado, JSON quebrado, porcentagem) é descartada
+no servidor, que devolve a build das regras. Sem rede, sem cota ou com o
+coach desligado, o app funciona exatamente como sempre, offline inclusive.
+
+Como funciona por dentro: a pergunta vai para a função serverless
+`api/coach.js` (mesma Vercel, sem servidor novo), que roda o motor de regras
+primeiro, chama um modelo pequeno (Gemini Flash-Lite) com limite por IP e
+teto global diário, valida a resposta contra os dados do patch e só então
+responde. A pergunta não é guardada nem registrada; o analytics conta só
+quantas perguntas e quantos fallbacks, sem conteúdo.
+
+**Ligar o coach** (opcional): criar uma chave no Google AI Studio e definir
+`IA_API_KEY` nas Environment Variables da Vercel (Production), depois
+redeployar. A chave fica só no servidor — nunca no cliente, nunca no
+repositório, nunca em variável `VITE_*`. Sem a variável, o coach nasce
+desligado. Para desligar em emergência, `IA_COACH_ATIVO=false` na Vercel.
+Modelo e limites são ajustáveis por `IA_MODELO`, `IA_LIMITE_HORA`,
+`IA_LIMITE_DIA` e `IA_LIMITE_GLOBAL_DIA` (ver `.env.example`). Atenção: no
+tier gratuito do provedor, o conteúdo enviado pode ser usado para melhorar
+os produtos dele — por isso a caixa avisa para não escrever dados pessoais, e
+só a pergunta de build e o contexto da partida (campeões e problemas) saem
+do aparelho, sem nome nem conta.
 
 ## Próximas fases (plano)
 

@@ -13,6 +13,8 @@ test("eventos acompanhados são só os de uso real", () => {
     "tutorial_rota_aberto",
     "item_comprado_marcado",
     "compartilhou",
+    "coach_perguntou",
+    "coach_fallback",
   ]);
 });
 
