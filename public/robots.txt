@@ -1,0 +1,5 @@
+# BuildCerta WR: página pública única, tudo pode ser indexado.
+User-agent: *
+Allow: /
+
+Sitemap: https://buildcerta-wr.vercel.app/sitemap.xml
