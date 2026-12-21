@@ -65,6 +65,29 @@ test("anti-tanque e anti-escudo adaptados (AP x AD)", () => {
     .ordemCompra.some((p) => p.itemId === "presa-da-serpente"));
 });
 
+test("regressão Dop: Vel'Koz contra time papel não recebe Liandry anti-tanque", () => {
+  const papel = recomendar(dados, {
+    campeaoId: "vel-koz",
+    inimigosIds: ["vayne", "kayle", "kha-zix", "brand", "soraka"],
+    aliadosIds: ["aatrox", "kayn", "yasuo", "alistar"],
+  });
+  assert.ok(!papel.ordemCompra.some((p) => p.itemId === "tormento-de-liandry"));
+  assert.ok(papel.ordemCompra.some((p) => p.itemId === "apice-da-tempestade"));
+  // Com tanque de verdade do outro lado, o Liandry volta a fazer sentido.
+  const comTanque = recomendar(dados, {
+    campeaoId: "vel-koz",
+    inimigosIds: ["malphite", "leona"],
+  });
+  assert.ok(comTanque.ordemCompra.some((p) => p.itemId === "tormento-de-liandry"));
+  // E marcação manual de "muito tank" também respeita a escolha da pessoa.
+  const marcado = recomendar(dados, {
+    campeaoId: "vel-koz",
+    inimigosIds: ["vayne", "brand"],
+    problemasMarcados: ["muito-tank"],
+  });
+  assert.ok(marcado.ordemCompra.some((p) => p.itemId === "tormento-de-liandry"));
+});
+
 test("inferência do adversário: Soraka cura, Leona CC+tanque, Zed explosão", () => {
   const porId = (id) => dados.campeoes.find((c) => c.id === id);
   assert.ok(problemasDoAdversario(porId("soraka")).includes("muita-cura"));
