@@ -579,7 +579,24 @@ export function recomendar(
       : (PESO_ROTA[rota]?.[id] ?? 0));
   const ordenados = [...problemas.keys()].sort((a, b) => peso(b) - peso(a));
 
-  const nucleo = nucleoParaRota(dados, campeao, rota);
+  let nucleo = nucleoParaRota(dados, campeao, rota);
+  // Tormento de Liandry é anti-tanque: o dano dele escala com a vida do
+  // alvo. Ele faz parte do núcleo padrão do mago contínuo, mas contra
+  // time papel (sem nenhum tanque/vida alta) vira ouro mal gasto cedo —
+  // foi o feedback do Dop com Vel'Koz contra Vayne/Kayle/Kha'Zix/Brand/
+  // Soraka. Sem tanque conhecido, troca pelo Ápice da Tempestade, que
+  // apaga alvo frágil. Se a pessoa marcou "muito tank" à mão, respeita.
+  const temTanqueInimigo = timeInimigo.some((c) => c.tracos?.includes("tanque"));
+  if (
+    nucleo.includes("tormento-de-liandry") &&
+    timeInimigo.length > 0 &&
+    !temTanqueInimigo &&
+    !problemasMarcados.includes("muito-tank")
+  ) {
+    nucleo = nucleo.map((item) =>
+      item === "tormento-de-liandry" ? "apice-da-tempestade" : item,
+    );
+  }
   const situacionais = [];
   for (const problema of ordenados) {
     if (situacionais.filter((s) => !s.jaNoNucleo).length >= MAX_SITUACIONAIS) break;
