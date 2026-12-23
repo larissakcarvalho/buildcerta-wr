@@ -636,7 +636,7 @@ export function recomendar(
     if (situacionais.filter((s) => !s.jaNoNucleo).length >= MAX_SITUACIONAIS) break;
     let regra = dados.situacionais[problema]?.[campeao.grupo];
     // Patch 7.3h: Espada do Rei Destruído buffada para corpo a corpo —
-    // para lutador físico contra tanque, ela passa na frente do Cutelo Negro.
+    // para lutador físico contra tanque, ela passa na frente do Clivador Negro.
     if (problema === "muito-tank" && campeao.arquetipo === "lutador-ad") {
       regra = {
         item: "espada-do-rei-destruido",

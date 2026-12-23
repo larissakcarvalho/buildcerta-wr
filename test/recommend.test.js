@@ -100,7 +100,7 @@ test("inferência do adversário: Soraka cura, Leona CC+tanque, Zed explosão", 
 test("matchup completo: iniciante de Ahri contra Zed ganha Zhonya e Mercúrio", () => {
   const r = recomendar(dados, { campeaoId: "ahri", oponenteId: "zed" });
   assert.ok(r.ordemCompra.some((p) => p.itemId === "ampulheta-de-zhonya"));
-  assert.equal(r.botas.nome, "Botas Galvanizadas");
+  assert.equal(r.botas.nome, "Botas Galvanizadas de Aço");
   assert.match(r.situacionais[0].justificativa, /Contra Zed/);
 });
 
@@ -202,11 +202,11 @@ test("composição: campeão isolado fora da rota não muda a build; teto de 5",
   assert.equal(cheio.composicao.inimigos.length, 5);
 });
 
-test("preços: cobertura 66/67, total da build e plano com o ouro atual", async () => {
+test("preços: cobertura 67/67, total da build e plano com o ouro atual", async () => {
   const { planejarCompra } = await import("../src/engine/recommend.js");
   const comPreco = Object.values(dados.itens).filter((i) => i.preco != null);
-  assert.equal(comPreco.length, 66);
-  assert.equal(dados.itens["botas-da-rapidez"].preco, undefined);
+  assert.equal(comPreco.length, 67);
+  assert.equal(dados.itens["botas-da-rapidez"].preco, 400);
   for (const c of dados.campeoes) {
     const r = recomendar(dados, { campeaoId: c.id });
     assert.equal(r.itensSemPreco, 0, c.nome);

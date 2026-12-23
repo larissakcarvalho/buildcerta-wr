@@ -171,8 +171,8 @@ pede confirmação manual — limitação honesta: nomes estilizados podem falha
   de explosão/contínuo, tanque, suporte encantador/tanque), exceto a pool ADC
   da Larissa (Sivir, Jinx, Varus, Miss Fortune, Samira), com núcleo específico.
 - **Situacionais por problema × grupo**: anti-cura muda com o dano (Lembrete
-  Mortal / Serrespada Quimiopunk / Morellonomicon / Armadura de Espinhos),
-  anti-tanque (Lembranças de Dominik / Cutelo Negro / Cajado do Vazio),
+  Mortal / Serrespada Quimiotéc / Morellonomicon / Armadura de Espinhos),
+  anti-tanque (Lembranças de Dominik / Clivador Negro / Cajado do Vazio),
   anti-escudo (Presa da Serpente / Tridente das Oceânides), defesa conforme a
   classe (Arco-escudo, Dança da Morte, Zhonya, Randuin, Medalhão…), botas por
   situação (Mercúrio contra CC/AP, Galvanizadas contra assassino).
@@ -185,7 +185,7 @@ Fonte: https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-pa
 - **Nerfados:** Hwei, Vladimir, Nocturne. **Ajustada:** Tristana (mais alcance,
   menos dano por nível). **Teleporte** nerfado (recarga 150s → 180s).
 - **Itens:** Espada do Rei Destruído buffada para corpo a corpo (8% → 9%) —
-  o motor a prioriza para lutador físico contra tanque; Cinzas Predestinadas
+  o motor a prioriza para lutador físico contra tanque; Cinzas do Destino
   (Fated Ashes) nerfada (AP 40 → 30) — nunca recomendada.
 - O app sinaliza com selos "↑ buffado / ↓ nerfado neste patch" nos campeões e
   itens, e as dicas avisam quando você ou o adversário foi buffado/nerfado.
@@ -202,16 +202,16 @@ Fonte: https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-pa
   https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-7-1/
 - Preços (ouro) dos itens, patch 7.3h: páginas de itens da WildRift Alpha
   (https://www.wildriftalpha.com/items), cruzadas com o catálogo pt-BR do
-  WR-Meta. **64/65 itens com preço confirmado**; só "Botas da Rapidez" ficou
-  sem preço — não existe correspondente na loja atual do Wild Rift (item fora
-  das builds, mantido no catálogo com "preço a conferir"). Nomes pt-BR
-  atualizados conforme a loja: Botas de Mana (bota de mago atual), Clivador
-  Negro, A Sedenta por Sangue, Serrespada Quimiotéc, Orbe do Infinito,
-  Cinzas do Destino.
+  WR-Meta. Nomes pt-BR auditados em 2026-12-23 contra o catálogo pt-BR do
+  WR-Meta/Wild Rift Core e as notas oficiais da Riot em pt-BR: Botas de Mana
+  (bota de mago atual; "Botas do Feiticeiro" não existe na loja), Botas
+  Galvanizadas de Aço, Dente de Na'Shor, Clivador Negro, A Sedenta por
+  Sangue, Serrespada Quimiotéc, Orbe do Infinito, Cinzas do Destino e Botas
+  da Rapidez (bota básica de 400 de ouro, componente das botas de tier 2).
 
 ### A validar jogando (Larissa + namorada)
 
-- [ ] Nomes em pt-BR de todos os itens e botas no cliente (patch 7.3h)
+- [x] Nomes em pt-BR de todos os itens e botas auditados contra catálogos pt-BR e notas oficiais (2026-12-23); conferir no cliente se algum nome divergir
 - [ ] Núcleos por arquétipo fazem sentido para os campeões que ela jogar
       (principalmente os primeiros campeões dela — anotar e virar núcleo específico)
 - [ ] Situacionais: a troca faz sentido na partida real? A explicação ficou clara
@@ -241,8 +241,6 @@ src/
   data/patch-7.3h.json     144 campeões, itens, situacionais (gerado)
   data/icones.json         mapa de ícones oficiais Riot + fallback (gerado)
   engine/recommend.js      motor de recomendação puro e testável
-  engine/coach.js          coach IA: saneamento, prompt, validador, limites
-api/coach.js               função serverless do coach (chave só no servidor)
   engine/experiencia.js    apelidos, glossário, frases, progresso
   engine/partida.js        persistência/restauração da partida em andamento
   engine/usuario.js        dados únicos no aparelho (atalhos, histórico, preferências)
@@ -294,45 +292,6 @@ respeito a `prefers-reduced-motion`, busca com rótulo e contagem anunciada,
 fonte maior (A/A+/A++), modo claro para ler no sol, **modo alto contraste**
 (fundo preto, texto amarelo/branco, fonte gigante) e **ouvir o próximo item**
 em voz pt-BR — preferências salvas no aparelho.
-
-## Coach em linguagem natural (IA opcional)
-
-Na tela da build há a caixa **"Pergunta pro coach"**: a jogadora escreve com
-as palavras dela ("tô contra muito tanque, compro o quê primeiro?"), declara
-**elo e estilo** (equilibrado, jogo seguro, quero dano, morro muito) e recebe
-a **build do motor de regras sob medida** para os dois times, o elo e o
-estilo: reordenada e explicada em linguagem simples, com o selo "sugerido
-pelo coach IA". A IA pode trocar no máximo 2 itens situacionais por
-alternativas que o próprio motor listou para os problemas da partida — o
-núcleo da build é intocável e, para iniciante, nenhuma troca é feita (build
-simples primeiro). A IA não inventa item nem estatística: ela recebe listas
-fechadas e qualquer resposta fora disso (item inventado, troca de núcleo,
-JSON quebrado, porcentagem) é descartada no servidor, que devolve a build
-das regras. Sem rede, sem cota ou com o coach desligado, o app funciona
-exatamente como sempre, offline inclusive.
-
-Como funciona por dentro: a pergunta vai para a função serverless
-`api/coach.js` (mesma Vercel, sem servidor novo), que roda o motor de regras
-primeiro, chama um modelo pequeno (Gemini Flash-Lite) com limite por IP e
-teto global diário, valida a resposta contra os dados do patch e só então
-responde. A pergunta não é guardada nem registrada; o analytics conta só
-quantas perguntas, quantos fallbacks e quantos votos "ajudou / não ajudou"
-depois da resposta, sem conteúdo e sem dado pessoal. A taxa que importa é
-ajudou ÷ (ajudou + não ajudou). Um voto por resposta nesta tela, sem cookie
-novo: recarregar permite votar de novo, então é termômetro agregado, não
-votação à prova de repetição.
-
-**Ligar o coach** (opcional): criar uma chave no Google AI Studio e definir
-`IA_API_KEY` nas Environment Variables da Vercel (Production), depois
-redeployar. A chave fica só no servidor — nunca no cliente, nunca no
-repositório, nunca em variável `VITE_*`. Sem a variável, o coach nasce
-desligado. Para desligar em emergência, `IA_COACH_ATIVO=false` na Vercel.
-Modelo e limites são ajustáveis por `IA_MODELO`, `IA_LIMITE_HORA`,
-`IA_LIMITE_DIA` e `IA_LIMITE_GLOBAL_DIA` (ver `.env.example`). Atenção: no
-tier gratuito do provedor, o conteúdo enviado pode ser usado para melhorar
-os produtos dele — por isso a caixa avisa para não escrever dados pessoais, e
-só a pergunta de build e o contexto da partida (campeões e problemas) saem
-do aparelho, sem nome nem conta.
 
 ## Próximas fases (plano)
 

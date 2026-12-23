@@ -203,7 +203,7 @@ ITENS = {
  "orbe-infinito": ("Orbe do Infinito", "Crítico mágico contra alvo com vida baixa: finaliza."),
  "apice-da-tempestade": ("Ápice da Tempestade", "Explosão de dano mágico cedo, para apagar alvo frágil."),
  "tridente-das-oceanides": ("Tridente das Oceânides", "Reduz escudos inimigos ao causar dano de habilidade."),
- "dente-de-nashor": ("Dente de Na'shor", "Ataques rápidos com dano mágico extra."),
+ "dente-de-nashor": ("Dente de Na'Shor", "Ataques rápidos com dano mágico extra."),
  "egide-de-fogo-solar": ("Égide de Fogo Solar", "Queima inimigos perto de você e dá armadura e vida."),
  "coracao-congelado": ("Coração Congelado", "Armadura e reduz a velocidade de ataque de quem está perto."),
  "pressagio-de-randuin": ("Presságio de Randuin", "Armadura e vida contra críticos e atiradores."),
@@ -228,12 +228,12 @@ ITENS = {
  # com o item — fontes: WildRift Alpha e Wild Rift Meta pt-BR, patch 7.3h).
  "escudo-reliquia": ("Escudo Relíquia", "Item de suporte: gera ouro ao executar minions perto de um aliado e te dá vida. Ao gerar 750 de ouro, evolui para Baluarte da Montanha sozinho."),
  "foice-espectral": ("Foice Espectral", "Item de suporte: gera ouro ao acertar campeões e estruturas perto de um aliado. Ao gerar 750 de ouro, evolui para Foice da Névoa Negra sozinha."),
- "botas-de-agilidade": ("Grevas do Berserker", "Anda e bate mais rápido; ataques recuperam um pouco de vida."),
+ "botas-de-agilidade": ("Grevas do Berserker", "Anda e bate mais rápido: velocidade de ataque para atiradores."),
  "passos-de-mercurio": ("Passos de Mercúrio", "Defesa mágica e sai mais rápido de stun/lentidão."),
- "botas-galvanizadas": ("Botas Galvanizadas", "Armadura contra dano físico e ataques básicos."),
+ "botas-galvanizadas": ("Botas Galvanizadas de Aço", "Armadura contra dano físico e ataques básicos."),
  "botas-ionianas-da-lucidez": ("Botas Ionianas da Lucidez", "Habilidades voltam mais rápido."),
- "botas-do-feiticeiro": ("Botas de Mana", "Penetração mágica e mana: suas magias doem mais e você fica mais tempo na rota."),
- "botas-da-rapidez": ("Botas da Rapidez", "Anda muito mais rápido pelo mapa."),
+ "botas-do-feiticeiro": ("Botas de Mana", "Poder mágico e regeneração de mana: suas magias doem mais e você fica mais tempo na rota."),
+ "botas-da-rapidez": ("Botas da Rapidez", "Bota básica de 400 de ouro: o primeiro passo antes de fechar a bota do seu tipo de campeão."),
 }
 
 # arquétipo -> (rótulo simples, grupo situacional, botas, núcleo 5 itens)
@@ -334,7 +334,7 @@ SITUACIONAIS = {
 BOTAS_POR_PROBLEMA = {
  "muito-cc": ("passos-de-mercurio","Passos de Mercúrio: você sai mais rápido de stun e lentidão."),
  "muito-ap": ("passos-de-mercurio","Passos de Mercúrio: defesa mágica extra contra as magias."),
- "assassino-fed": ("botas-galvanizadas","Botas Galvanizadas: armadura contra o dano físico do assassino."),
+ "assassino-fed": ("botas-galvanizadas","Botas Galvanizadas de Aço: armadura contra o dano físico do assassino."),
 }
 
 # Balanceamento do patch 7.3h (notas oficiais Riot, 2026-12-09):
@@ -357,7 +357,7 @@ BALANCEAMENTO_ITENS = {
  "espada-do-rei-destruido": ("buff", "Dano contra vida maior para campeões corpo a corpo (8% → 9%)."),
  "cinzas-predestinadas": ("nerf", "Mais barata, mas com menos poder mágico (40 → 30): não priorize como fonte de AP."),
 }
-# Cinzas Predestinadas (Fated Ashes) é componente, não item final: entra no
+# Cinzas do Destino (Fated Ashes) é componente, não item final: entra no
 # catálogo só para registrar o nerf — nunca é recomendado como compra final.
 ITENS["cinzas-predestinadas"] = ("Cinzas do Destino", "Componente mágico. Nerfado neste patch: evite priorizar.")
 
@@ -431,6 +431,7 @@ PRECOS = {
  "botas-de-agilidade": 1200,
  "botas-do-feiticeiro": 1200,
  "botas-galvanizadas": 1200,
+ "botas-da-rapidez": 400,
  "botas-ionianas-da-lucidez": 1000,
  "cajado-aquafluxo": 2400,
  "cajado-do-arcanjo": 3000,
