@@ -110,7 +110,7 @@ test("pool da Larissa preservada: Samira começa de Sedenta, Jinx sem duplicar",
     problemasMarcados: ["muito-tank", "muita-cura", "assassino-fed", "muito-ap", "muito-cc", "muito-escudo"],
   });
   assert.equal(samira.ordemCompra[0].itemId, "sedenta-por-sangue");
-  assert.ok(samira.situacionais.filter((s) => !s.jaNoNucleo).length <= 3);
+  assert.ok(samira.situacionais.filter((s) => !s.jaNoNucleo).length <= 4);
   const jinx = recomendar(dados, { campeaoId: "jinx", problemasMarcados: ["muito-tank"] });
   const ids = jinx.ordemCompra.map((p) => p.itemId);
   assert.equal(new Set(ids).size, ids.length);
@@ -497,4 +497,32 @@ test("rota manda no arquétipo: Seraphine meio vs Galio é AP de dano, não supo
   assert.ok(galioSup.ordemCompra.some((p) => p.itemId === "medalhao-dos-solari-de-ferro"));
   const luxSup = recomendar(dados, { campeaoId: "lux", rotaId: "suporte" });
   assert.ok(luxSup.ordemCompra.some((p) => p.itemId === "eco-de-luden"));
+});
+
+// Relato da Manu (2026-12-23): "são sempre os mesmos itens". A build
+// precisa mudar visivelmente — itens E ordem — entre cenários.
+test("build muda de verdade entre cenários (não é padrão com enfeite)", () => {
+  const build = (c) => recomendar(dados, c).ordemCompra.map((p) => p.itemId).join(",");
+  const cenarios = {
+    semInfo: build({ campeaoId: "jinx", rotaId: "dragao" }),
+    assassino: build({ campeaoId: "jinx", rotaId: "dragao", oponenteId: "zed", inimigosIds: ["kha-zix", "leona"] }),
+    cura: build({ campeaoId: "jinx", rotaId: "dragao", oponenteId: "soraka", inimigosIds: ["aatrox", "yuumi"] }),
+    ap: build({ campeaoId: "jinx", rotaId: "dragao", oponenteId: "veigar", inimigosIds: ["brand", "lux"] }),
+    tanque: build({ campeaoId: "jinx", rotaId: "dragao", oponenteId: "malphite", inimigosIds: ["leona", "galio"] }),
+  };
+  assert.equal(new Set(Object.values(cenarios)).size, 5, JSON.stringify(cenarios));
+  // Resposta urgente cedo: anti-cura é o 2º item (depois das botas), não o último.
+  const cura = recomendar(dados, { campeaoId: "jinx", rotaId: "dragao", oponenteId: "soraka", inimigosIds: ["aatrox", "yuumi"] });
+  assert.equal(cura.ordemCompra[2].itemId, "lembrete-mortal");
+  // Seraphine meio vs Galio: penetração antecipada, sem item de suporte.
+  const sera = recomendar(dados, { campeaoId: "seraphine", rotaId: "meio", oponenteId: "galio" });
+  assert.ok(sera.ordemCompra.slice(0, 4).some((p) => p.itemId === "cajado-do-vazio"));
+  assert.ok(!sera.ordemCompra.some((p) => p.itemId === "eco-harmonico"));
+  // Perfil de dano do time: 3+ físicos pede defesa física mesmo sem assassino.
+  const ad = recomendar(dados, { campeaoId: "ahri", rotaId: "meio", inimigosIds: ["jinx", "darius", "yasuo"] });
+  assert.ok(ad.problemas.some((p) => p.id === "muito-ad"));
+  assert.ok(ad.ordemCompra.some((p) => p.itemId === "ampulheta-de-zhonya"));
+  // Um assassino só, fora da rota, já muda a build do atirador.
+  const umAssassino = recomendar(dados, { campeaoId: "jinx", rotaId: "dragao", inimigosIds: ["zed"] });
+  assert.ok(umAssassino.ordemCompra.some((p) => p.itemId === "arco-escudo-imortal"));
 });

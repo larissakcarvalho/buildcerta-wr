@@ -35,8 +35,11 @@ export function passosDoModo(modoId) {
     : ["campeao", "rota", "equipe", "adversario", "inimigos", "problemas", "build"];
 }
 
-const MAX_SITUACIONAIS = 3;
-const NUCLEO_INTOCAVEL = 2;
+// Relato da Manu (2026-12-23): "são sempre os mesmos itens". A resposta
+// situacional não pode ser enfeite no fim da build: até 4 trocas, a
+// primeira logo depois das botas, e com 3+ problemas só o 1º item do
+// núcleo é intocável — a partida manda mais que o padrão do arquétipo.
+const MAX_SITUACIONAIS = 4;
 
 const TRACO_PROBLEMA = {
   cura: "muita-cura",
@@ -44,6 +47,7 @@ const TRACO_PROBLEMA = {
   cc: "muito-cc",
   tanque: "muito-tank",
   explosao: "assassino-fed",
+  poke: "muito-poke",
 };
 const PRIORIDADE = {
   "muita-cura": 90,
@@ -51,7 +55,9 @@ const PRIORIDADE = {
   "muito-tank": 80,
   "muito-cc": 75,
   "muito-ap": 70,
+  "muito-ad": 68,
   "muito-escudo": 65,
+  "muito-poke": 60,
 };
 
 /**
@@ -73,9 +79,15 @@ export function problemasDoAdversario(adversario) {
   ) {
     problemas.add("muito-ap");
   }
+  if (
+    adversario.dano === "fisico" &&
+    (adversario.tracos?.includes("explosao") || adversario.tracos?.includes("poke"))
+  ) {
+    problemas.add("muito-ad");
+  }
   return [...problemas]
     .sort((a, b) => PRIORIDADE[b] - PRIORIDADE[a])
-    .slice(0, 3);
+    .slice(0, 4);
 }
 
 // Composição inimiga inteira: agrega os traços do time todo (até 5
@@ -86,9 +98,12 @@ const LIMIAR_COMPOSICAO = {
   "muita-cura": 2,
   "muito-escudo": 2,
   "muito-tank": 2,
-  "muito-cc": 3,
-  "assassino-fed": 2,
+  "muito-cc": 2,
+  // Um assassino só já apaga atirador/mago, mesmo fora da rota dele.
+  "assassino-fed": 1,
   "muito-ap": 2,
+  "muito-ad": 2,
+  "muito-poke": 2,
 };
 
 /**
@@ -116,6 +131,22 @@ export function analisarComposicao(inimigos, { limiarMinimo = null } = {}) {
       (inimigo.tracos?.includes("explosao") || inimigo.tracos?.includes("poke"))
     ) {
       registrar("muito-ap", inimigo.nome);
+    }
+    if (
+      inimigo.dano === "fisico" &&
+      (inimigo.tracos?.includes("explosao") || inimigo.tracos?.includes("poke"))
+    ) {
+      registrar("muito-ad", inimigo.nome);
+    }
+  }
+  // Perfil de dano do time inteiro: 3+ inimigos do mesmo tipo de dano
+  // (2 no ARAM, onde todo mundo luta junto) já pede defesa daquele tipo,
+  // mesmo sem traço de explosão/poke em ninguém.
+  const limiarDano = limiarMinimo ? 2 : 3;
+  for (const [dano, problema] of [["magico", "muito-ap"], ["fisico", "muito-ad"]]) {
+    const doTipo = inimigos.filter((c) => c.dano === dano || c.dano === "misto");
+    if (doTipo.length >= limiarDano) {
+      for (const c of doTipo) registrar(problema, c.nome);
     }
   }
   const problemas = [...fontes.entries()]
@@ -510,11 +541,11 @@ export function feiticosAram(campeao) {
  *    adversário de rota, os da composição inimiga e o que falta na
  *    equipe aliada — cada um com sua origem, para a justificativa
  *    dizer de onde veio a resposta;
- * 3. até 3 situacionais, um por problema, na ordem de prioridade
+ * 3. até 4 situacionais, um por problema, na ordem de prioridade
  *    (problema, força na composição, cobertura aliada, rota/modo),
  *    sem repetir item, sem recomendar item nerfado no patch e sem
- *    derrubar os 2 primeiros itens do núcleo, que são a identidade
- *    da build.
+ *    derrubar o 1º item do núcleo, que é a identidade da build.
+ *    A resposta mais urgente entra logo depois das botas.
  *
  * @param {object} dados catálogo do patch (src/data/patch-*.json)
  * @param {object} escolhas campeão, adversário, equipes, modo,
@@ -671,8 +702,9 @@ export function recomendar(
   // Item do núcleo que também é a resposta situacional (ex.: Cajado do
   // Vazio contra o tanque Galio) é intocável igual aos 2 primeiros:
   // situacional novo derruba outro item do núcleo, nunca a resposta.
+  const intocaveis = ordenados.length >= 3 ? 1 : 2;
   const protegidos = new Set([
-    ...nucleo.slice(0, NUCLEO_INTOCAVEL),
+    ...nucleo.slice(0, intocaveis),
     ...situacionais.filter((s) => s.jaNoNucleo).map((s) => s.itemId),
   ]);
   const vagasNucleo = Math.max(
@@ -685,7 +717,20 @@ export function recomendar(
     escolhidos.add(item);
   }
   const nucleoMantido = nucleo.filter((item) => escolhidos.has(item));
-  const itensFinais = [...nucleoMantido, ...novos].slice(0, maxFinais);
+  // Ordem de compra adaptada, não só a lista final: a resposta ao
+  // problema mais urgente entra logo depois das botas (2º item), a
+  // segunda depois do 2º item do núcleo, e item do núcleo que já é a
+  // resposta (Cajado do Vazio, Lembranças de Dominik) também antecipa.
+  // Sem isso a build parecia sempre a mesma até o 4º item.
+  const respostas = situacionais.map((s) => s.itemId);
+  const restoNucleo = nucleoMantido.filter((item) => !respostas.includes(item));
+  const fila = [];
+  if (restoNucleo.length) fila.push(restoNucleo.shift());
+  if (respostas.length) fila.push(respostas.shift());
+  if (restoNucleo.length) fila.push(restoNucleo.shift());
+  if (respostas.length) fila.push(respostas.shift());
+  fila.push(...respostas, ...restoNucleo);
+  const itensFinais = [...new Set(fila)].slice(0, maxFinais);
 
   let botasId = campeao.botasPadrao;
   let botasMotivo = "Botas padrão para o seu tipo de campeão.";
@@ -857,7 +902,7 @@ export function recomendar(
 // com o texto que a iniciante lê.
 function dicasPara(dados, campeao, oponente, composicao = { problemas: [] }, equipe = null, modo = null, infoRota = null) {
   const dicas = [
-    "Compre na ordem mostrada: os 2 primeiros itens são o coração da build, não pule.",
+    "Compre na ordem mostrada: o 1º item é o coração da build e o item situacional vem cedo, para responder ao problema antes que ele decida a partida.",
     "Item situacional é resposta ao problema da partida: se o problema sumir, volte ao núcleo.",
   ];
   if (campeao.buildOrigem === "arquetipo") {
