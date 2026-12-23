@@ -398,20 +398,51 @@ export function itemDeSuporte(campeao) {
   return dePerto.includes(campeao.arquetipo) ? "escudo-reliquia" : "foice-espectral";
 }
 
+// A rota escolhida manda no arquétipo (relato 2026-12-23: Seraphine no
+// meio contra Galio recebia build de suporte, sem dano). Campeão de
+// suporte em rota de farm vira dano/tanque daquela rota; tanque/lutador
+// no suporte vira suporte-tanque. Quem é dano de longe (mago, atirador,
+// assassino) no suporte mantém o núcleo de dano — é o suporte de poke.
+const ARQUETIPO_POR_ROTA = {
+  // rota de farm (qualquer uma que não seja suporte)
+  farm: {
+    "suporte-encantador": "mago-continuo",
+    "suporte-tanque": "tanque",
+  },
+  suporte: {
+    tanque: "suporte-tanque",
+    "lutador-ad": "suporte-tanque",
+    "lutador-ap": "suporte-tanque",
+  },
+};
+
+/**
+ * Campeão como ele joga na rota escolhida: arquétipo, grupo, núcleo,
+ * botas e rótulo trocados quando a rota pede outro papel. Sem troca
+ * (ou sem dados do arquétipo destino), devolve o campeão original.
+ */
+export function campeaoNaRota(dados, campeao, rotaId) {
+  const destino =
+    rotaId === "suporte"
+      ? ARQUETIPO_POR_ROTA.suporte[campeao.arquetipo]
+      : rotaId && rotaId !== "aram"
+        ? ARQUETIPO_POR_ROTA.farm[campeao.arquetipo]
+        : null;
+  const arquetipo = destino ? dados.arquetipos?.[destino] : null;
+  if (!arquetipo?.buildNucleo) return campeao;
+  return {
+    ...campeao,
+    arquetipo: destino,
+    arquetipoRotulo: arquetipo.rotulo ?? campeao.arquetipoRotulo,
+    grupo: arquetipo.grupo ?? campeao.grupo,
+    buildNucleo: [...arquetipo.buildNucleo],
+    botasPadrao: arquetipo.botasPadrao ?? campeao.botasPadrao,
+    buildOrigem: "arquetipo",
+  };
+}
+
 function nucleoParaRota(dados, campeao, rotaId) {
-  // Suporte com campeão que não é suporte de origem: a build vira a de
-  // suporte do perfil dele (utilidade barata), exceto quem é dano de
-  // longe (mago/atirador/assassino), que mantém o núcleo de dano.
-  if (rotaId !== "suporte") return [...campeao.buildNucleo];
-  if (["suporte-encantador", "suporte-tanque"].includes(campeao.arquetipo)) {
-    return [...campeao.buildNucleo];
-  }
-  const dePerto = ["tanque", "lutador-ad", "lutador-ap"].includes(campeao.arquetipo);
-  const arquetipoSuporte = dePerto ? "suporte-tanque" : null;
-  if (arquetipoSuporte && dados.arquetipos?.[arquetipoSuporte]?.buildNucleo) {
-    return [...dados.arquetipos[arquetipoSuporte].buildNucleo];
-  }
-  return [...campeao.buildNucleo];
+  return [...campeaoNaRota(dados, campeao, rotaId).buildNucleo];
 }
 
 function ajustesDaRota(dados, campeao, rotaId) {
@@ -509,8 +540,8 @@ export function recomendar(
   const modo = MODOS_JOGO.find((m) => m.id === modoId) ?? MODOS_JOGO[0];
   const rotaEscolhida =
     rotaId && ROTAS.includes(rotaId) ? rotaId : null; // definida após o campeão
-  const campeao = dados.campeoes.find((c) => c.id === campeaoId);
-  if (!campeao) throw new Error(`Campeão desconhecido: ${campeaoId}`);
+  const campeaoBase = dados.campeoes.find((c) => c.id === campeaoId);
+  if (!campeaoBase) throw new Error(`Campeão desconhecido: ${campeaoId}`);
   const ehAram = modo.id === "aram";
   // ARAM não tem rota nem adversário de rota: qualquer rota/oponente que
   // venha de link antigo ou de troca de modo é ignorado aqui (a seleção
@@ -518,7 +549,10 @@ export function recomendar(
   const oponente = !ehAram && oponenteId
     ? dados.campeoes.find((c) => c.id === oponenteId) ?? null
     : null;
-  const rota = ehAram ? "aram" : (rotaEscolhida ?? campeao.rotas[0]);
+  const rota = ehAram ? "aram" : (rotaEscolhida ?? campeaoBase.rotas[0]);
+  // Daqui pra baixo vale o campeão como joga nesta rota: núcleo, grupo
+  // dos situacionais, botas, runas e dicas seguem o arquétipo da rota.
+  const campeao = campeaoNaRota(dados, campeaoBase, rota);
   const infoRota = ehAram
     ? {
         id: "aram",
@@ -634,13 +668,24 @@ export function recomendar(
 
   const novos = situacionais.filter((s) => !s.jaNoNucleo).map((s) => s.itemId);
   const maxFinais = rota === "suporte" ? 4 : 5;
-  const itensFinais = [
-    ...nucleo.slice(
-      0,
-      Math.max(NUCLEO_INTOCAVEL, Math.min(nucleo.length, maxFinais) - novos.length),
-    ),
-    ...novos,
-  ].slice(0, maxFinais);
+  // Item do núcleo que também é a resposta situacional (ex.: Cajado do
+  // Vazio contra o tanque Galio) é intocável igual aos 2 primeiros:
+  // situacional novo derruba outro item do núcleo, nunca a resposta.
+  const protegidos = new Set([
+    ...nucleo.slice(0, NUCLEO_INTOCAVEL),
+    ...situacionais.filter((s) => s.jaNoNucleo).map((s) => s.itemId),
+  ]);
+  const vagasNucleo = Math.max(
+    protegidos.size,
+    Math.min(nucleo.length, maxFinais) - novos.length,
+  );
+  const escolhidos = new Set(nucleo.filter((item) => protegidos.has(item)));
+  for (const item of nucleo) {
+    if (escolhidos.size >= vagasNucleo) break;
+    escolhidos.add(item);
+  }
+  const nucleoMantido = nucleo.filter((item) => escolhidos.has(item));
+  const itensFinais = [...nucleoMantido, ...novos].slice(0, maxFinais);
 
   let botasId = campeao.botasPadrao;
   let botasMotivo = "Botas padrão para o seu tipo de campeão.";

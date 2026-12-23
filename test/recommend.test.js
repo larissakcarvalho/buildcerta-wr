@@ -465,3 +465,36 @@ test("ARAM ignora rota e adversário vindos de link/troca de modo", () => {
   assert.equal(normal.rota.id, "selva");
   assert.deepEqual(normal.runasFeiticos.feiticos, ["Golpear (Smite)", "Flash"]);
 });
+
+test("rota manda no arquétipo: Seraphine meio vs Galio é AP de dano, não suporte", () => {
+  // Relato 2026-12-23: Manu de Seraphine no meio contra Galio recebia
+  // build de suporte (Eco Harmônico, Turíbulo) e ficava sem dano.
+  const r = recomendar(dados, { campeaoId: "seraphine", oponenteId: "galio", rotaId: "meio" });
+  const ids = r.ordemCompra.map((p) => p.itemId);
+  assert.equal(r.campeao.arquetipoRotulo, "Mago de dano contínuo");
+  for (const suporte of ["eco-harmonico", "turibulo-ardente", "cajado-aquafluxo", "redencao", "escudo-reliquia", "foice-espectral"]) {
+    assert.ok(!ids.includes(suporte), `meio não pode ter item de suporte: ${suporte}`);
+  }
+  // Dano AP + penetração mágica contra a resistência mágica do Galio:
+  // o Cajado do Vazio é a resposta anti-tanque e não pode cair da build.
+  assert.ok(ids.includes("eco-de-luden"));
+  assert.ok(ids.includes("cajado-do-vazio"), "penetração mágica contra Galio");
+  assert.equal(r.runasFeiticos.feiticos[1], "Barreira");
+
+  // Na rota de suporte ela continua encantadora, com item de missão.
+  const sup = recomendar(dados, { campeaoId: "seraphine", rotaId: "suporte" });
+  assert.ok(sup.ordemCompra.some((p) => p.itemId === "eco-harmonico"));
+  assert.ok(sup.ordemCompra.some((p) => p.etapa === "Item de suporte"));
+
+  // Outros flex suporte/farm seguem a mesma regra.
+  const karma = recomendar(dados, { campeaoId: "karma", rotaId: "meio" });
+  assert.ok(karma.ordemCompra.some((p) => p.itemId === "eco-de-luden"));
+  assert.ok(!karma.ordemCompra.some((p) => p.itemId === "eco-harmonico"));
+  const nautilus = recomendar(dados, { campeaoId: "nautilus", rotaId: "selva" });
+  assert.ok(!nautilus.ordemCompra.some((p) => p.itemId === "medalhao-dos-solari-de-ferro"));
+  // E tanque no suporte vira suporte-tanque; mago no suporte segue dano.
+  const galioSup = recomendar(dados, { campeaoId: "galio", rotaId: "suporte" });
+  assert.ok(galioSup.ordemCompra.some((p) => p.itemId === "medalhao-dos-solari-de-ferro"));
+  const luxSup = recomendar(dados, { campeaoId: "lux", rotaId: "suporte" });
+  assert.ok(luxSup.ordemCompra.some((p) => p.itemId === "eco-de-luden"));
+});
