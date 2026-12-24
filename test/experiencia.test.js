@@ -3,7 +3,7 @@
 // real do patch — apelido que aponta para campeão errado quebra aqui.
 import test from "node:test";
 import assert from "node:assert/strict";
-import dados from "../src/data/patch-7.3h.json" with { type: "json" };
+import dados from "../src/data/patch-7.3i.json" with { type: "json" };
 import {
   APELIDOS, buscarCampeoes, ordenarPorUso, registrarUso,
   GLOSSARIO, definicaoTermo, FRASES_CHAT,

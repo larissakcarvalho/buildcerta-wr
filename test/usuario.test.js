@@ -3,7 +3,7 @@
 // atalhos, histórico e texto falado do próximo item.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import dados from "../src/data/patch-7.3h.json" with { type: "json" };
+import dados from "../src/data/patch-7.3i.json" with { type: "json" };
 import {
   CHAVE_DADOS, CHAVE_PARTIDA_ATUAL, CHAVES_LEGADO, dadosPadrao, sanearDados,
   inicializarDados, salvarDados, alternarCampeaoAtalho, registrarNoHistorico,

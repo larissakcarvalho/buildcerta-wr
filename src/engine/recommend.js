@@ -3,7 +3,7 @@
 // por problema adaptados ao grupo do campeão, inferência a partir dos traços
 // do adversário. Linguagem simples, pensando em quem está começando.
 
-// Modos atuais do Wild Rift (patch 7.3h): Ranqueada com draft e bans,
+// Modos atuais do Wild Rift (patch 7.3i): Ranqueada com draft e bans,
 // Normal (PvP) sem ban para treinar, e AAA ARAM permanente — campeão
 // aleatório com rerolls, uma rota só, augments e ritmo acelerado.
 export const MODOS_JOGO = [
@@ -374,7 +374,7 @@ export function planejarCompra(ordemCompra, ouro) {
 //   itens finais em vez de 5, e a economia é de itens de utilidade.
 // - Rota solo (Barão/Meio): sustentação e defesa pesam mais, porque não
 //   há parceiro de rota para proteger.
-// Fontes (patch 7.3h): WildRift Alpha (item de suporte, missão de 750) e
+// Fontes (conferidas no patch 7.3h): WildRift Alpha (item de suporte, missão de 750) e
 // Wild Rift Meta pt-BR (nomes/preços); Smite nas notas do patch 7.3.
 export const ROTAS = ["barao", "selva", "meio", "dragao", "suporte"];
 
@@ -601,13 +601,14 @@ export function recomendar(
   for (const problema of ordenados) {
     if (situacionais.filter((s) => !s.jaNoNucleo).length >= MAX_SITUACIONAIS) break;
     let regra = dados.situacionais[problema]?.[campeao.grupo];
-    // Patch 7.3h: Espada do Rei Destruído buffada para corpo a corpo —
-    // para lutador físico contra tanque, ela passa na frente do Cutelo Negro.
+    // Desde o patch 7.3h a Espada do Rei Destruído está buffada para
+    // corpo a corpo — para lutador físico contra tanque, ela passa na
+    // frente do Cutelo Negro. (No 7.3i ela não mudou.)
     if (problema === "muito-tank" && campeao.arquetipo === "lutador-ad") {
       regra = {
         item: "espada-do-rei-destruido",
         justificativa:
-          "Contra tanque, dano baseado na vida dele derrete a barra de vida. E neste patch a Espada do Rei Destruído foi buffada para campeões corpo a corpo como você.",
+          "Contra tanque, dano baseado na vida dele derrete a barra de vida. E a Espada do Rei Destruído está buffada para campeões corpo a corpo como você desde o patch 7.3h.",
       };
     }
     if (!regra) continue;

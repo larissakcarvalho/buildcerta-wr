@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const dados = JSON.parse(
-  readFileSync(new URL("../src/data/patch-7.3h.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../src/data/patch-7.3i.json", import.meta.url), "utf8"),
 );
 const icones = JSON.parse(
   readFileSync(new URL("../src/data/icones.json", import.meta.url), "utf8"),

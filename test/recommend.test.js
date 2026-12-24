@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { recomendar, problemasDoAdversario, passosDoModo } from "../src/engine/recommend.js";
 
 const dados = JSON.parse(
-  readFileSync(new URL("../src/data/patch-7.3h.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../src/data/patch-7.3i.json", import.meta.url), "utf8"),
 );
 
 test("cobertura: 144 campeões, 5 rotas, núcleo e botas válidos para todos", () => {
@@ -135,15 +135,28 @@ test("campeão desconhecido lança erro; explicações presentes", () => {
   assert.ok(r.problemas.every((p) => p.explicacao.length > 10));
 });
 
-test("patch 7.3h: buffs/nerfs oficiais refletidos, item nerfado nunca recomendado", () => {
+test("patch 7.3i: buffs/nerfs oficiais refletidos, selo só do patch atual", () => {
+  assert.equal(dados.patch, "7.3i");
   const buffados = dados.campeoes.filter((c) => c.balanceamento?.tipo === "buff").map((c) => c.id);
-  for (const id of ["tryndamere", "fizz", "viego", "lulu", "yunara", "nasus", "rek-sai"]) {
-    assert.ok(buffados.includes(id), id);
-  }
+  assert.deepEqual(buffados.sort(), ["diana", "kayle", "milio", "ziggs"]);
   const nerfados = dados.campeoes.filter((c) => c.balanceamento?.tipo === "nerf").map((c) => c.id);
-  assert.deepEqual(nerfados.sort(), ["hwei", "nocturne", "vladimir"]);
-  assert.equal(dados.itens["espada-do-rei-destruido"].balanceamento.tipo, "buff");
-  assert.equal(dados.itens["cinzas-predestinadas"].balanceamento.tipo, "nerf");
+  assert.deepEqual(nerfados, ["fizz"]);
+  const ajustados = dados.campeoes.filter((c) => c.balanceamento?.tipo === "ajuste").map((c) => c.id);
+  assert.deepEqual(ajustados.sort(), ["alistar", "ezreal", "seraphine"]);
+  // Quem mudou no 7.3h não carrega selo "neste patch" no 7.3i.
+  for (const id of ["tryndamere", "lulu", "hwei", "vladimir", "nocturne", "tristana"]) {
+    assert.equal(dados.campeoes.find((c) => c.id === id).balanceamento, undefined, id);
+  }
+  // Itens nerfados no 7.3i levam selo; Ápice com o preço novo.
+  for (const id of ["apice-da-tempestade", "virtude-radiante", "juramento-do-cavaleiro"]) {
+    assert.equal(dados.itens[id].balanceamento.tipo, "nerf", id);
+  }
+  assert.equal(dados.itens["apice-da-tempestade"].preco, 2900);
+  // Nerf leve não tira item do núcleo: Ápice e Juramento continuam nas builds.
+  const fizz = recomendar(dados, { campeaoId: "fizz" });
+  assert.ok(fizz.ordemCompra.some((p) => p.itemId === "apice-da-tempestade" && p.preco === 2900));
+  const alistar = recomendar(dados, { campeaoId: "alistar", rotaId: "suporte" });
+  assert.ok(alistar.ordemCompra.some((p) => p.itemId === "juramento-do-cavaleiro"));
   for (const c of dados.campeoes) {
     const r = recomendar(dados, {
       campeaoId: c.id,
@@ -157,7 +170,8 @@ test("lutador físico contra tanque prioriza Espada do Rei buffada", () => {
   const r = recomendar(dados, { campeaoId: "darius", problemasMarcados: ["muito-tank"] });
   const passo = r.ordemCompra.find((p) => p.itemId === "espada-do-rei-destruido");
   assert.ok(passo);
-  assert.equal(passo.balanceamento.tipo, "buff");
+  // Buff foi no 7.3h: sem selo "neste patch" no 7.3i, mas a prioridade fica.
+  assert.equal(passo.balanceamento, null);
   assert.match(passo.situacional.justificativa, /buffada/);
 });
 
@@ -168,9 +182,9 @@ test("perigos, sobrevivência, runas/feitiços e ordem de habilidades presentes"
   assert.ok(r.runasFeiticos.runas.length > 0);
   assert.ok(r.runasFeiticos.feiticos.includes("Flash"));
   assert.ok(r.runasFeiticos.ordemHabilidades.length > 10);
-  const lulu = recomendar(dados, { campeaoId: "lulu", oponenteId: "hwei" });
-  assert.ok(lulu.dicas.some((d) => /buffado neste patch/.test(d)));
-  assert.ok(lulu.dicas.some((d) => /nerfado neste patch/.test(d)));
+  const milio = recomendar(dados, { campeaoId: "milio", oponenteId: "fizz" });
+  assert.ok(milio.dicas.some((d) => /buffado neste patch/.test(d)));
+  assert.ok(milio.dicas.some((d) => /nerfado neste patch/.test(d)));
 });
 
 test("composição inteira: cura repetida no time traz anti-cura com fontes", () => {
