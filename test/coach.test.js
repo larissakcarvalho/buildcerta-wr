@@ -22,7 +22,7 @@ import {
 } from "../src/engine/coach.js";
 
 const dados = JSON.parse(
-  readFileSync(new URL("../src/data/patch-7.3h.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../src/data/patch-7.3i.json", import.meta.url), "utf8"),
 );
 
 // Cenário base: Jinx contra tanque, o exemplo do plano.

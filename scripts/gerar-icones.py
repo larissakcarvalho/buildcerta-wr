@@ -90,7 +90,7 @@ def main():
     Data Dragon como reserva, apelidos conferidos à mão e, só para
     exclusivos do WR, o ícone externo verificado. Imprime quem ficou
     sem ícone (fallback na interface) para conferência humana."""
-    dados = json.loads((RAIZ / "src/data/patch-7.3h.json").read_text())
+    dados = json.loads((RAIZ / "src/data/patch-7.3i.json").read_text())
     versao = baixar_json("https://ddragon.leagueoflegends.com/api/versions.json")[0]
     base = f"https://ddragon.leagueoflegends.com/cdn/{versao}"
     campeoes_dd = baixar_json(f"{base}/data/pt_BR/champion.json")["data"]

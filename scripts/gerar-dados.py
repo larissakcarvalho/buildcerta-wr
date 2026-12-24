@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Gera src/data/patch-7.3h.json — todos os campeões/rotas do Wild Rift.
+"""Gera src/data/patch-7.3i.json — todos os campeões/rotas do Wild Rift.
 
 Lista de campeões e rotas: WildRift Alpha (patch 7.3h, 144 campeões),
-conferida em 2026-12-16. Builds núcleo por arquétipo/classe (não por
+conferida em 2026-12-16; balanceamento atualizado para o patch 7.3i
+(notas oficiais Riot, 2026-12-23), sem campeão novo. Builds núcleo por arquétipo/classe (não por
 campeão, salvo a pool ADC da Larissa) — tudo marcado "a validar" no
 cliente do jogo. Rode: python3 scripts/gerar-dados.py
 """
@@ -277,6 +278,8 @@ PROBLEMAS = [
  {"id":"muito-ap","rotulo":"Muito dano mágico","descricao":"Magias inimigas doendo demais.","explicacao":"AP é poder de habilidade (dano mágico). Resistência mágica reduz esse dano."},
  {"id":"muito-cc","rotulo":"Muito controle (CC)","descricao":"Stun, enraizamento e lentidão em cadeia.","explicacao":"CC é controle de grupo: efeitos que te travam. Tenacidade faz você sair deles mais rápido."},
  {"id":"muito-escudo","rotulo":"Muito escudo","descricao":"Escudos protegendo os alvos o tempo todo.","explicacao":"Escudo é vida temporária extra. Itens anti-escudo reduzem essa proteção ao causar dano."},
+ {"id":"muito-ad","rotulo":"Muito dano físico","descricao":"Ataques e dano físico inimigo doendo demais.","explicacao":"AD é dano físico. Armadura reduz esse dano; escudo e reviver compram tempo contra quem apaga você."},
+ {"id":"muito-poke","rotulo":"Muito poke (desgaste de longe)","descricao":"Eles desgastam você de longe antes da luta.","explicacao":"Poke é dano de longe repetido. Sustentação, escudo e defesa deixam você chegar na luta com vida."},
 ]
 
 # problema -> grupo -> (item, justificativa simples)
@@ -329,37 +332,56 @@ SITUACIONAIS = {
   "suporte-encantador": ("tridente-das-oceanides","Seu dano de habilidade reduz os escudos inimigos, ajudando seu time a finalizar."),
   "suporte-tanque": ("presa-da-serpente","Ao causar dano físico, você reduz escudos inimigos para o time finalizar. Se seu dano for mágico, use o Tridente das Oceânides."),
  },
+ "muito-ad": {
+  "fisico": ("danca-da-morte","Contra dano físico pesado, a Dança da Morte transforma parte do dano em sangramento devagar: você não apaga de uma vez e consegue responder."),
+  "fisico-critico": ("arco-escudo-imortal","Contra dano físico pesado, o escudo automático do Arco-escudo compra os segundos para você continuar atirando ou fugir."),
+  "magico": ("ampulheta-de-zhonya","Contra dano físico pesado, a Zhonya te deixa invencível por instantes: o combo inimigo passa e você responde."),
+  "suporte-encantador": ("medalhao-dos-solari-de-ferro","Contra dano físico pesado, o escudo do Medalhão protege você e o time inteiro na hora do foco."),
+  "suporte-tanque": ("coracao-congelado","Contra dano físico pesado, o Coração Congelado dá armadura e reduz a velocidade de ataque de quem está perto."),
+  "tanque": ("pressagio-de-randuin","Contra dano físico e críticos, o Randuin dá armadura e vida para você ficar na frente sem derreter."),
+ },
+ "muito-poke": {
+  "fisico": ("sedenta-por-sangue","Contra poke, roubo de vida devolve nas trocas a vida que você perde de longe."),
+  "fisico-critico": ("sedenta-por-sangue","Contra poke, roubo de vida devolve farmando a vida que você perde de longe, sem precisar voltar à base."),
+  "magico": ("cajado-do-arcanjo","Contra poke, o escudo do Cajado do Arcanjo absorve o desgaste e te mantém na rota."),
+  "suporte-encantador": ("redencao","Contra poke, a Redenção cura o time depois do desgaste e salva a luta seguinte."),
+  "suporte-tanque": ("virtude-radiante","Contra poke, a Virtude Radiante cura você e aliados ao usar a ult, recuperando o desgaste."),
+  "tanque": ("armadura-de-warmog","Contra poke, a Warmog regenera sua vida fora de combate: o desgaste de longe não te tira da luta."),
+ },
 }
 
 BOTAS_POR_PROBLEMA = {
  "muito-cc": ("passos-de-mercurio","Passos de Mercúrio: você sai mais rápido de stun e lentidão."),
  "muito-ap": ("passos-de-mercurio","Passos de Mercúrio: defesa mágica extra contra as magias."),
  "assassino-fed": ("botas-galvanizadas","Botas Galvanizadas de Aço: armadura contra o dano físico do assassino."),
+ "muito-ad": ("botas-galvanizadas","Botas Galvanizadas de Aço: armadura contra o dano físico inimigo."),
+ "muito-poke": ("passos-de-mercurio","Passos de Mercúrio: defesa mágica contra o desgaste de longe."),
 }
 
-# Balanceamento do patch 7.3h (notas oficiais Riot, 2026-12-09):
-# https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-7-3h/
+# Balanceamento do patch 7.3i (notas oficiais Riot, 2026-12-23):
+# https://wildrift.leagueoflegends.com/en-gb/news/game-updates/wild-rift-patch-notes-7-3i/
 # tipo: buff | nerf | ajuste. Resumo em linguagem simples para iniciante.
+# Só entram as mudanças DESTE patch: os selos e dicas do app dizem
+# "neste patch", então o conjunto do 7.3h sai quando o 7.3i entra.
 BALANCEAMENTO_CAMPEOES = {
- "tryndamere": ("buff", "Cura mais rápido e gera mais Fúria na rota."),
- "fizz": ("buff", "Mais armadura, habilidade de avanço mais rápida e ult mais forte."),
- "viego": ("buff", "Dano de ataque base maior (60 → 64)."),
- "lulu": ("buff", "Poke mais forte na rota e escudo disponível mais vezes no fim do jogo."),
- "yunara": ("buff", "Crítico e velocidade de ataque maiores."),
- "nasus": ("buff", "Acumula mais dano no Q a cada abate (5 → 6)."),
- "rek-sai": ("buff", "Melhorias gerais: mobilidade, cura e dano maiores."),
- "hwei": ("nerf", "Menos vida e regeneração de mana: troca pior no começo da rota."),
- "vladimir": ("nerf", "Menos armadura e menos dano baseado na vida máxima."),
- "nocturne": ("nerf", "Menos dano por nível, lentidão menor e ult mais fraca (só o dano base subiu)."),
- "tristana": ("ajuste", "Mais alcance no começo, mas menos dano de ataque por nível."),
+ "kayle": ("buff", "Mais alcance de ataque ao evoluir (nível 5: 525 → 550; nível 13: 575 → 600): bate de mais longe no fim do jogo."),
+ "milio": ("buff", "Escudo escala melhor com poder mágico (30% → 40% de AP): comprar AP protege mais o aliado."),
+ "ziggs": ("buff", "Mais armadura por nível (4 → 5): aguenta um pouco mais contra assassino e lutador."),
+ "diana": ("buff", "Escudo base maior ao evoluir a habilidade (50/70/90/110 → 50/80/110/140): fica mais tempo na luta."),
+ "fizz": ("nerf", "Menos dano em monstros da selva (100% → 85%): limpa a selva mais devagar."),
+ "ezreal": ("ajuste", "Dano redistribuído: 1ª habilidade escala menos com dano de ataque, 2ª habilidade mais forte e com recarga menor (10s → 7s). Combo vale mais que só dano bruto."),
+ "seraphine": ("ajuste", "1ª habilidade com mais dano e recarga menor no começo (mas maior no nível máximo); lentidão dura mais (1s → 1,2s)."),
+ "alistar": ("ajuste", "Mais velocidade de movimento e cura própria maior; cura nos aliados começa menor e termina maior."),
 }
 BALANCEAMENTO_ITENS = {
- "espada-do-rei-destruido": ("buff", "Dano contra vida maior para campeões corpo a corpo (8% → 9%)."),
- "cinzas-predestinadas": ("nerf", "Mais barata, mas com menos poder mágico (40 → 30): não priorize como fonte de AP."),
+ "apice-da-tempestade": ("nerf", "Mais caro neste patch (2.800 → 2.900 de ouro): o pico de dano demora um pouco mais."),
+ "virtude-radiante": ("nerf", "Cura por segundo menor (2,5% → 2% da vida máxima): sustenta menos a luta em equipe."),
+ "juramento-do-cavaleiro": ("nerf", "Absorve menos dano do aliado protegido (12% → 10%): protege um pouco menos o atirador."),
 }
-# Cinzas do Destino (Fated Ashes) é componente, não item final: entra no
-# catálogo só para registrar o nerf — nunca é recomendado como compra final.
-ITENS["cinzas-predestinadas"] = ("Cinzas do Destino", "Componente mágico. Nerfado neste patch: evite priorizar.")
+# Cinzas Predestinadas (Fated Ashes) é componente, não item final: entra no
+# catálogo só como registro — nunca é recomendado como compra final. O nerf
+# dela foi no patch 7.3h, então não leva selo "neste patch" no 7.3i.
+ITENS["cinzas-predestinadas"] = ("Cinzas do Destino", "Componente mágico. Nerfado no patch 7.3h: evite priorizar.")
 
 # Runas/feitiços e ordem de habilidades por arquétipo (a validar no cliente;
 # nomes genéricos das árvores do Wild Rift, sem prometer meta exato).
@@ -369,7 +391,7 @@ RUNAS_FEITICOS = {
  "assassino-ad": (["Dominação (explosão)", "Impacto Súbito", "Coleta de Olhos", "Caçador Voraz"],
               ["Flash", "Incendiar"], "Incendiar garante o abate cedo e corta cura; Flash para entrar e sair."),
  "lutador-ad": (["Precisão ou Determinação", "Conquistador", "Triunfo", "Inabalável"],
-              ["Flash", "Teleporte"], "Teleporte ajuda a voltar para a rota do Barão — mas foi nerfado neste patch (recarga maior), use com calma."),
+              ["Flash", "Teleporte"], "Teleporte ajuda a voltar para a rota do Barão — mas a recarga é maior desde o patch 7.3h, use com calma."),
  "mago-explosao": (["Dominação (explosão)", "Eletrocutar", "Impacto Súbito", "Caçador Supremo"],
               ["Flash", "Incendiar"], "Incendiar fecha o combo; Flash posiciona para a explosão."),
  "mago-continuo": (["Feitiçaria (dano ao longo do tempo)", "Cometa Arcano", "Faixa de Fluxo de Mana", "Transcendência"],
@@ -377,7 +399,7 @@ RUNAS_FEITICOS = {
  "assassino-ap": (["Dominação (explosão)", "Eletrocutar", "Impacto Súbito", "Caçador Voraz"],
               ["Flash", "Incendiar"], "Explosão rápida: Incendiar para finalizar, Flash para escapar."),
  "lutador-ap": (["Determinação + Feitiçaria", "Aperto dos Mortos-Vivos", "Osso Revestido", "Transcendência"],
-              ["Flash", "Teleporte"], "Teleporte para não perder a rota — recarga maior neste patch, guarde para objetivos."),
+              ["Flash", "Teleporte"], "Teleporte para não perder a rota — recarga maior desde o patch 7.3h, guarde para objetivos."),
  "tanque": (["Determinação (resistência)", "Pós-choque", "Osso Revestido", "Inabalável"],
               ["Flash", "Teleporte"], "Flash para iniciar a luta com seu controle; Teleporte para chegar nos objetivos."),
  "suporte-encantador": (["Inspiração + Feitiçaria", "Aery", "Faixa de Fluxo de Mana", "Entrega de Biscoitos"],
@@ -414,16 +436,19 @@ SOBREVIVENCIA = {
  "muito-ap": ("Manto Negatron", "Defesa mágica barata que vira item maior depois."),
  "muito-cc": ("Botas básicas + poção", "Velocidade para desviar do controle e vida para aguentar a rota."),
  "muito-escudo": ("Componente de dano da sua build", "Avance seu item principal: escudo se fura com dano consistente e anti-escudo depois."),
+ "muito-ad": ("Armadura de Pano", "Armadura barata cedo reduz o dano físico da rota."),
+ "muito-poke": ("Poção e escudo de vida", "Sustentação barata para não sair da rota a cada desgaste."),
  "geral": ("Poção + item de vida/defesa barato", "Pare de tentar ganhar a troca: farme de longe, guarde vida e espere o caçador."),
 }
 
 # Preços (ouro) dos itens no Wild Rift, conferidos em fontes de referência
-# (WildRift Alpha / WR-Meta) em 2026-12-16. Só preço confirmado entra;
+# (WildRift Alpha / WR-Meta) em 2026-12-16; Ápice da Tempestade atualizado
+# para 2.900 pelas notas oficiais do patch 7.3i (2026-12-23). Só preço confirmado entra;
 # item sem preço confirmado fica sem o campo e o app mostra "preço a conferir".
 PRECOS = {
  "ampulheta-de-zhonya": 3300,
  "anjo-guardiao": 3200,
- "apice-da-tempestade": 2800,
+ "apice-da-tempestade": 2900,
  "arco-escudo-imortal": 3000,
  "armadura-de-espinhos": 2850,
  "armadura-de-warmog": 2850,
@@ -550,20 +575,19 @@ for linha in C.strip().splitlines():
     })
 
 # Documento final versionado por patch: é este JSON que o app importa
-# (src/data/patch-7.3h.json). Fontes e aviso vão dentro do arquivo
+# (src/data/patch-7.3i.json). Fontes e aviso vão dentro do arquivo
 # para quem abrir os dados saber de onde vieram e o que falta validar.
 dados = {
- "patch": "7.3h", "atualizadoEm": "2026-12-16",
+ "patch": "7.3i", "atualizadoEm": "2026-12-23",
  "aviso": "Builds núcleo por arquétipo/classe (salvo pool ADC específica) — a validar pela Larissa e pela namorada jogando, no cliente do jogo.",
  "mudancasPatch": {
-   "fonte": "https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-7-3h/",
-   "publicadoEm": "2026-12-09",
+   "fonte": "https://wildrift.leagueoflegends.com/en-gb/news/game-updates/wild-rift-patch-notes-7-3i/",
+   "publicadoEm": "2026-12-23",
    "campeoes": {k: {"tipo": v[0], "resumo": v[1]} for k, v in BALANCEAMENTO_CAMPEOES.items()},
    "itens": {k: {"tipo": v[0], "resumo": v[1]} for k, v in BALANCEAMENTO_ITENS.items()},
-   "teleporte": "Nerfado: recarga 150s → 180s (vantagem na rota do Barão pesa mais).",
  },
  "fontes": [
-   "https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-7-3h/",
+   "https://wildrift.leagueoflegends.com/en-gb/news/game-updates/wild-rift-patch-notes-7-3i/",
    "https://www.wildriftalpha.com/champions",
    "https://gamgem.com/wild-rift/champions",
    "https://www.wildriftmeta.com/pt-br/items/",
@@ -603,7 +627,7 @@ dados = {
 # sort_keys + indent fixo: regenerar sem mudança de conteúdo gera o
 # mesmo arquivo byte a byte, então o diff no Git mostra só o que
 # realmente mudou de um patch para o outro.
-destino = Path(__file__).resolve().parent.parent / "src/data/patch-7.3h.json"
+destino = Path(__file__).resolve().parent.parent / "src/data/patch-7.3i.json"
 destino.write_text(json.dumps(dados, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
 from collections import Counter
 print(len(campeoes), "campeões;", Counter(r for c in campeoes for r in c["rotas"]))

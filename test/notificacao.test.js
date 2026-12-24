@@ -3,7 +3,7 @@
 // ações por plataforma (Android x iPhone) e suporte por aparelho.
 import test from "node:test";
 import assert from "node:assert/strict";
-import dados from "../src/data/patch-7.3h.json" with { type: "json" };
+import dados from "../src/data/patch-7.3i.json" with { type: "json" };
 import { recomendar } from "../src/engine/recommend.js";
 import {
   montarNotificacaoBuild, montarEstadoNotificacao, notificacaoDoEstado,
