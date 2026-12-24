@@ -204,7 +204,7 @@ ITENS = {
  "orbe-infinito": ("Orbe do Infinito", "Crítico mágico contra alvo com vida baixa: finaliza."),
  "apice-da-tempestade": ("Ápice da Tempestade", "Explosão de dano mágico cedo, para apagar alvo frágil."),
  "tridente-das-oceanides": ("Tridente das Oceânides", "Reduz escudos inimigos ao causar dano de habilidade."),
- "dente-de-nashor": ("Dente de Na'shor", "Ataques rápidos com dano mágico extra."),
+ "dente-de-nashor": ("Dente de Na'Shor", "Ataques rápidos com dano mágico extra."),
  "egide-de-fogo-solar": ("Égide de Fogo Solar", "Queima inimigos perto de você e dá armadura e vida."),
  "coracao-congelado": ("Coração Congelado", "Armadura e reduz a velocidade de ataque de quem está perto."),
  "pressagio-de-randuin": ("Presságio de Randuin", "Armadura e vida contra críticos e atiradores."),
@@ -229,12 +229,12 @@ ITENS = {
  # com o item — fontes: WildRift Alpha e Wild Rift Meta pt-BR, patch 7.3h).
  "escudo-reliquia": ("Escudo Relíquia", "Item de suporte: gera ouro ao executar minions perto de um aliado e te dá vida. Ao gerar 750 de ouro, evolui para Baluarte da Montanha sozinho."),
  "foice-espectral": ("Foice Espectral", "Item de suporte: gera ouro ao acertar campeões e estruturas perto de um aliado. Ao gerar 750 de ouro, evolui para Foice da Névoa Negra sozinha."),
- "botas-de-agilidade": ("Grevas do Berserker", "Anda e bate mais rápido; ataques recuperam um pouco de vida."),
+ "botas-de-agilidade": ("Grevas do Berserker", "Anda e bate mais rápido: velocidade de ataque para atiradores."),
  "passos-de-mercurio": ("Passos de Mercúrio", "Defesa mágica e sai mais rápido de stun/lentidão."),
- "botas-galvanizadas": ("Botas Galvanizadas", "Armadura contra dano físico e ataques básicos."),
+ "botas-galvanizadas": ("Botas Galvanizadas de Aço", "Armadura contra dano físico e ataques básicos."),
  "botas-ionianas-da-lucidez": ("Botas Ionianas da Lucidez", "Habilidades voltam mais rápido."),
- "botas-do-feiticeiro": ("Botas de Mana", "Penetração mágica e mana: suas magias doem mais e você fica mais tempo na rota."),
- "botas-da-rapidez": ("Botas da Rapidez", "Anda muito mais rápido pelo mapa."),
+ "botas-do-feiticeiro": ("Botas de Mana", "Poder mágico e regeneração de mana: suas magias doem mais e você fica mais tempo na rota."),
+ "botas-da-rapidez": ("Botas da Rapidez", "Bota básica de 400 de ouro: o primeiro passo antes de fechar a bota do seu tipo de campeão."),
 }
 
 # arquétipo -> (rótulo simples, grupo situacional, botas, núcleo 5 itens)
@@ -278,6 +278,8 @@ PROBLEMAS = [
  {"id":"muito-ap","rotulo":"Muito dano mágico","descricao":"Magias inimigas doendo demais.","explicacao":"AP é poder de habilidade (dano mágico). Resistência mágica reduz esse dano."},
  {"id":"muito-cc","rotulo":"Muito controle (CC)","descricao":"Stun, enraizamento e lentidão em cadeia.","explicacao":"CC é controle de grupo: efeitos que te travam. Tenacidade faz você sair deles mais rápido."},
  {"id":"muito-escudo","rotulo":"Muito escudo","descricao":"Escudos protegendo os alvos o tempo todo.","explicacao":"Escudo é vida temporária extra. Itens anti-escudo reduzem essa proteção ao causar dano."},
+ {"id":"muito-ad","rotulo":"Muito dano físico","descricao":"Ataques e dano físico inimigo doendo demais.","explicacao":"AD é dano físico. Armadura reduz esse dano; escudo e reviver compram tempo contra quem apaga você."},
+ {"id":"muito-poke","rotulo":"Muito poke (desgaste de longe)","descricao":"Eles desgastam você de longe antes da luta.","explicacao":"Poke é dano de longe repetido. Sustentação, escudo e defesa deixam você chegar na luta com vida."},
 ]
 
 # problema -> grupo -> (item, justificativa simples)
@@ -330,12 +332,30 @@ SITUACIONAIS = {
   "suporte-encantador": ("tridente-das-oceanides","Seu dano de habilidade reduz os escudos inimigos, ajudando seu time a finalizar."),
   "suporte-tanque": ("presa-da-serpente","Ao causar dano físico, você reduz escudos inimigos para o time finalizar. Se seu dano for mágico, use o Tridente das Oceânides."),
  },
+ "muito-ad": {
+  "fisico": ("danca-da-morte","Contra dano físico pesado, a Dança da Morte transforma parte do dano em sangramento devagar: você não apaga de uma vez e consegue responder."),
+  "fisico-critico": ("arco-escudo-imortal","Contra dano físico pesado, o escudo automático do Arco-escudo compra os segundos para você continuar atirando ou fugir."),
+  "magico": ("ampulheta-de-zhonya","Contra dano físico pesado, a Zhonya te deixa invencível por instantes: o combo inimigo passa e você responde."),
+  "suporte-encantador": ("medalhao-dos-solari-de-ferro","Contra dano físico pesado, o escudo do Medalhão protege você e o time inteiro na hora do foco."),
+  "suporte-tanque": ("coracao-congelado","Contra dano físico pesado, o Coração Congelado dá armadura e reduz a velocidade de ataque de quem está perto."),
+  "tanque": ("pressagio-de-randuin","Contra dano físico e críticos, o Randuin dá armadura e vida para você ficar na frente sem derreter."),
+ },
+ "muito-poke": {
+  "fisico": ("sedenta-por-sangue","Contra poke, roubo de vida devolve nas trocas a vida que você perde de longe."),
+  "fisico-critico": ("sedenta-por-sangue","Contra poke, roubo de vida devolve farmando a vida que você perde de longe, sem precisar voltar à base."),
+  "magico": ("cajado-do-arcanjo","Contra poke, o escudo do Cajado do Arcanjo absorve o desgaste e te mantém na rota."),
+  "suporte-encantador": ("redencao","Contra poke, a Redenção cura o time depois do desgaste e salva a luta seguinte."),
+  "suporte-tanque": ("virtude-radiante","Contra poke, a Virtude Radiante cura você e aliados ao usar a ult, recuperando o desgaste."),
+  "tanque": ("armadura-de-warmog","Contra poke, a Warmog regenera sua vida fora de combate: o desgaste de longe não te tira da luta."),
+ },
 }
 
 BOTAS_POR_PROBLEMA = {
  "muito-cc": ("passos-de-mercurio","Passos de Mercúrio: você sai mais rápido de stun e lentidão."),
  "muito-ap": ("passos-de-mercurio","Passos de Mercúrio: defesa mágica extra contra as magias."),
- "assassino-fed": ("botas-galvanizadas","Botas Galvanizadas: armadura contra o dano físico do assassino."),
+ "assassino-fed": ("botas-galvanizadas","Botas Galvanizadas de Aço: armadura contra o dano físico do assassino."),
+ "muito-ad": ("botas-galvanizadas","Botas Galvanizadas de Aço: armadura contra o dano físico inimigo."),
+ "muito-poke": ("passos-de-mercurio","Passos de Mercúrio: defesa mágica contra o desgaste de longe."),
 }
 
 # Balanceamento do patch 7.3i (notas oficiais Riot, 2026-12-23):
@@ -416,6 +436,8 @@ SOBREVIVENCIA = {
  "muito-ap": ("Manto Negatron", "Defesa mágica barata que vira item maior depois."),
  "muito-cc": ("Botas básicas + poção", "Velocidade para desviar do controle e vida para aguentar a rota."),
  "muito-escudo": ("Componente de dano da sua build", "Avance seu item principal: escudo se fura com dano consistente e anti-escudo depois."),
+ "muito-ad": ("Armadura de Pano", "Armadura barata cedo reduz o dano físico da rota."),
+ "muito-poke": ("Poção e escudo de vida", "Sustentação barata para não sair da rota a cada desgaste."),
  "geral": ("Poção + item de vida/defesa barato", "Pare de tentar ganhar a troca: farme de longe, guarde vida e espere o caçador."),
 }
 
@@ -434,6 +456,7 @@ PRECOS = {
  "botas-de-agilidade": 1200,
  "botas-do-feiticeiro": 1200,
  "botas-galvanizadas": 1200,
+ "botas-da-rapidez": 400,
  "botas-ionianas-da-lucidez": 1000,
  "cajado-aquafluxo": 2400,
  "cajado-do-arcanjo": 3000,

@@ -246,7 +246,11 @@
  "botasPorProblema": {
   "assassino-fed": {
    "item": "botas-galvanizadas",
-   "motivo": "Botas Galvanizadas: armadura contra o dano físico do assassino."
+   "motivo": "Botas Galvanizadas de Aço: armadura contra o dano físico do assassino."
+  },
+  "muito-ad": {
+   "item": "botas-galvanizadas",
+   "motivo": "Botas Galvanizadas de Aço: armadura contra o dano físico inimigo."
   },
   "muito-ap": {
    "item": "passos-de-mercurio",
@@ -255,6 +259,10 @@
   "muito-cc": {
    "item": "passos-de-mercurio",
    "motivo": "Passos de Mercúrio: você sai mais rápido de stun e lentidão."
+  },
+  "muito-poke": {
+   "item": "passos-de-mercurio",
+   "motivo": "Passos de Mercúrio: defesa mágica contra o desgaste de longe."
   }
  },
  "campeoes": [
@@ -3960,22 +3968,23 @@
    "preco": 2500
   },
   "botas-da-rapidez": {
-   "explicacao": "Anda muito mais rápido pelo mapa.",
-   "nome": "Botas da Rapidez"
+   "explicacao": "Bota básica de 400 de ouro: o primeiro passo antes de fechar a bota do seu tipo de campeão.",
+   "nome": "Botas da Rapidez",
+   "preco": 400
   },
   "botas-de-agilidade": {
-   "explicacao": "Anda e bate mais rápido; ataques recuperam um pouco de vida.",
+   "explicacao": "Anda e bate mais rápido: velocidade de ataque para atiradores.",
    "nome": "Grevas do Berserker",
    "preco": 1200
   },
   "botas-do-feiticeiro": {
-   "explicacao": "Penetração mágica e mana: suas magias doem mais e você fica mais tempo na rota.",
+   "explicacao": "Poder mágico e regeneração de mana: suas magias doem mais e você fica mais tempo na rota.",
    "nome": "Botas de Mana",
    "preco": 1200
   },
   "botas-galvanizadas": {
    "explicacao": "Armadura contra dano físico e ataques básicos.",
-   "nome": "Botas Galvanizadas",
+   "nome": "Botas Galvanizadas de Aço",
    "preco": 1200
   },
   "botas-ionianas-da-lucidez": {
@@ -4050,7 +4059,7 @@
   },
   "dente-de-nashor": {
    "explicacao": "Ataques rápidos com dano mágico extra.",
-   "nome": "Dente de Na'shor",
+   "nome": "Dente de Na'Shor",
    "preco": 2900
   },
   "desespero-eterno": {
@@ -4364,6 +4373,18 @@
    "explicacao": "Escudo é vida temporária extra. Itens anti-escudo reduzem essa proteção ao causar dano.",
    "id": "muito-escudo",
    "rotulo": "Muito escudo"
+  },
+  {
+   "descricao": "Ataques e dano físico inimigo doendo demais.",
+   "explicacao": "AD é dano físico. Armadura reduz esse dano; escudo e reviver compram tempo contra quem apaga você.",
+   "id": "muito-ad",
+   "rotulo": "Muito dano físico"
+  },
+  {
+   "descricao": "Eles desgastam você de longe antes da luta.",
+   "explicacao": "Poke é dano de longe repetido. Sustentação, escudo e defesa deixam você chegar na luta com vida.",
+   "id": "muito-poke",
+   "rotulo": "Muito poke (desgaste de longe)"
   }
  ],
  "rotas": [
@@ -4446,6 +4467,32 @@
     "justificativa": "Você fica na frente apanhando: a Armadura de Espinhos corta a cura de quem te ataca e devolve dano."
    }
   },
+  "muito-ad": {
+   "fisico": {
+    "item": "danca-da-morte",
+    "justificativa": "Contra dano físico pesado, a Dança da Morte transforma parte do dano em sangramento devagar: você não apaga de uma vez e consegue responder."
+   },
+   "fisico-critico": {
+    "item": "arco-escudo-imortal",
+    "justificativa": "Contra dano físico pesado, o escudo automático do Arco-escudo compra os segundos para você continuar atirando ou fugir."
+   },
+   "magico": {
+    "item": "ampulheta-de-zhonya",
+    "justificativa": "Contra dano físico pesado, a Zhonya te deixa invencível por instantes: o combo inimigo passa e você responde."
+   },
+   "suporte-encantador": {
+    "item": "medalhao-dos-solari-de-ferro",
+    "justificativa": "Contra dano físico pesado, o escudo do Medalhão protege você e o time inteiro na hora do foco."
+   },
+   "suporte-tanque": {
+    "item": "coracao-congelado",
+    "justificativa": "Contra dano físico pesado, o Coração Congelado dá armadura e reduz a velocidade de ataque de quem está perto."
+   },
+   "tanque": {
+    "item": "pressagio-de-randuin",
+    "justificativa": "Contra dano físico e críticos, o Randuin dá armadura e vida para você ficar na frente sem derreter."
+   }
+  },
   "muito-ap": {
    "fisico": {
     "item": "limite-da-razao",
@@ -4524,6 +4571,32 @@
     "justificativa": "Mesmo tanque, se seu dano é físico a Presa ajuda o time a furar escudos. Se for mágico, troque pelo Tridente das Oceânides."
    }
   },
+  "muito-poke": {
+   "fisico": {
+    "item": "sedenta-por-sangue",
+    "justificativa": "Contra poke, roubo de vida devolve nas trocas a vida que você perde de longe."
+   },
+   "fisico-critico": {
+    "item": "sedenta-por-sangue",
+    "justificativa": "Contra poke, roubo de vida devolve farmando a vida que você perde de longe, sem precisar voltar à base."
+   },
+   "magico": {
+    "item": "cajado-do-arcanjo",
+    "justificativa": "Contra poke, o escudo do Cajado do Arcanjo absorve o desgaste e te mantém na rota."
+   },
+   "suporte-encantador": {
+    "item": "redencao",
+    "justificativa": "Contra poke, a Redenção cura o time depois do desgaste e salva a luta seguinte."
+   },
+   "suporte-tanque": {
+    "item": "virtude-radiante",
+    "justificativa": "Contra poke, a Virtude Radiante cura você e aliados ao usar a ult, recuperando o desgaste."
+   },
+   "tanque": {
+    "item": "armadura-de-warmog",
+    "justificativa": "Contra poke, a Warmog regenera sua vida fora de combate: o desgaste de longe não te tira da luta."
+   }
+  },
   "muito-tank": {
    "fisico": {
     "item": "cutelo-negro",
@@ -4564,6 +4637,10 @@
    "compra": "Execução (componente anti-cura)",
    "motivo": "Componente barato que já corta a cura inimiga; vira Lembrete Mortal ou Serrespada depois."
   },
+  "muito-ad": {
+   "compra": "Armadura de Pano",
+   "motivo": "Armadura barata cedo reduz o dano físico da rota."
+  },
   "muito-ap": {
    "compra": "Manto Negatron",
    "motivo": "Defesa mágica barata que vira item maior depois."
@@ -4575,6 +4652,10 @@
   "muito-escudo": {
    "compra": "Componente de dano da sua build",
    "motivo": "Avance seu item principal: escudo se fura com dano consistente e anti-escudo depois."
+  },
+  "muito-poke": {
+   "compra": "Poção e escudo de vida",
+   "motivo": "Sustentação barata para não sair da rota a cada desgaste."
   },
   "muito-tank": {
    "compra": "Componente de penetração da sua build",
