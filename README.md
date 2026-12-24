@@ -214,10 +214,13 @@ Fonte: https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-pa
 - [x] Nomes em pt-BR de todos os itens e botas auditados contra catálogos pt-BR e notas oficiais (2026-12-23); conferir no cliente se algum nome divergir
 - [ ] Núcleos por arquétipo fazem sentido para os campeões que ela jogar
       (principalmente os primeiros campeões dela — anotar e virar núcleo específico)
-- [ ] Situacionais: a troca faz sentido na partida real? A explicação ficou clara
-      para quem está começando?
-- [ ] Traços inferidos do adversário (cura/escudo/CC/tanque/explosão) conferem
-- [ ] Ordem de compra (botas logo após o 1º item) e botas por situação
+- [x] Situacionais: a troca faz sentido na partida real (validado em partida
+      em 2026-12-24; resposta urgente entra como 2º item, até 4 trocas)
+- [x] Traços inferidos do adversário (cura/escudo/CC/tanque/explosão) conferem
+      (detecção ampliada em 2026-12-23: 1 assassino ou 2 com CC já mudam a build)
+- [x] Rota escolhida decide o arquétipo (Seraphine/Karma no meio = AP de dano,
+      não suporte; corrigido e validado em partida em 2026-12-23/24)
+- [x] Ordem de compra (botas logo após o 1º item) e botas por situação
 - [ ] Na virada para o patch 8.0: revisar itens/campeões no script e regerar
 
 ## Como rodar
