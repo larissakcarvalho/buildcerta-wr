@@ -2,7 +2,7 @@
 // última rota vista e da tela "rotas" no estado salvo.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import dados from "../src/data/patch-7.3h.json" with { type: "json" };
+import dados from "../src/data/patch-7.3i.json" with { type: "json" };
 import { TUTORIAIS_ROTAS, IDS_ROTAS_TUTORIAL, tutorialDaRota } from "../src/engine/rotas.js";
 import { sanearEstado } from "../src/engine/partida.js";
 import { sanearDados, dadosPadrao } from "../src/engine/usuario.js";

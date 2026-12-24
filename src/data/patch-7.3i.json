@@ -85,7 +85,7 @@
     "Flash",
     "Teleporte"
    ],
-   "feiticosMotivo": "Teleporte ajuda a voltar para a rota do Barão — mas foi nerfado neste patch (recarga maior), use com calma.",
+   "feiticosMotivo": "Teleporte ajuda a voltar para a rota do Barão — mas a recarga é maior desde o patch 7.3h, use com calma.",
    "grupo": "fisico",
    "ordemHabilidades": "Maximize a habilidade de troca/dano principal; ult sempre que der.",
    "rotulo": "Lutador físico (dano + resistência)",
@@ -109,7 +109,7 @@
     "Flash",
     "Teleporte"
    ],
-   "feiticosMotivo": "Teleporte para não perder a rota — recarga maior neste patch, guarde para objetivos.",
+   "feiticosMotivo": "Teleporte para não perder a rota — recarga maior desde o patch 7.3h, guarde para objetivos.",
    "grupo": "magico",
    "ordemHabilidades": "Maximize a habilidade de dano/sustentação principal; ult sempre que der.",
    "rotulo": "Lutador mágico (dano + resistência)",
@@ -241,7 +241,7 @@
    ]
   }
  },
- "atualizadoEm": "2026-12-16",
+ "atualizadoEm": "2026-12-23",
  "aviso": "Builds núcleo por arquétipo/classe (salvo pool ADC específica) — a validar pela Larissa e pela namorada jogando, no cliente do jogo.",
  "botasPorProblema": {
   "assassino-fed": {
@@ -366,6 +366,10 @@
   {
    "arquetipo": "suporte-tanque",
    "arquetipoRotulo": "Suporte tanque (protege e inicia)",
+   "balanceamento": {
+    "resumo": "Mais velocidade de movimento e cura própria maior; cura nos aliados começa menor e termina maior.",
+    "tipo": "ajuste"
+   },
    "botasPadrao": "botas-galvanizadas",
    "buildNucleo": [
     "medalhao-dos-solari-de-ferro",
@@ -765,6 +769,10 @@
   {
    "arquetipo": "lutador-ap",
    "arquetipoRotulo": "Lutador mágico (dano + resistência)",
+   "balanceamento": {
+    "resumo": "Escudo base maior ao evoluir a habilidade (50/70/90/110 → 50/80/110/140): fica mais tempo na luta.",
+    "tipo": "buff"
+   },
    "botasPadrao": "botas-ionianas-da-lucidez",
    "buildNucleo": [
     "tormento-de-liandry",
@@ -888,6 +896,10 @@
   {
    "arquetipo": "atirador",
    "arquetipoRotulo": "Atirador (dano de longe)",
+   "balanceamento": {
+    "resumo": "Dano redistribuído: 1ª habilidade escala menos com dano de ataque, 2ª habilidade mais forte e com recarga menor (10s → 7s). Combo vale mais que só dano bruto.",
+    "tipo": "ajuste"
+   },
    "botasPadrao": "botas-de-agilidade",
    "buildNucleo": [
     "colhedor-de-essencia",
@@ -961,8 +973,8 @@
    "arquetipo": "assassino-ap",
    "arquetipoRotulo": "Assassino mágico",
    "balanceamento": {
-    "resumo": "Mais armadura, habilidade de avanço mais rápida e ult mais forte.",
-    "tipo": "buff"
+    "resumo": "Menos dano em monstros da selva (100% → 85%): limpa a selva mais devagar.",
+    "tipo": "nerf"
    },
    "botasPadrao": "botas-do-feiticeiro",
    "buildNucleo": [
@@ -1187,10 +1199,6 @@
   {
    "arquetipo": "mago-continuo",
    "arquetipoRotulo": "Mago de dano contínuo",
-   "balanceamento": {
-    "resumo": "Menos vida e regeneração de mana: troca pior no começo da rota.",
-    "tipo": "nerf"
-   },
    "botasPadrao": "botas-do-feiticeiro",
    "buildNucleo": [
     "eco-de-luden",
@@ -1537,6 +1545,10 @@
   {
    "arquetipo": "atirador",
    "arquetipoRotulo": "Atirador (dano de longe)",
+   "balanceamento": {
+    "resumo": "Mais alcance de ataque ao evoluir (nível 5: 525 → 550; nível 13: 575 → 600): bate de mais longe no fim do jogo.",
+    "tipo": "buff"
+   },
    "botasPadrao": "botas-de-agilidade",
    "buildNucleo": [
     "colhedor-de-essencia",
@@ -1805,10 +1817,6 @@
   {
    "arquetipo": "suporte-encantador",
    "arquetipoRotulo": "Suporte encantador (cura e escudo)",
-   "balanceamento": {
-    "resumo": "Poke mais forte na rota e escudo disponível mais vezes no fim do jogo.",
-    "tipo": "buff"
-   },
    "botasPadrao": "botas-ionianas-da-lucidez",
    "buildNucleo": [
     "eco-harmonico",
@@ -1960,6 +1968,10 @@
   {
    "arquetipo": "suporte-encantador",
    "arquetipoRotulo": "Suporte encantador (cura e escudo)",
+   "balanceamento": {
+    "resumo": "Escudo escala melhor com poder mágico (30% → 40% de AP): comprar AP protege mais o aliado.",
+    "tipo": "buff"
+   },
    "botasPadrao": "botas-ionianas-da-lucidez",
    "buildNucleo": [
     "eco-harmonico",
@@ -2082,10 +2094,6 @@
   {
    "arquetipo": "lutador-ad",
    "arquetipoRotulo": "Lutador físico (dano + resistência)",
-   "balanceamento": {
-    "resumo": "Acumula mais dano no Q a cada abate (5 → 6).",
-    "tipo": "buff"
-   },
    "botasPadrao": "botas-galvanizadas",
    "buildNucleo": [
     "cutelo-negro",
@@ -2190,10 +2198,6 @@
   {
    "arquetipo": "assassino-ad",
    "arquetipoRotulo": "Assassino físico (apaga alvo frágil)",
-   "balanceamento": {
-    "resumo": "Menos dano por nível, lentidão menor e ult mais fraca (só o dano base subiu).",
-    "tipo": "nerf"
-   },
    "botasPadrao": "botas-ionianas-da-lucidez",
    "buildNucleo": [
     "lamina-fantasma-de-youmuu",
@@ -2472,10 +2476,6 @@
   {
    "arquetipo": "lutador-ad",
    "arquetipoRotulo": "Lutador físico (dano + resistência)",
-   "balanceamento": {
-    "resumo": "Melhorias gerais: mobilidade, cura e dano maiores.",
-    "tipo": "buff"
-   },
    "botasPadrao": "botas-galvanizadas",
    "buildNucleo": [
     "cutelo-negro",
@@ -2701,6 +2701,10 @@
   {
    "arquetipo": "suporte-encantador",
    "arquetipoRotulo": "Suporte encantador (cura e escudo)",
+   "balanceamento": {
+    "resumo": "1ª habilidade com mais dano e recarga menor no começo (mas maior no nível máximo); lentidão dura mais (1s → 1,2s).",
+    "tipo": "ajuste"
+   },
    "botasPadrao": "botas-ionianas-da-lucidez",
    "buildNucleo": [
     "eco-harmonico",
@@ -3153,10 +3157,6 @@
   {
    "arquetipo": "atirador",
    "arquetipoRotulo": "Atirador (dano de longe)",
-   "balanceamento": {
-    "resumo": "Mais alcance no começo, mas menos dano de ataque por nível.",
-    "tipo": "ajuste"
-   },
    "botasPadrao": "botas-de-agilidade",
    "buildNucleo": [
     "colhedor-de-essencia",
@@ -3181,10 +3181,6 @@
   {
    "arquetipo": "lutador-ad",
    "arquetipoRotulo": "Lutador físico (dano + resistência)",
-   "balanceamento": {
-    "resumo": "Cura mais rápido e gera mais Fúria na rota.",
-    "tipo": "buff"
-   },
    "botasPadrao": "botas-galvanizadas",
    "buildNucleo": [
     "cutelo-negro",
@@ -3431,10 +3427,6 @@
   {
    "arquetipo": "lutador-ad",
    "arquetipoRotulo": "Lutador físico (dano + resistência)",
-   "balanceamento": {
-    "resumo": "Dano de ataque base maior (60 → 64).",
-    "tipo": "buff"
-   },
    "botasPadrao": "botas-galvanizadas",
    "buildNucleo": [
     "cutelo-negro",
@@ -3485,10 +3477,6 @@
   {
    "arquetipo": "mago-continuo",
    "arquetipoRotulo": "Mago de dano contínuo",
-   "balanceamento": {
-    "resumo": "Menos armadura e menos dano baseado na vida máxima.",
-    "tipo": "nerf"
-   },
    "botasPadrao": "botas-do-feiticeiro",
    "buildNucleo": [
     "eco-de-luden",
@@ -3687,10 +3675,6 @@
   {
    "arquetipo": "atirador",
    "arquetipoRotulo": "Atirador (dano de longe)",
-   "balanceamento": {
-    "resumo": "Crítico e velocidade de ataque maiores.",
-    "tipo": "buff"
-   },
    "botasPadrao": "botas-de-agilidade",
    "buildNucleo": [
     "colhedor-de-essencia",
@@ -3783,6 +3767,10 @@
   {
    "arquetipo": "mago-explosao",
    "arquetipoRotulo": "Mago de explosão (dano rápido)",
+   "balanceamento": {
+    "resumo": "Mais armadura por nível (4 → 5): aguenta um pouco mais contra assassino e lutador.",
+    "tipo": "buff"
+   },
    "botasPadrao": "botas-do-feiticeiro",
    "buildNucleo": [
     "eco-de-luden",
@@ -3880,7 +3868,7 @@
   }
  ],
  "fontes": [
-  "https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-7-3h/",
+  "https://wildrift.leagueoflegends.com/en-gb/news/game-updates/wild-rift-patch-notes-7-3i/",
   "https://www.wildriftalpha.com/champions",
   "https://gamgem.com/wild-rift/champions",
   "https://www.wildriftmeta.com/pt-br/items/",
@@ -3951,9 +3939,13 @@
    "preco": 3200
   },
   "apice-da-tempestade": {
+   "balanceamento": {
+    "resumo": "Mais caro neste patch (2.800 → 2.900 de ouro): o pico de dano demora um pouco mais.",
+    "tipo": "nerf"
+   },
    "explicacao": "Explosão de dano mágico cedo, para apagar alvo frágil.",
    "nome": "Ápice da Tempestade",
-   "preco": 2800
+   "preco": 2900
   },
   "arco-escudo-imortal": {
    "explicacao": "Quando sua vida cai, ganha um escudo que pode te salvar.",
@@ -4026,11 +4018,7 @@
    "preco": 3400
   },
   "cinzas-predestinadas": {
-   "balanceamento": {
-    "resumo": "Mais barata, mas com menos poder mágico (40 → 30): não priorize como fonte de AP.",
-    "tipo": "nerf"
-   },
-   "explicacao": "Componente mágico. Nerfado neste patch: evite priorizar.",
+   "explicacao": "Componente mágico. Nerfado no patch 7.3h: evite priorizar.",
    "nome": "Cinzas do Destino",
    "preco": 800
   },
@@ -4110,10 +4098,6 @@
    "preco": 500
   },
   "espada-do-rei-destruido": {
-   "balanceamento": {
-    "resumo": "Dano contra vida maior para campeões corpo a corpo (8% → 9%).",
-    "tipo": "buff"
-   },
    "explicacao": "Dano baseado na vida do alvo: derrete quem tem muita vida.",
    "nome": "Espada do Rei Destruído",
    "preco": 3100
@@ -4139,6 +4123,10 @@
    "preco": 3000
   },
   "juramento-do-cavaleiro": {
+   "balanceamento": {
+    "resumo": "Absorve menos dano do aliado protegido (12% → 10%): protege um pouco menos o atirador.",
+    "tipo": "nerf"
+   },
    "explicacao": "Você absorve parte do dano do aliado protegido.",
    "nome": "Juramento do Cavaleiro",
    "preco": 2450
@@ -4279,6 +4267,10 @@
    "preco": 3000
   },
   "virtude-radiante": {
+   "balanceamento": {
+    "resumo": "Cura por segundo menor (2,5% → 2% da vida máxima): sustenta menos a luta em equipe.",
+    "tipo": "nerf"
+   },
    "explicacao": "Cura você e aliados ao usar a ult.",
    "nome": "Virtude Radiante",
    "preco": 2650
@@ -4286,66 +4278,57 @@
  },
  "mudancasPatch": {
   "campeoes": {
-   "fizz": {
-    "resumo": "Mais armadura, habilidade de avanço mais rápida e ult mais forte.",
-    "tipo": "buff"
-   },
-   "hwei": {
-    "resumo": "Menos vida e regeneração de mana: troca pior no começo da rota.",
-    "tipo": "nerf"
-   },
-   "lulu": {
-    "resumo": "Poke mais forte na rota e escudo disponível mais vezes no fim do jogo.",
-    "tipo": "buff"
-   },
-   "nasus": {
-    "resumo": "Acumula mais dano no Q a cada abate (5 → 6).",
-    "tipo": "buff"
-   },
-   "nocturne": {
-    "resumo": "Menos dano por nível, lentidão menor e ult mais fraca (só o dano base subiu).",
-    "tipo": "nerf"
-   },
-   "rek-sai": {
-    "resumo": "Melhorias gerais: mobilidade, cura e dano maiores.",
-    "tipo": "buff"
-   },
-   "tristana": {
-    "resumo": "Mais alcance no começo, mas menos dano de ataque por nível.",
+   "alistar": {
+    "resumo": "Mais velocidade de movimento e cura própria maior; cura nos aliados começa menor e termina maior.",
     "tipo": "ajuste"
    },
-   "tryndamere": {
-    "resumo": "Cura mais rápido e gera mais Fúria na rota.",
+   "diana": {
+    "resumo": "Escudo base maior ao evoluir a habilidade (50/70/90/110 → 50/80/110/140): fica mais tempo na luta.",
     "tipo": "buff"
    },
-   "viego": {
-    "resumo": "Dano de ataque base maior (60 → 64).",
-    "tipo": "buff"
+   "ezreal": {
+    "resumo": "Dano redistribuído: 1ª habilidade escala menos com dano de ataque, 2ª habilidade mais forte e com recarga menor (10s → 7s). Combo vale mais que só dano bruto.",
+    "tipo": "ajuste"
    },
-   "vladimir": {
-    "resumo": "Menos armadura e menos dano baseado na vida máxima.",
+   "fizz": {
+    "resumo": "Menos dano em monstros da selva (100% → 85%): limpa a selva mais devagar.",
     "tipo": "nerf"
    },
-   "yunara": {
-    "resumo": "Crítico e velocidade de ataque maiores.",
+   "kayle": {
+    "resumo": "Mais alcance de ataque ao evoluir (nível 5: 525 → 550; nível 13: 575 → 600): bate de mais longe no fim do jogo.",
+    "tipo": "buff"
+   },
+   "milio": {
+    "resumo": "Escudo escala melhor com poder mágico (30% → 40% de AP): comprar AP protege mais o aliado.",
+    "tipo": "buff"
+   },
+   "seraphine": {
+    "resumo": "1ª habilidade com mais dano e recarga menor no começo (mas maior no nível máximo); lentidão dura mais (1s → 1,2s).",
+    "tipo": "ajuste"
+   },
+   "ziggs": {
+    "resumo": "Mais armadura por nível (4 → 5): aguenta um pouco mais contra assassino e lutador.",
     "tipo": "buff"
    }
   },
-  "fonte": "https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-7-3h/",
+  "fonte": "https://wildrift.leagueoflegends.com/en-gb/news/game-updates/wild-rift-patch-notes-7-3i/",
   "itens": {
-   "cinzas-predestinadas": {
-    "resumo": "Mais barata, mas com menos poder mágico (40 → 30): não priorize como fonte de AP.",
+   "apice-da-tempestade": {
+    "resumo": "Mais caro neste patch (2.800 → 2.900 de ouro): o pico de dano demora um pouco mais.",
     "tipo": "nerf"
    },
-   "espada-do-rei-destruido": {
-    "resumo": "Dano contra vida maior para campeões corpo a corpo (8% → 9%).",
-    "tipo": "buff"
+   "juramento-do-cavaleiro": {
+    "resumo": "Absorve menos dano do aliado protegido (12% → 10%): protege um pouco menos o atirador.",
+    "tipo": "nerf"
+   },
+   "virtude-radiante": {
+    "resumo": "Cura por segundo menor (2,5% → 2% da vida máxima): sustenta menos a luta em equipe.",
+    "tipo": "nerf"
    }
   },
-  "publicadoEm": "2026-12-09",
-  "teleporte": "Nerfado: recarga 150s → 180s (vantagem na rota do Barão pesa mais)."
+  "publicadoEm": "2026-12-23"
  },
- "patch": "7.3h",
+ "patch": "7.3i",
  "perigos": {
   "cc": "Ele te trava (stun/enraizamento): fique atrás dos minions e não gaste o Flash à toa.",
   "cura": "Ele se cura nas trocas: sem anti-cura, você perde a guerra de desgaste.",

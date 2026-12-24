@@ -3,7 +3,7 @@
 // prioridade do link compartilhado sobre o estado salvo.
 import test from "node:test";
 import assert from "node:assert/strict";
-import dados from "../src/data/patch-7.3h.json" with { type: "json" };
+import dados from "../src/data/patch-7.3i.json" with { type: "json" };
 import { MODOS_JOGO } from "../src/engine/recommend.js";
 import {
   CHAVE_PARTIDA, temLinkCompartilhado, sanearEstado,

@@ -16,7 +16,7 @@
 // só estado de tela, efeitos (salvar, notificar, compartilhar) e JSX.
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import dados from "./data/patch-7.3h.json";
+import dados from "./data/patch-7.3i.json";
 import icones from "./data/icones.json";
 import { recomendar, planejarCompra, MODOS_JOGO, passosDoModo } from "./engine/recommend.js";
 import {

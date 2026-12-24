@@ -13,7 +13,7 @@
 // Nada da pergunta é guardado nem registrado em log: processou,
 // respondeu, descartou. Analytics continua só contagem agregada.
 
-import dados from "../src/data/patch-7.3h.json" with { type: "json" };
+import dados from "../src/data/patch-7.3i.json" with { type: "json" };
 import { recomendar } from "../src/engine/recommend.js";
 import {
   chamarGemini,

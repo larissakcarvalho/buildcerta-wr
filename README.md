@@ -20,7 +20,7 @@ rota nem de adversário de rota, porque é rota única e luta em equipe desde o
 início:
 
 1. **Seu campeão** — busca por nome + filtro por rota (Barão, Selva, Meio,
-   Dragão/ADC, Suporte). São **144 campeões** do patch 7.3h.
+   Dragão/ADC, Suporte). São **144 campeões** (lista do patch 7.3h, balanceamento do 7.3i).
 2. **Sua rota** — Barão, Selva, Meio, Dragão/ADC ou Suporte, com as rotas
    comuns do campeão destacadas (rota fora do comum também pode). A rota muda
    a build de verdade: **selva** exige Golpear (Smite) — no Wild Rift não há
@@ -163,7 +163,7 @@ pede confirmação manual — limitação honesta: nomes estilizados podem falha
 
 ## Dados
 
-- `src/data/patch-7.3h.json` — dados versionados por patch, gerados por
+- `src/data/patch-7.3i.json` — dados versionados por patch, gerados por
   `scripts/gerar-dados.py` (edite o script e rode de novo).
 - Cada campeão: rotas, arquétipo/classe, tipo de dano e traços (cura, escudo,
   CC, tanque, explosão, poke) para inferência do adversário.
@@ -177,16 +177,25 @@ pede confirmação manual — limitação honesta: nomes estilizados podem falha
   classe (Arco-escudo, Dança da Morte, Zhonya, Randuin, Medalhão…), botas por
   situação (Mercúrio contra CC/AP, Galvanizadas contra assassino).
 
-### Balanceamento do patch 7.3h (notas oficiais Riot, 2026-12-09)
+### Balanceamento do patch 7.3i (notas oficiais Riot, 2026-12-23)
 
-Fonte: https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-7-3h/
+Fonte: https://wildrift.leagueoflegends.com/en-gb/news/game-updates/wild-rift-patch-notes-7-3i/
 
-- **Buffados:** Tryndamere, Fizz, Viego, Lulu, Yunara, Nasus, Rek'Sai.
-- **Nerfados:** Hwei, Vladimir, Nocturne. **Ajustada:** Tristana (mais alcance,
-  menos dano por nível). **Teleporte** nerfado (recarga 150s → 180s).
-- **Itens:** Espada do Rei Destruído buffada para corpo a corpo (8% → 9%) —
-  o motor a prioriza para lutador físico contra tanque; Cinzas do Destino
-  (Fated Ashes) nerfada (AP 40 → 30) — nunca recomendada.
+- **Buffados:** Kayle (alcance), Milio (escudo), Ziggs (armadura por nível),
+  Diana (escudo base). **Nerfado:** Fizz (dano em monstros 100% → 85%).
+  **Ajustados:** Ezreal (dano da 1ª para a 2ª habilidade, recarga menor),
+  Seraphine (dano/recarga da 1ª habilidade, lentidão mais longa), Alistar
+  (velocidade e cura).
+- **Itens nerfados:** Ápice da Tempestade mais caro (2.800 → 2.900 de ouro —
+  preço atualizado no app; continua no núcleo de assassino/mago de explosão),
+  Virtude Radiante (cura 2,5% → 2% da vida máxima) e Juramento do Cavaleiro
+  (dano redirecionado 12% → 10% — continua no núcleo do suporte tanque).
+  Nerfs leves: nenhum dos três saiu das builds, só ganharam o selo de nerfado.
+- Os selos e dicas falam "neste patch", então só as mudanças do patch atual
+  ficam marcadas: o conjunto do 7.3h (Tryndamere, Lulu, Teleporte etc.) saiu
+  dos selos, mas efeitos que continuam valendo seguem nas explicações
+  (Espada do Rei buffada para corpo a corpo, recarga maior do Teleporte,
+  Cinzas do Destino nerfada no 7.3h e nunca recomendada).
 - O app sinaliza com selos "↑ buffado / ↓ nerfado neste patch" nos campeões e
   itens, e as dicas avisam quando você ou o adversário foi buffado/nerfado.
 
@@ -200,7 +209,8 @@ Fonte: https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-pa
   permanente aleatório com augments): https://gamgem.com/wild-rift/modes ·
   notas oficiais do AAA ARAM permanente:
   https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-7-1/
-- Preços (ouro) dos itens, patch 7.3h: páginas de itens da WildRift Alpha
+- Preços (ouro) dos itens, conferidos no patch 7.3h (Ápice da Tempestade
+  atualizado para 2.900 no 7.3i): páginas de itens da WildRift Alpha
   (https://www.wildriftalpha.com/items), cruzadas com o catálogo pt-BR do
   WR-Meta. Nomes pt-BR auditados em 2026-12-23 contra o catálogo pt-BR do
   WR-Meta/Wild Rift Core e as notas oficiais da Riot em pt-BR: Botas de Mana
@@ -241,7 +251,7 @@ python3 scripts/gerar-icones-app.py  # regera o ícone do app (favicon/PWA)
 ```
 src/
   App.jsx                  interface mobile-first, visual hextech, acessível
-  data/patch-7.3h.json     144 campeões, itens, situacionais (gerado)
+  data/patch-7.3i.json     144 campeões, itens, situacionais (gerado)
   data/icones.json         mapa de ícones oficiais Riot + fallback (gerado)
   engine/recommend.js      motor de recomendação puro e testável
   engine/experiencia.js    apelidos, glossário, frases, progresso
