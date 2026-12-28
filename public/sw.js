@@ -5,7 +5,7 @@
 // A versão do cache do shell (CACHE) sobe a cada release que muda a
 // interface; o cache de estado da notificação nunca é apagado aqui.
 // Service worker simples: cache do app shell para abrir offline entre partidas.
-const CACHE = "buildcerta-wr-v19";
+const CACHE = "buildcerta-wr-v20";
 // Estado da build que está na notificação (ordem de compra + comprados),
 // compartilhado com o app pela Cache API — service worker não acessa
 // localStorage. Este cache NÃO é apagado na troca de versão do app shell:
@@ -41,9 +41,27 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+// Teto de itens do cache do shell: sem faxina, cada ícone visto fica
+// guardado para sempre e o cache cresce sem limite no aparelho.
+const MAX_ITENS_CACHE = 300;
+
+async function guardarNoCache(request, resposta) {
+  const cache = await caches.open(CACHE);
+  await cache.put(request, resposta);
+  const chaves = await cache.keys();
+  // Apaga os mais antigos (ordem de inserção) até caber no teto.
+  for (const chave of chaves.slice(0, Math.max(0, chaves.length - MAX_ITENS_CACHE))) {
+    await cache.delete(chave);
+  }
+}
+
 // Rede primeiro, cache como reserva: online sempre mostra a versão
 // atual (build/dados novos sem esperar expiração); offline, serve o
 // que já foi visto — inclusive ícones hotlinkados já carregados.
+// Resposta de erro da própria origem nunca entra no cache (um 404/500
+// guardado seria servido offline depois); ícone hotlinkado vem como
+// resposta opaca (status invisível para o SW) e continua guardado,
+// que é o que mantém o app bonito offline.
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   // O estado compartilhado não é uma página: nunca buscar na rede nem
@@ -52,8 +70,9 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     fetch(event.request)
       .then((resposta) => {
-        const copia = resposta.clone();
-        caches.open(CACHE).then((cache) => cache.put(event.request, copia));
+        if (resposta.ok || resposta.type === "opaque") {
+          guardarNoCache(event.request, resposta.clone()).catch(() => {});
+        }
         return resposta;
       })
       .catch(() => caches.match(event.request)),

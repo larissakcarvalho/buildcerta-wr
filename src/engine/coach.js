@@ -279,6 +279,9 @@ export function validarRespostaIA(dados, resultado, texto, { eloId = "iniciante"
 // Em serverless cada instância tem sua memória, então é melhor
 // esforço contra abuso e gasto — a cota do provedor é o teto final,
 // e estourar qualquer limite só aciona o fallback, nunca erro feio.
+// Um teto global de verdade (entre instâncias) pediria um serviço
+// externo de contagem (KV/Upstash/Firewall) — decisão de conta/custo
+// registrada na auditoria de 28/12/2026, fora desta camada.
 export function criarLimitador({
   porHora = 10,
   porDia = 30,
@@ -311,6 +314,14 @@ export function criarLimitador({
       }
       recentes.push(instante);
       porIp.set(chave, recentes);
+      // Teto de IPs guardados: sem isso, IPs variados em loop fariam
+      // o Map crescer sem limite dentro da instância.
+      if (porIp.size > 5000) {
+        for (const antiga of porIp.keys()) {
+          if (porIp.size <= 5000) break;
+          if (antiga !== chave) porIp.delete(antiga);
+        }
+      }
       totalGlobal += 1;
       return true;
     },

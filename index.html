@@ -22,6 +22,7 @@
     <meta name="twitter:description" content="Assistente de builds para Wild Rift feito por Larissa Carvalho, pensado para iniciantes." />
     <!-- Mesma imagem do og:image, para o cartão do X/Twitter não sair sem arte. -->
     <meta name="twitter:image" content="https://buildcerta-wr.vercel.app/icon-512.png" />
+    <meta name="twitter:image:alt" content="Ícone do BuildCerta WR" />
     <!-- Endereço oficial da página, para buscador não duplicar o índice
          entre variações do link. -->
     <link rel="canonical" href="https://buildcerta-wr.vercel.app/" />
@@ -34,11 +35,30 @@
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta property="og:image" content="https://buildcerta-wr.vercel.app/icon-512.png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="Ícone do BuildCerta WR" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>BuildCerta WR — build certa para cada partida</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Texto mínimo para buscador sem JS e para quem está sem
+         JavaScript: o React substitui este conteúdo ao montar. -->
+    <div id="root">
+      <h1>BuildCerta WR — build certa para cada partida</h1>
+      <p>
+        Assistente de builds para Wild Rift: escolha seu campeão, o
+        oponente da rota e os problemas da comp, e receba a build
+        adaptada com justificativas simples, pensado para iniciantes.
+      </p>
+    </div>
+    <noscript>
+      <p>
+        O BuildCerta WR precisa de JavaScript para montar sua build.
+        Ative o JavaScript no navegador e recarregue a página.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
