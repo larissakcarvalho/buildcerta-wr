@@ -339,7 +339,9 @@ function Icone({ src, nome, tamanho = "medio" }) {
     <img
       className={`icone icone-${tamanho}`}
       src={src}
-      alt={`Ícone de ${nome}`}
+      // Decorativo: o nome do campeão/item já está em texto ao lado;
+      // alt repetindo o nome só polui a leitura de tela.
+      alt=""
       width={tamanho === "pequeno" ? 28 : tamanho === "grande" ? 52 : 44}
       height={tamanho === "pequeno" ? 28 : tamanho === "grande" ? 52 : 44}
       loading="lazy"
@@ -1707,14 +1709,26 @@ function LeituraPrint({ aoEscolher, modoId }) {
 
   const lerImagem = async (arquivo) => {
     if (!arquivo) return;
+    // O accept="image/*" é só dica para o seletor; conferir tipo e
+    // tamanho de verdade antes de mandar ao OCR, senão uma imagem
+    // gigante (ou nem imagem) trava a aba.
+    if (!arquivo.type?.startsWith("image/") || arquivo.size > 12 * 1024 * 1024) {
+      setEstado("erro");
+      setMensagem(
+        "Esse arquivo não parece um print válido (imagem de até 12 MB). Tente a tela de carregamento em PNG ou JPG, ou escolha os campeões manualmente.",
+      );
+      return;
+    }
     setEstado("lendo");
     setMensagem("Lendo o print… pode levar alguns segundos.");
     setDetectados([]);
     try {
-      // OCR no navegador via Tesseract.js carregado sob demanda (CDN).
-      // Sem internet na primeira leitura, cai no erro honesto abaixo.
+      // OCR no navegador via Tesseract.js carregado sob demanda, com
+      // versão exata fixada (nada de "@5" mudando sem deploy) e a CSP
+      // do vercel.json restringindo de onde script pode vir. Sem
+      // internet na primeira leitura, cai no erro honesto abaixo.
       const modulo = await import(
-        /* @vite-ignore */ "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js"
+        /* @vite-ignore */ "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js"
       );
       const Tesseract = modulo.default ?? modulo;
       const { data } = await Tesseract.recognize(arquivo, "eng");
@@ -2625,6 +2639,11 @@ export default function App() {
 
   return (
     <div className="app">
+      {/* Atalho para quem navega por teclado/leitor de tela pular o
+          cabeçalho e ir direto ao fluxo de montar a build. */}
+      <a className="pular-conteudo" href="#conteudo">
+        Pular para o conteúdo
+      </a>
       <header className="topo">
         <div className="topo-linha">
           <div className="topo-marca">
@@ -2961,7 +2980,7 @@ export default function App() {
           )}
         </nav>
 
-        <main className="layout">
+        <main className="layout" id="conteudo" tabIndex={-1}>
           <div className="coluna-escolhas">
             <SeletorCampeao
               id="passo1"

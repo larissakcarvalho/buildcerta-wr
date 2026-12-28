@@ -33,32 +33,69 @@ const limitador = criarLimitador({
   globalDia: numeroEnv("IA_LIMITE_GLOBAL_DIA", 400),
 });
 
+// IP de quem chamou: na Vercel, x-real-ip é preenchido pela plataforma
+// e é a fonte mais confiável. O primeiro item do x-forwarded-for é o
+// trecho mais fácil de forjar; sem x-real-ip, vale o último item, que
+// é o que o proxy mais próximo acrescentou.
+export function ipDaRequisicao(headers) {
+  const real = headers?.["x-real-ip"];
+  if (typeof real === "string" && real.trim()) return real.trim();
+  const partes = String(headers?.["x-forwarded-for"] ?? "")
+    .split(",")
+    .map((parte) => parte.trim())
+    .filter(Boolean);
+  return partes.length ? partes[partes.length - 1] : "";
+}
+
+// Teto do corpo em bytes, medido no corpo de verdade — não só no
+// content-length declarado, que pode vir omitido ou mentindo.
+const LIMITE_CORPO_BYTES = 8192;
+
 export default async function handler(req, res) {
+  // Sem cache em nenhuma resposta: depende da partida e da pergunta.
+  res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ fonte: "regras", ordemItens: [] });
   }
 
   // Corpo grande demais nem chega ao motor: pergunta tem teto de
-  // 500 caracteres e o contexto é só ids.
-  const tamanho = Number(req.headers?.["content-length"] ?? 0);
-  if (tamanho > 8192) {
-    return res.status(200).json({ fonte: "regras", ordemItens: [] });
+  // 500 caracteres e o contexto é só ids. Status honesto (413/400) em
+  // vez de 200 disfarçado: o cliente já cai para a build das regras em
+  // qualquer resposta não-ok, e o monitoramento enxerga o abuso/erro.
+  const declarado = Number(req.headers?.["content-length"] ?? 0);
+  if (declarado > LIMITE_CORPO_BYTES) {
+    return res
+      .status(413)
+      .json({ fonte: "regras", ordemItens: [], erro: "corpo grande demais" });
   }
   let corpo = req.body;
   if (typeof corpo === "string") {
+    if (new TextEncoder().encode(corpo).byteLength > LIMITE_CORPO_BYTES) {
+      return res
+        .status(413)
+        .json({ fonte: "regras", ordemItens: [], erro: "corpo grande demais" });
+    }
     try {
       corpo = JSON.parse(corpo);
     } catch {
-      corpo = null;
+      return res
+        .status(400)
+        .json({ fonte: "regras", ordemItens: [], erro: "json inválido" });
     }
+  } else if (
+    corpo &&
+    new TextEncoder().encode(JSON.stringify(corpo)).byteLength >
+      LIMITE_CORPO_BYTES
+  ) {
+    return res
+      .status(413)
+      .json({ fonte: "regras", ordemItens: [], erro: "corpo grande demais" });
   }
 
   const chave = process.env.IA_API_KEY?.trim() ?? "";
   const ativo = process.env.IA_COACH_ATIVO !== "false";
-  const ip = String(req.headers?.["x-forwarded-for"] ?? "")
-    .split(",")[0]
-    .trim();
+  const ip = ipDaRequisicao(req.headers);
 
   const resposta = await processarCoach({
     dados,
@@ -75,7 +112,5 @@ export default async function handler(req, res) {
       }),
   });
 
-  // Sem cache: resposta depende da partida e da pergunta.
-  res.setHeader("Cache-Control", "no-store");
   return res.status(200).json(resposta);
 }
