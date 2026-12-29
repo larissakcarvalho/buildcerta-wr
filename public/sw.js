@@ -5,7 +5,7 @@
 // A versão do cache do shell (CACHE) sobe a cada release que muda a
 // interface; o cache de estado da notificação nunca é apagado aqui.
 // Service worker simples: cache do app shell para abrir offline entre partidas.
-const CACHE = "buildcerta-wr-v20";
+const CACHE = "buildcerta-wr-v21";
 // Estado da build que está na notificação (ordem de compra + comprados),
 // compartilhado com o app pela Cache API — service worker não acessa
 // localStorage. Este cache NÃO é apagado na troca de versão do app shell:
