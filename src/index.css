@@ -674,14 +674,6 @@ li.situacional .slot-numero {
 .selo-patch-ajuste { color: #1a1206; background: linear-gradient(160deg, var(--dourado-claro), var(--dourado)); }
 .justificativa { margin: var(--e2) 0 0; color: var(--texto-suave); }
 .justificativa-resposta { color: #c9efe8; }
-/* Número do patch ao fim de cada explicação: discreto, sem competir
-   com o texto, mas legível em captura de tela. */
-.patch-explicacao {
-  display: inline-block; white-space: nowrap;
-  font-size: 0.7rem; font-weight: 800; letter-spacing: 0.03em;
-  color: var(--dourado-claro); border: 1px solid var(--dourado-fundo);
-  padding: 0 7px; border-radius: 999px; vertical-align: 1px;
-}
 
 .botas {
   display: flex; gap: var(--e4); align-items: center;
@@ -2066,4 +2058,39 @@ html[data-tema="contraste"] .mapa-fundo { fill: #000; }
 @media (max-width: 640px) {
   /* Fonte gigante (A++): "Ferramentas" quebra dentro da aba, sem vazar. */
   .nav-tela { overflow-wrap: anywhere; }
+}
+
+/* Exemplo antes/depois na home: compacto, acima do passo 1. */
+.antes-depois {
+  margin-bottom: var(--e4); padding: var(--e4);
+  border: 1px solid var(--borda); background: var(--painel);
+  clip-path: var(--chanfro-pequeno);
+}
+.antes-depois-titulo {
+  margin: 0 0 var(--e3); font-size: 1rem; line-height: 1.35;
+  font-family: var(--fonte-display); color: var(--dourado-claro);
+}
+.antes-depois-grade { display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--e3); }
+.antes-depois-lado h3 {
+  margin: 0 0 var(--e2); font-size: 0.8rem; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--texto-suave);
+}
+.antes-depois-lado.depois h3 { color: var(--hextech-claro); }
+.antes-depois-lado ul, .antes-depois-lado ol {
+  margin: 0; padding: 0; list-style: none;
+  display: flex; flex-direction: column; gap: var(--e2);
+}
+.antes-depois-lado li { font-size: 0.92rem; line-height: 1.35; }
+.antes-depois-lado.antes li { color: var(--texto-fraco); }
+.antes-depois-lado.depois li { display: flex; gap: var(--e2); align-items: flex-start; }
+.antes-depois-lado.depois small { display: block; color: var(--texto-suave); }
+.antes-depois-lado p {
+  margin: var(--e3) 0 0; font-size: 0.85rem; color: var(--texto-suave);
+}
+@media (max-width: 560px) {
+  .antes-depois-grade { grid-template-columns: 1fr; }
+}
+html[data-tema="claro"] .antes-depois { background: #fffdf6; }
+html[data-tema="contraste"] .antes-depois {
+  background: #000; border: 2px solid #ffe600;
 }

@@ -357,6 +357,54 @@ const IconeCampeao = ({ campeao, tamanho }) => (
   <Icone src={icones.campeoes[campeao.id]} nome={campeao.nome} tamanho={tamanho} />
 );
 
+// Exemplo antes/depois na home (feedback Indie Hackers, 29/12): prova
+// real ao lado do fluxo, sem métrica inventada. Os itens e as
+// explicações vêm do motor de regras com os dados do patch atual —
+// se o patch mudar, o exemplo muda junto, nunca fica desatualizado.
+// "Antes" é a build pronta que só lista nomes; "depois" é a mesma
+// build com ordem de compra e o porquê de cada item, para iniciante.
+function ExemploAntesDepois() {
+  const exemplo = useMemo(
+    () => recomendar(dados, { campeaoId: "sivir", rotaId: "dragao" }),
+    [],
+  );
+  const itens = exemplo?.ordemCompra?.slice(0, 3) ?? [];
+  if (itens.length === 0) return null;
+  return (
+    <section className="antes-depois" aria-label="Exemplo: build só com nomes e build explicada">
+      <h2 className="antes-depois-titulo">
+        Sivir na rota do dragão, patch {dados.patch}: o que muda aqui
+      </h2>
+      <div className="antes-depois-grade">
+        <div className="antes-depois-lado antes">
+          <h3>Antes: só os nomes</h3>
+          <ul>
+            {itens.map((item) => (
+              <li key={item.itemId}>{item.nome}</li>
+            ))}
+          </ul>
+          <p>Sem ordem, sem o porquê. Quem está começando trava na loja.</p>
+        </div>
+        <div className="antes-depois-lado depois">
+          <h3>Depois: ordem e o porquê</h3>
+          <ol>
+            {itens.map((item) => (
+              <li key={item.itemId}>
+                <Icone src={icones.itens[item.itemId]} nome={item.nome} tamanho="pequeno" />
+                <span>
+                  <strong>{item.nome}</strong>
+                  <small>{item.explicacao}</small>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p>Primeiras compras na ordem certa, explicadas em linguagem simples.</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // Passos canônicos do fluxo. No ARAM não há rota nem adversário de rota,
 // então o fluxo encolhe (passosDoModo) e a numeração exibida se ajusta.
 const PASSOS = [
@@ -930,14 +978,6 @@ function SeloPatch({ balanceamento }) {
   );
 }
 
-// Número do patch em cada explicação: balanceamento muda a cada
-// patch, então a leitura precisa dizer de qual versão ela é —
-// principalmente em captura de tela compartilhada fora do app,
-// onde o "Patch X" do topo da build não aparece junto.
-function PatchDaExplicacao({ patch = dados.patch }) {
-  return <span className="patch-explicacao">Patch {patch}</span>;
-}
-
 // Tela da build pronta: ordem de compra com o próximo item em
 // destaque, justificativa de cada situacional, abas de apoio (dicas,
 // rota, runas/feitiços) e ações (favoritar, compartilhar, notificar,
@@ -1027,9 +1067,7 @@ function CoachIA({ resultado }) {
         Escreva com suas palavras, ex.: “tô contra muito tanque, compro o
         quê primeiro?”. O coach pesa os dois times, seu elo e seu estilo,
         reordena a build acima e pode trocar item situacional por outra
-        resposta que o app já conhece — ele não inventa item. Para
-        iniciante, as duas primeiras compras ficam fixas e não há troca
-        de item: o coach só reordena o restante da build. A pergunta
+        resposta que o app já conhece — ele não inventa item. A pergunta
         vai sem nome nem conta, então não escreva dados pessoais.
       </p>
       <div className="coach-ajustes">
@@ -1077,7 +1115,7 @@ function CoachIA({ resultado }) {
             <p>
               <span className="selo selo-coach">sugerido pelo coach IA</span>
             </p>
-            <p className="justificativa">{resposta.explicacao} <PatchDaExplicacao patch={resposta.patch ?? dados.patch} /></p>
+            <p className="justificativa">{resposta.explicacao}</p>
             <ol className="coach-ordem">
               {resposta.ordemItens.map((itemId) => (
                 <li key={itemId}>
@@ -1361,7 +1399,7 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
                   : "Counters para ficar de olho"}
               {" · "}{resultado.modo.rotulo}
             </h3>
-            <p className="ajuda">{resultado.bans.explicacao} <PatchDaExplicacao /></p>
+            <p className="ajuda">{resultado.bans.explicacao}</p>
             {resultado.modo.id !== "aram" && (
               <ul className="lista-ban">
                 {resultado.bans.sugestoes.map((b, i) => (
@@ -1411,7 +1449,7 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
               <ul className="dicas">
                 {resultado.problemas.map((p) => (
                   <li key={p.id}>
-                    <strong>{p.rotulo}:</strong> <TextoComGlossario texto={p.explicacao} /> <PatchDaExplicacao />
+                    <strong>{p.rotulo}:</strong> <TextoComGlossario texto={p.explicacao} />
                     {p.origem === "composicao" && p.fontes.length > 0 &&
                       ` (vem do time todo: ${p.fontes.join(", ")})`}
                     {p.origem === "equipe" &&
@@ -1514,11 +1552,11 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
 <SeloPatch balanceamento={passo.balanceamento} />
                   </div>
                   {iniciante && passo.explicacao && (
-                    <p className="justificativa"><TextoComGlossario texto={passo.explicacao} /> <PatchDaExplicacao /></p>
+                    <p className="justificativa"><TextoComGlossario texto={passo.explicacao} /></p>
                   )}
                   {passo.situacional && (
                     <p className="justificativa justificativa-resposta">
-                      <TextoComGlossario texto={passo.situacional.justificativa} /> <PatchDaExplicacao />
+                      <TextoComGlossario texto={passo.situacional.justificativa} />
                     </p>
                   )}
                   {iniciante && (
@@ -1530,7 +1568,7 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
                           oponente: resultado.oponente,
                           aliados: resultado.equipe.aliados,
                           inimigos: resultado.composicao.inimigos,
-                        })} /> <PatchDaExplicacao />
+                        })} />
                       </p>
                     </details>
                   )}
@@ -1554,7 +1592,7 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
             <span className="botas-rotulo">Botas</span>
             <p>
               <strong>{resultado.botas.nome}</strong>
-              <span className="botas-motivo">{resultado.botas.motivo} <PatchDaExplicacao /></span>
+              <span className="botas-motivo">{resultado.botas.motivo}</span>
             </p>
           </div>
 
@@ -2917,6 +2955,7 @@ export default function App() {
           </section>
         ) : (
           <>
+        {passoAtual === 1 && !modoRapido && <ExemploAntesDepois />}
         <div className="linha-modo">
           <span className="rotulo-busca" id="rotulo-modo">Modo</span>
           <div className="filtros filtros-modo" role="group" aria-labelledby="rotulo-modo">
