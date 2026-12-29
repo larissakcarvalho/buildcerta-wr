@@ -930,6 +930,14 @@ function SeloPatch({ balanceamento }) {
   );
 }
 
+// Número do patch em cada explicação: balanceamento muda a cada
+// patch, então a leitura precisa dizer de qual versão ela é —
+// principalmente em captura de tela compartilhada fora do app,
+// onde o "Patch X" do topo da build não aparece junto.
+function PatchDaExplicacao({ patch = dados.patch }) {
+  return <span className="patch-explicacao">Patch {patch}</span>;
+}
+
 // Tela da build pronta: ordem de compra com o próximo item em
 // destaque, justificativa de cada situacional, abas de apoio (dicas,
 // rota, runas/feitiços) e ações (favoritar, compartilhar, notificar,
@@ -1019,7 +1027,9 @@ function CoachIA({ resultado }) {
         Escreva com suas palavras, ex.: “tô contra muito tanque, compro o
         quê primeiro?”. O coach pesa os dois times, seu elo e seu estilo,
         reordena a build acima e pode trocar item situacional por outra
-        resposta que o app já conhece — ele não inventa item. A pergunta
+        resposta que o app já conhece — ele não inventa item. Para
+        iniciante, as duas primeiras compras ficam fixas e não há troca
+        de item: o coach só reordena o restante da build. A pergunta
         vai sem nome nem conta, então não escreva dados pessoais.
       </p>
       <div className="coach-ajustes">
@@ -1067,7 +1077,7 @@ function CoachIA({ resultado }) {
             <p>
               <span className="selo selo-coach">sugerido pelo coach IA</span>
             </p>
-            <p className="justificativa">{resposta.explicacao}</p>
+            <p className="justificativa">{resposta.explicacao} <PatchDaExplicacao patch={resposta.patch ?? dados.patch} /></p>
             <ol className="coach-ordem">
               {resposta.ordemItens.map((itemId) => (
                 <li key={itemId}>
@@ -1351,7 +1361,7 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
                   : "Counters para ficar de olho"}
               {" · "}{resultado.modo.rotulo}
             </h3>
-            <p className="ajuda">{resultado.bans.explicacao}</p>
+            <p className="ajuda">{resultado.bans.explicacao} <PatchDaExplicacao /></p>
             {resultado.modo.id !== "aram" && (
               <ul className="lista-ban">
                 {resultado.bans.sugestoes.map((b, i) => (
@@ -1401,7 +1411,7 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
               <ul className="dicas">
                 {resultado.problemas.map((p) => (
                   <li key={p.id}>
-                    <strong>{p.rotulo}:</strong> <TextoComGlossario texto={p.explicacao} />
+                    <strong>{p.rotulo}:</strong> <TextoComGlossario texto={p.explicacao} /> <PatchDaExplicacao />
                     {p.origem === "composicao" && p.fontes.length > 0 &&
                       ` (vem do time todo: ${p.fontes.join(", ")})`}
                     {p.origem === "equipe" &&
@@ -1504,11 +1514,11 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
 <SeloPatch balanceamento={passo.balanceamento} />
                   </div>
                   {iniciante && passo.explicacao && (
-                    <p className="justificativa"><TextoComGlossario texto={passo.explicacao} /></p>
+                    <p className="justificativa"><TextoComGlossario texto={passo.explicacao} /> <PatchDaExplicacao /></p>
                   )}
                   {passo.situacional && (
                     <p className="justificativa justificativa-resposta">
-                      <TextoComGlossario texto={passo.situacional.justificativa} />
+                      <TextoComGlossario texto={passo.situacional.justificativa} /> <PatchDaExplicacao />
                     </p>
                   )}
                   {iniciante && (
@@ -1520,7 +1530,7 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
                           oponente: resultado.oponente,
                           aliados: resultado.equipe.aliados,
                           inimigos: resultado.composicao.inimigos,
-                        })} />
+                        })} /> <PatchDaExplicacao />
                       </p>
                     </details>
                   )}
@@ -1544,7 +1554,7 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
             <span className="botas-rotulo">Botas</span>
             <p>
               <strong>{resultado.botas.nome}</strong>
-              <span className="botas-motivo">{resultado.botas.motivo}</span>
+              <span className="botas-motivo">{resultado.botas.motivo} <PatchDaExplicacao /></span>
             </p>
           </div>
 

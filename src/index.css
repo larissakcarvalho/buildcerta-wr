@@ -674,6 +674,14 @@ li.situacional .slot-numero {
 .selo-patch-ajuste { color: #1a1206; background: linear-gradient(160deg, var(--dourado-claro), var(--dourado)); }
 .justificativa { margin: var(--e2) 0 0; color: var(--texto-suave); }
 .justificativa-resposta { color: #c9efe8; }
+/* Número do patch ao fim de cada explicação: discreto, sem competir
+   com o texto, mas legível em captura de tela. */
+.patch-explicacao {
+  display: inline-block; white-space: nowrap;
+  font-size: 0.7rem; font-weight: 800; letter-spacing: 0.03em;
+  color: var(--dourado-claro); border: 1px solid var(--dourado-fundo);
+  padding: 0 7px; border-radius: 999px; vertical-align: 1px;
+}
 
 .botas {
   display: flex; gap: var(--e4); align-items: center;

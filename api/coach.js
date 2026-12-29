@@ -12,11 +12,15 @@
 //
 // Nada da pergunta é guardado nem registrado em log: processou,
 // respondeu, descartou. Analytics continua só contagem agregada.
+// A única coisa reaproveitada é a explicação já validada, num cache
+// em memória por campeão/build/patch (sem pergunta, sem IP e sem
+// dado pessoal; trocar o patch invalida tudo) — ver coach.js.
 
 import dados from "../src/data/patch-7.3i.json" with { type: "json" };
 import { recomendar } from "../src/engine/recommend.js";
 import {
   chamarGemini,
+  criarCacheExplicacoes,
   criarLimitador,
   processarCoach,
 } from "../src/engine/coach.js";
@@ -32,6 +36,11 @@ const limitador = criarLimitador({
   porDia: numeroEnv("IA_LIMITE_DIA", 30),
   globalDia: numeroEnv("IA_LIMITE_GLOBAL_DIA", 400),
 });
+
+// Cache de explicações por instância serverless (melhor esforço,
+// igual ao limitador): mesma build no mesmo patch reaproveita a
+// explicação validada sem gastar cota da IA.
+const cacheExplicacoes = criarCacheExplicacoes();
 
 // IP de quem chamou: na Vercel, x-real-ip é preenchido pela plataforma
 // e é a fonte mais confiável. O primeiro item do x-forwarded-for é o
@@ -103,6 +112,7 @@ export default async function handler(req, res) {
     ip,
     chaveConfigurada: ativo && Boolean(chave),
     limitador,
+    cache: cacheExplicacoes,
     recomendar,
     chamarIA: (prompt) =>
       chamarGemini({

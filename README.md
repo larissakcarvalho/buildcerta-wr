@@ -75,6 +75,13 @@ Resultado em abas (**Build** | **Equipes e ban** | **Guia e dicas**): build na
 item de missão + botas + 4 itens), itens situacionais
 marcados como "resposta" com justificativa, e **modo iniciante** (ligado por
 padrão) com explicação de cada item e de cada termo (CC, AP, burst, anti-cura…).
+**Cada explicação mostra o número do patch** (item, resposta situacional,
+exemplo, botas, problemas, ban e coach), para a leitura continuar valendo
+fora do app, em captura de tela. No **coach**, para elo **iniciante** as
+**duas primeiras compras ficam fixas** na ordem do motor e não há troca de
+item situacional — a IA só reordena os itens seguintes; explicação já
+validada é reaproveitada de um **cache em memória por campeão/build/patch**
+(sem pergunta, IP ou dado pessoal na chave; trocar o patch invalida tudo).
 
 Layout responsivo com direção de arte hextech (molduras douradas chanfradas,
 brilhos e profundidade, Cinzel nos títulos), simplificado em 2026-12-16 após

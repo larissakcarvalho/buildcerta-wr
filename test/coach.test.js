@@ -13,9 +13,13 @@ import { recomendar } from "../src/engine/recommend.js";
 import {
   alternativasSituacionais,
   chamarGemini,
+  chaveCacheExplicacao,
+  criarCacheExplicacoes,
   criarLimitador,
   itensReordenaveis,
   montarPrompt,
+  primeirasComprasFixas,
+  PRIMEIRAS_COMPRAS_FIXAS_INICIANTE,
   processarCoach,
   sanearPedido,
   validarRespostaIA,
@@ -83,11 +87,13 @@ test("prompt leva só os itens da build e delimita a pergunta", () => {
 });
 
 test("validador aceita reordenação dos mesmos itens com explicação", () => {
-  const validada = validarRespostaIA(dados, resultado, respostaBoa);
+  // Reordenação total (inclusive o começo) é para elo acima de
+  // iniciante; iniciante tem as primeiras compras fixas (teste abaixo).
+  const validada = validarRespostaIA(dados, resultado, respostaBoa, { eloId: "medio" });
   assert.deepEqual(validada.ordemItens, ordemInvertida);
   assert.ok(validada.explicacao.length > 0);
   // JSON cercado por markdown também é aceito.
-  assert.ok(validarRespostaIA(dados, resultado, "```json\n" + respostaBoa + "\n```"));
+  assert.ok(validarRespostaIA(dados, resultado, "```json\n" + respostaBoa + "\n```", { eloId: "medio" }));
 });
 
 test("validador descarta item inventado, troca, falta e repetição", () => {
@@ -184,7 +190,7 @@ test("sem chave configurada, fallback das regras sem chamar a IA", async () => {
 test("com chave e resposta válida, devolve a sugestão do coach", async () => {
   const resposta = await processarCoach({
     dados,
-    corpo: corpoValido,
+    corpo: { ...corpoValido, eloId: "medio" },
     ip: "1.1.1.1",
     chaveConfigurada: true,
     limitador: criarLimitador(),
@@ -192,6 +198,7 @@ test("com chave e resposta válida, devolve a sugestão do coach", async () => {
     chamarIA: async () => respostaBoa,
   });
   assert.equal(resposta.fonte, "ia");
+  assert.equal(resposta.patch, dados.patch);
   assert.deepEqual(resposta.ordemItens, ordemInvertida);
 });
 
@@ -415,4 +422,186 @@ test("processarCoach devolve a troca validada com fonte ia", async () => {
   });
   assert.equal(resposta.fonte, "ia");
   assert.deepEqual(resposta.trocas, [{ sai: situacionalNaBuild.itemId, entra }]);
+});
+
+// ---- Primeiras compras fixas para iniciante ----
+
+test("iniciante tem as primeiras compras fixas; outros elos, não", () => {
+  assert.equal(PRIMEIRAS_COMPRAS_FIXAS_INICIANTE, 2);
+  assert.deepEqual(
+    primeirasComprasFixas(resultado, "iniciante"),
+    ordemOriginal.slice(0, 2),
+  );
+  assert.deepEqual(primeirasComprasFixas(resultado), ordemOriginal.slice(0, 2));
+  assert.deepEqual(primeirasComprasFixas(resultado, "baixo"), []);
+  assert.deepEqual(primeirasComprasFixas(resultado, "alto"), []);
+});
+
+test("validador: iniciante só reordena depois das primeiras compras", () => {
+  const fixas = ordemOriginal.slice(0, 2);
+  const restoInvertido = [...ordemOriginal.slice(2)].reverse();
+  const ordemValida = [...fixas, ...restoInvertido];
+  const validada = validarRespostaIA(dados, resultado, JSON.stringify({
+    ordemItens: ordemValida,
+    explicacao: "Primeiras compras como o app montou; o restante, nesta ordem.",
+  }), { eloId: "iniciante" });
+  assert.deepEqual(validada.ordemItens, ordemValida);
+
+  // Mexer no começo (inverter tudo, trocar 1º com 2º, antecipar item
+  // do fim) descarta a resposta inteira para iniciante...
+  for (const ordemRuim of [
+    ordemInvertida,
+    [ordemOriginal[1], ordemOriginal[0], ...ordemOriginal.slice(2)],
+    [ordemOriginal.at(-1), ...ordemOriginal.slice(0, -1)],
+  ]) {
+    assert.equal(validarRespostaIA(dados, resultado, JSON.stringify({
+      ordemItens: ordemRuim,
+      explicacao: "Mexi nas primeiras compras.",
+    }), { eloId: "iniciante" }), null);
+  }
+  // ...mas a mesma ordem invertida vale para elo acima de iniciante.
+  assert.ok(validarRespostaIA(dados, resultado, JSON.stringify({
+    ordemItens: ordemInvertida,
+    explicacao: "Reordenei a build inteira.",
+  }), { eloId: "baixo" }));
+});
+
+test("prompt de iniciante declara as primeiras compras fixas", () => {
+  const prompt = montarPrompt(dados, resultado, "compro o quê?", {
+    eloId: "iniciante", estiloId: "equilibrado",
+  });
+  assert.ok(prompt.sistema.includes("FIXAS para iniciante"));
+  for (const id of ordemOriginal.slice(0, 2)) {
+    assert.ok(prompt.usuario.includes(id), id);
+  }
+  assert.ok(prompt.usuario.includes("primeirasComprasFixas"));
+  const promptMedio = montarPrompt(dados, resultado, "compro o quê?", {
+    eloId: "medio", estiloId: "equilibrado",
+  });
+  assert.ok(!promptMedio.sistema.includes("FIXAS para iniciante"));
+});
+
+// ---- Cache de explicações por campeão/build/patch ----
+
+test("chave do cache leva patch, campeão e build, sem dado pessoal", () => {
+  const chave = chaveCacheExplicacao(dados, resultado, {
+    eloId: "iniciante", estiloId: "equilibrado",
+  });
+  assert.ok(chave.includes(`patch:${dados.patch}`));
+  assert.ok(chave.includes(`campeao:${resultado.campeao.id}`));
+  for (const passo of resultado.ordemCompra) {
+    assert.ok(chave.includes(passo.itemId), passo.itemId);
+  }
+  // Sem pergunta, sem IP, sem nome: só ids do catálogo e vocabulário fechado.
+  assert.ok(!chave.includes("pergunta"));
+  assert.ok(!/\d+\.\d+\.\d+\.\d+/.test(chave));
+  // Mesma partida, mesma chave; elo/estilo diferentes, chave diferente
+  // (a explicação muda com eles, então não pode reaproveitar).
+  assert.equal(chave, chaveCacheExplicacao(dados, resultado, {
+    eloId: "iniciante", estiloId: "equilibrado",
+  }));
+  assert.notEqual(chave, chaveCacheExplicacao(dados, resultado, {
+    eloId: "medio", estiloId: "equilibrado",
+  }));
+  assert.notEqual(chave, chaveCacheExplicacao(dados, resultado, {
+    eloId: "iniciante", estiloId: "dano",
+  }));
+  // Patch diferente, chave diferente.
+  assert.notEqual(chave, chaveCacheExplicacao(
+    { ...dados, patch: "9.9z" }, resultado,
+    { eloId: "iniciante", estiloId: "equilibrado" },
+  ));
+});
+
+test("cache invalida tudo ao trocar o patch e respeita o teto", () => {
+  const cache = criarCacheExplicacoes({ maximo: 2 });
+  cache.guardar("a", "7.3i", { explicacao: "uma" });
+  assert.deepEqual(cache.obter("a", "7.3i"), { explicacao: "uma" });
+  // Patch novo: nada do patch velho é servido, e o cache esvazia.
+  assert.equal(cache.obter("a", "7.4a"), null);
+  assert.equal(cache.tamanho(), 0);
+
+  cache.guardar("a", "7.4a", { explicacao: "a" });
+  cache.guardar("b", "7.4a", { explicacao: "b" });
+  cache.guardar("c", "7.4a", { explicacao: "c" });
+  assert.equal(cache.tamanho(), 2);
+  assert.equal(cache.obter("a", "7.4a"), null); // a mais antiga saiu
+  assert.deepEqual(cache.obter("c", "7.4a"), { explicacao: "c" });
+
+  // Cópia na saída: mutar o retorno não contamina o guardado.
+  const copia = cache.obter("c", "7.4a");
+  copia.explicacao = "adulterada";
+  assert.equal(cache.obter("c", "7.4a").explicacao, "c");
+});
+
+test("processarCoach reaproveita explicação em cache sem chamar a IA", async () => {
+  const cache = criarCacheExplicacoes();
+  const ordemIniciante = [
+    ...ordemOriginal.slice(0, 2),
+    ...[...ordemOriginal.slice(2)].reverse(),
+  ];
+  let chamadas = 0;
+  const chamarIA = async () => {
+    chamadas += 1;
+    return JSON.stringify({
+      ordemItens: ordemIniciante,
+      explicacao: "Contra tanque, as primeiras compras ficam e o resto responde.",
+    });
+  };
+  const primeira = await processarCoach({
+    dados, corpo: corpoValido, ip: "1.1.1.1",
+    chaveConfigurada: true, limitador: criarLimitador(), cache,
+    recomendar, chamarIA,
+  });
+  assert.equal(primeira.fonte, "ia");
+  assert.equal(primeira.cache, false);
+  assert.equal(primeira.patch, dados.patch);
+  assert.equal(chamadas, 1);
+
+  // Mesma build/patch, outra pergunta e outro IP, limite zerado:
+  // vem do cache, sem chamar a IA e sem consumir limite.
+  const segunda = await processarCoach({
+    dados,
+    corpo: { ...corpoValido, pergunta: "e agora, compro o quê mesmo?" },
+    ip: "2.2.2.2",
+    chaveConfigurada: true,
+    limitador: criarLimitador({ porHora: 0, porDia: 0, globalDia: 0 }),
+    cache, recomendar, chamarIA,
+  });
+  assert.equal(segunda.fonte, "ia");
+  assert.equal(segunda.cache, true);
+  assert.equal(segunda.explicacao, primeira.explicacao);
+  assert.deepEqual(segunda.ordemItens, ordemIniciante);
+  assert.equal(chamadas, 1);
+
+  // Coach desligado não serve nem o cache: vale o desligamento.
+  const desligada = await processarCoach({
+    dados, corpo: corpoValido, ip: "1.1.1.1",
+    chaveConfigurada: false, limitador: criarLimitador(), cache,
+    recomendar, chamarIA,
+  });
+  assert.equal(desligada.fonte, "regras");
+  assert.equal(desligada.patch, dados.patch);
+});
+
+test("fallback não entra no cache: próxima pergunta tenta a IA de novo", async () => {
+  const cache = criarCacheExplicacoes();
+  let chamadas = 0;
+  const chamarIA = async () => {
+    chamadas += 1;
+    return chamadas === 1 ? "resposta sem json" : JSON.stringify({
+      ordemItens: ordemOriginal,
+      explicacao: "Ordem do app, que já responde ao tanque.",
+    });
+  };
+  const base = {
+    dados, corpo: corpoValido, ip: "1.1.1.1",
+    chaveConfigurada: true, cache, recomendar, chamarIA,
+  };
+  const primeira = await processarCoach({ ...base, limitador: criarLimitador() });
+  assert.equal(primeira.fonte, "regras");
+  assert.equal(cache.tamanho(), 0);
+  const segunda = await processarCoach({ ...base, limitador: criarLimitador() });
+  assert.equal(segunda.fonte, "ia");
+  assert.equal(chamadas, 2);
 });

@@ -10,6 +10,17 @@
 // resposta fora desse contrato é descartada no servidor e o app
 // mostra a recomendação das regras, como sempre.
 //
+// Para iniciante a trava é maior: as primeiras compras ficam fixas
+// na ordem do motor (o 1º item é o coração da build e o 2º costuma
+// ser a resposta situacional antecipada) e a IA só reordena os itens
+// seguintes, que são independentes entre si. Troca de situacional
+// continua proibida para iniciante, como sempre foi.
+//
+// Explicação já validada pode ser reaproveitada de um cache em
+// memória por campeão/build/patch (ver criarCacheExplicacoes): a
+// chave só leva dados estruturados da partida — nunca a pergunta,
+// o IP ou qualquer dado pessoal — e trocar o patch invalida tudo.
+//
 // Este módulo é puro e testável sem rede: saneamento do pedido,
 // montagem do prompt, validação da resposta, limite de uso e a
 // orquestração com a chamada ao provedor injetada. Quem fala com a
@@ -39,12 +50,26 @@ export const ESTILOS = {
 };
 export const MAX_TROCAS = 2;
 
+// Primeiras compras travadas para iniciante: 1º e 2º itens finais
+// ficam na ordem do motor (botas e item de suporte já tinham lugar
+// fixo). Só os itens seguintes — independentes entre si, sem um
+// depender do outro — podem ser reordenados pela IA.
+export const PRIMEIRAS_COMPRAS_FIXAS_INICIANTE = 2;
+
 // Itens que a IA pode reordenar: os itens finais da build, sem botas
 // nem item de suporte (esses têm lugar fixo na ordem de compra).
 export function itensReordenaveis(resultado) {
   return (resultado?.ordemCompra ?? [])
     .filter((passo) => passo.etapa !== "Botas" && passo.etapa !== "Item de suporte")
     .map((passo) => passo.itemId);
+}
+
+// Primeiras compras que não se mexem para o elo: só iniciante tem
+// trava (build simples e previsível no começo da partida); os
+// outros elos reordenam a build inteira, como antes.
+export function primeirasComprasFixas(resultado, eloId = "iniciante") {
+  if (eloId !== "iniciante") return [];
+  return itensReordenaveis(resultado).slice(0, PRIMEIRAS_COMPRAS_FIXAS_INICIANTE);
 }
 
 // Saneia o corpo do pedido contra os dados do patch: só IDs que
@@ -148,10 +173,17 @@ export function montarPrompt(dados, resultado, pergunta, { eloId = "iniciante", 
         explicacaoDoMotor: a.justificativa,
       }));
 
+  // Iniciante: primeiras compras fixas também no prompt (o validador
+  // barra qualquer desvio — trava dupla, igual à das alternativas).
+  const fixas = primeirasComprasFixas(resultado, eloId);
+
   const sistema = [
     "Você é o coach do BuildCerta WR, um app gratuito de builds de Wild Rift para iniciantes.",
     "A build já foi montada pelo motor de regras do app. Seu trabalho é só:",
     "1) reordenar os itens da lista recebida conforme a pergunta e os fatores da partida (os dois times, elo e estilo);",
+    ...(fixas.length
+      ? [`As primeiras compras (${fixas.join(", ")}) são FIXAS para iniciante: elas ficam no começo, nesta ordem. Só reordene os itens seguintes.`]
+      : []),
     "2) se ajudar de verdade, trocar no máximo 2 itens marcados como situacionais por itens da lista de alternativas, um por um — nunca troque item do núcleo (sem marca de situacional) e nunca adicione item fora das duas listas;",
     "3) explicar em português simples e curto, citando o fator que pesou (ex.: o time inimigo, o elo ou o estilo), como para quem está começando.",
     "Regras obrigatórias:",
@@ -182,6 +214,7 @@ export function montarPrompt(dados, resultado, pergunta, { eloId = "iniciante", 
     observacoesDaEquipe: (resultado.equipe.observacoes ?? []).map((o) => o.titulo),
     elo: ELOS[eloId] ?? ELOS.iniciante,
     estilo: ESTILOS[estiloId] ?? ESTILOS.equilibrado,
+    primeirasComprasFixas: fixas,
     itensDaBuild: candidatos,
     alternativasSituacionais: alternativas,
   };
@@ -237,6 +270,14 @@ export function validarRespostaIA(dados, resultado, texto, { eloId = "iniciante"
   if (!saem.every((id) => situacionaisNaBuild.has(id))) return null;
   const trocas = entram.map((entra, i) => ({ sai: saem[i], entra }));
 
+  // Iniciante: primeiras compras fixas nas primeiras posições, na
+  // ordem do motor. A IA só reordena os itens independentes depois
+  // delas — mexer no começo da build de quem está aprendendo
+  // confunde mais do que ajuda, então qualquer desvio descarta a
+  // resposta inteira (fallback das regras).
+  const fixas = primeirasComprasFixas(resultado, eloId);
+  if (fixas.some((id, i) => ordem[i] !== id)) return null;
+
   const explicacao = typeof bruto.explicacao === "string" ? bruto.explicacao.trim() : "";
   if (!explicacao || explicacao.length > LIMITE_EXPLICACAO) return null;
 
@@ -273,6 +314,70 @@ export function validarRespostaIA(dados, resultado, texto, { eloId = "iniciante"
   for (const passo of resultado.ordemCompra) nomes[passo.itemId] = passo.nome;
   for (const a of alternativas) nomes[a.itemId] = a.nome;
   return { ordemItens: ordem, explicacao, motivos, trocas, nomes };
+}
+
+// Chave do cache de explicações: campeão + build + patch, mais o
+// contexto estruturado que muda a explicação (rota, modo, os dois
+// times, problemas, elo e estilo — vocabulário fechado/ids do
+// catálogo). A pergunta NÃO entra na chave nem é guardada: é texto
+// livre da jogadora e pode conter dado pessoal; a explicação em
+// cache é sobre a build nesta partida, não sobre a frase dela.
+// IP também nunca entra — cache não é registro de quem perguntou.
+export function chaveCacheExplicacao(dados, resultado, { eloId = "iniciante", estiloId = "equilibrado" } = {}) {
+  const ids = (lista) => [...(lista ?? [])].sort().join(",");
+  return [
+    `patch:${dados.patch}`,
+    `campeao:${resultado.campeao.id}`,
+    `build:${resultado.ordemCompra.map((passo) => passo.itemId).join(",")}`,
+    `rota:${resultado.rota.id}`,
+    `modo:${resultado.modo.id}`,
+    `oponente:${resultado.oponente?.id ?? "-"}`,
+    `inimigos:${ids(resultado.composicao.inimigos.map((i) => i.id))}`,
+    `aliados:${ids(resultado.equipe.aliados.map((a) => a.id))}`,
+    `problemas:${ids(resultado.problemas.map((p) => p.id))}`,
+    `elo:${eloId}`,
+    `estilo:${estiloId}`,
+  ].join("|");
+}
+
+// Cache de explicações validadas, em memória da instância (igual ao
+// limitador: melhor esforço, some quando a instância recicla). Só
+// entra resposta que já passou pelo validador — fallback das regras
+// nunca é cacheado, senão uma falha passageira viraria resposta
+// fixa. A chave inclui o patch e, além disso, guardar/obter com um
+// patch diferente do cacheado limpa tudo: explicação de patch velho
+// não pode vazar para o patch novo nem por engano de chave.
+// Teto de entradas com saída da mais antiga, para a memória da
+// instância não crescer sem limite.
+export function criarCacheExplicacoes({ maximo = 200 } = {}) {
+  const entradas = new Map(); // chave -> resposta validada (cópia)
+  let patchAtual = null;
+
+  const conferirPatch = (patch) => {
+    if (patchAtual !== null && patch !== patchAtual) entradas.clear();
+    patchAtual = patch;
+  };
+
+  return {
+    obter(chave, patch) {
+      conferirPatch(patch);
+      const valor = entradas.get(chave);
+      // Cópia na saída (e na entrada): quem recebe não pode mutar o
+      // que ficou guardado para a próxima jogadora.
+      return valor ? JSON.parse(JSON.stringify(valor)) : null;
+    },
+    guardar(chave, patch, valor) {
+      conferirPatch(patch);
+      entradas.delete(chave);
+      entradas.set(chave, JSON.parse(JSON.stringify(valor)));
+      while (entradas.size > maximo) {
+        entradas.delete(entradas.keys().next().value);
+      }
+    },
+    tamanho() {
+      return entradas.size;
+    },
+  };
 }
 
 // Limite de uso em memória: por IP (hora e dia) e teto global diário.
@@ -332,7 +437,14 @@ export function criarLimitador({
 // O cliente já mostra essa build; o campo fonte só diz que o coach
 // não respondeu desta vez (sem chave, sem cota, IA inválida...).
 export function respostaRegras(resultado) {
-  return { fonte: "regras", ordemItens: itensReordenaveis(resultado) };
+  // O patch vai junto em toda resposta: a interface mostra o número
+  // do patch em cada explicação, para a jogadora saber de qual
+  // versão do jogo aquela leitura é.
+  return {
+    fonte: "regras",
+    patch: resultado.patch,
+    ordemItens: itensReordenaveis(resultado),
+  };
 }
 
 // Orquestração testável: saneia, roda o motor de regras primeiro,
@@ -344,6 +456,7 @@ export async function processarCoach({
   ip,
   chaveConfigurada,
   limitador,
+  cache = null,
   chamarIA,
   recomendar,
 }) {
@@ -358,8 +471,18 @@ export async function processarCoach({
   }
 
   // Sem chave (ou coach desligado por variável) o app fica idêntico
-  // ao de hoje: build das regras, sem chamada externa nenhuma.
+  // ao de hoje: build das regras, sem chamada externa nenhuma — e
+  // sem servir cache, para o desligamento valer de verdade.
   if (!chaveConfigurada) return respostaRegras(resultado);
+
+  // Cache antes do limitador: explicação reaproveitada não chama a
+  // IA nem gasta cota, então não consome o limite de quem perguntou.
+  const chaveCache = cache
+    ? chaveCacheExplicacao(dados, resultado, pedido)
+    : null;
+  const emCache = chaveCache ? cache.obter(chaveCache, dados.patch) : null;
+  if (emCache) return { fonte: "ia", cache: true, patch: dados.patch, ...emCache };
+
   if (limitador && !limitador.consumir(ip)) return respostaRegras(resultado);
 
   try {
@@ -372,7 +495,9 @@ export async function processarCoach({
       console.error("coach: resposta da IA fora do contrato, usando regras");
       return respostaRegras(resultado);
     }
-    return { fonte: "ia", ...validada };
+    // Só resposta validada entra no cache (nunca o fallback).
+    if (chaveCache) cache.guardar(chaveCache, dados.patch, validada);
+    return { fonte: "ia", cache: false, patch: dados.patch, ...validada };
   } catch {
     // Timeout, provedor fora do ar, cota estourada: silêncio e regras.
     return respostaRegras(resultado);
