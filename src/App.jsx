@@ -89,7 +89,9 @@ function SobreAutora() {
       <LinksAutora />
       <p className="assinatura-sobre">
         © {AUTORA.ano} {AUTORA.nome} — código e conteúdo original do app.
-        Campeões, itens e imagens do jogo pertencem à Riot Games.
+        Campeões, itens e imagens do jogo pertencem à Riot Games. Projeto
+        de fã criado sob a política "Legal Jibber Jabber" da Riot Games,
+        que não endossa nem patrocina este projeto.
       </p>
     </section>
   );
@@ -3178,6 +3180,19 @@ export default function App() {
           seus campeões, itens e imagens são marcas e propriedade da Riot Games.
           Ícones de campeões e itens via Data Dragon, CDN público da Riot. Builds núcleo por tipo de campeão, a validar jogando —
           sem estatísticas inventadas, porque a Riot não publica API do Wild Rift.
+        </p>
+        {/* Aviso oficial da política "Legal Jibber Jabber" da Riot Games:
+            projeto de fã precisa declarar que não é endossado nem
+            patrocinado pela Riot e não reflete as opiniões dela. */}
+        <p lang="en">
+          BuildCerta WR was created under Riot Games' "Legal Jibber Jabber"
+          policy using assets owned by Riot Games. Riot Games does not
+          endorse or sponsor this project. BuildCerta WR isn't endorsed by
+          Riot Games and doesn't reflect the views or opinions of Riot Games
+          or anyone officially involved in producing or managing Riot Games
+          properties. Riot Games, League of Legends and League of Legends:
+          Wild Rift, and all associated properties are trademarks or
+          registered trademarks of Riot Games, Inc.
         </p>
         {/* Aviso de privacidade visível: o analytics é o Umami, que não
             usa cookies nem coleta dado pessoal — só conta uso agregado
