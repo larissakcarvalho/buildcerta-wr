@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "node --test"
+    "test": "node --test",
+    "conferir-patch": "node scripts/conferir-changelog-patch.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
