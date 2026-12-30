@@ -34,6 +34,7 @@ import {
   textoFalaProximoItem, normalizarChaveBuild,
 } from "./engine/usuario.js";
 import { TUTORIAIS_ROTAS, tutorialDaRota } from "./engine/rotas.js";
+import { mudancasDaBuild } from "./engine/mudancas-patch.js";
 import { registrarEvento } from "./engine/analytics.js";
 import {
   montarEstadoNotificacao, notificacaoDoEstado, estadoSuporteNotificacao,
@@ -401,6 +402,38 @@ function ExemploAntesDepois() {
           <p>Primeiras compras na ordem certa, explicadas em linguagem simples.</p>
         </div>
       </div>
+    </section>
+  );
+}
+
+// "O que mudou na sua build": quando o patch troca um item da build
+// base, a mudança aparece aqui, antes da ordem de compra — quem está
+// começando vai no item que lembra, então a troca precisa ser vista
+// antes da partida, não descoberta na loja. As trocas vêm do
+// changelog do patch (dados.mudancasPatch.trocasDeBuild), conferidas
+// contra a build atual pela engine; sem troca registrada para este
+// campeão/rota, o bloco não aparece. No 7.3i a lista está vazia.
+function OQueMudou({ resultado }) {
+  const mudancas = mudancasDaBuild(dados, resultado);
+  if (mudancas.length === 0) return null;
+  return (
+    <section className="o-que-mudou" aria-label="O que mudou na sua build neste patch">
+      <h3>
+        O que mudou na sua build
+        {mudancas[0].patchAnterior
+          ? ` (do patch ${mudancas[0].patchAnterior} para o ${dados.patch})`
+          : ` no patch ${dados.patch}`}
+      </h3>
+      <ul>
+        {mudancas.map((mudanca) => (
+          <li key={`${mudanca.saiu.itemId}-${mudanca.entrou.itemId}`}>
+            <span>
+              Sai <strong>{mudanca.saiu.nome}</strong>, entra{" "}
+              <strong>{mudanca.entrou.nome}</strong>. {mudanca.motivo}
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -1223,7 +1256,9 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
           <span className="passo" aria-hidden="true">{numero}</span>
           Sua build
         </h2>
-        <span className="patch">Patch {dados.patch}</span>
+        {/* Selo discreto na tela da build: esta build foi conferida
+            para o patch atual, não é uma lista velha reaproveitada. */}
+        <span className="patch">Verificado no patch {dados.patch}</span>
       </div>
 
       {!resultado && (
@@ -1469,6 +1504,9 @@ function Resultado({ numero = 7, resultado, iniciante, ativo, perdendoLane, aoAl
               </span>
             </div>
           )}
+          {/* Antes da ordem de compra: se o patch trocou um item da
+              build base, a troca é mostrada aqui, antes da partida. */}
+          <OQueMudou resultado={resultado} />
           {/* A chave remonta o coach quando a build muda: resposta
               antiga falava de outra ordem de itens e não vale mais. */}
           <CoachIA
@@ -2137,6 +2175,13 @@ export default function App() {
     atualizarDados((d) => ({
       ...d, preferencias: { ...d.preferencias, ...nova },
     }));
+  // Um interruptor só, dois lugares: visível no fluxo principal
+  // desde a primeira abertura e também nos Ajustes. Ligado por
+  // padrão (usuario.js) e salvo nas preferências do aparelho.
+  const alternarIniciante = () => {
+    setIniciante(!iniciante);
+    setPreferencias({ iniciante: !iniciante });
+  };
   const atualizarDadosRef = useRef(atualizarDados);
   useEffect(() => {
     atualizarDadosRef.current = atualizarDados;
@@ -2803,10 +2848,7 @@ export default function App() {
               type="button"
               className="filtro filtro-iniciante"
               aria-pressed={iniciante}
-              onClick={() => {
-                setIniciante(!iniciante);
-                setPreferencias({ iniciante: !iniciante });
-              }}
+              onClick={alternarIniciante}
             >
               Modo iniciante: {iniciante ? "ligado" : "desligado"}
               <small>{iniciante ? "explicações completas" : "só a build"}</small>
@@ -2972,6 +3014,18 @@ export default function App() {
               </button>
             ))}
           </div>
+          {/* Modo iniciante visível desde a primeira abertura, no
+              fluxo principal — não escondido nos Ajustes. Quem já
+              conhece o jogo desliga aqui mesmo, em um toque. */}
+          <button
+            type="button"
+            className="filtro filtro-iniciante filtro-iniciante-fluxo"
+            aria-pressed={iniciante}
+            aria-label={`Modo iniciante ${iniciante ? "ligado: explicações completas" : "desligado: só a build"}. Tocar para ${iniciante ? "desligar" : "ligar"}.`}
+            onClick={alternarIniciante}
+          >
+            Iniciante: {iniciante ? "ligado" : "desligado"}
+          </button>
         </div>
         <nav className="progresso" aria-label="Etapas">
           <ol>
