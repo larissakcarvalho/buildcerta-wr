@@ -751,14 +751,23 @@ export function recomendar(
     { itemId: itensFinais[0], etapa: "1º item" },
     { itemId: botasId, etapa: "Botas" },
     ...itensFinais.slice(1).map((itemId, i) => ({ itemId, etapa: `${i + 2}º item` })),
-  ].map((passo) => ({
-    ...passo,
-    nome: dados.itens[passo.itemId]?.nome ?? passo.itemId,
-    explicacao: dados.itens[passo.itemId]?.explicacao ?? "",
-    preco: dados.itens[passo.itemId]?.preco ?? null,
-    balanceamento: dados.itens[passo.itemId]?.balanceamento ?? null,
-    situacional: situacionais.find((s) => s.itemId === passo.itemId) ?? null,
-  }));
+  ].map((passo) => {
+    const situacional =
+      situacionais.find((s) => s.itemId === passo.itemId) ?? null;
+    const explicacao = dados.itens[passo.itemId]?.explicacao ?? "";
+    return {
+      ...passo,
+      nome: dados.itens[passo.itemId]?.nome ?? passo.itemId,
+      explicacao,
+      // A razão viaja junto do item, pareada pela regra que o
+      // escolheu: quem exibe ou explica nunca precisa (nem pode)
+      // inventar um porquê nem pegar o porquê de outro item.
+      motivo: situacional?.justificativa ?? explicacao,
+      preco: dados.itens[passo.itemId]?.preco ?? null,
+      balanceamento: dados.itens[passo.itemId]?.balanceamento ?? null,
+      situacional,
+    };
+  });
 
   const precosConhecidos = ordemCompra.filter((p) => p.preco != null);
   const totalBuild = precosConhecidos.reduce((soma, p) => soma + p.preco, 0);

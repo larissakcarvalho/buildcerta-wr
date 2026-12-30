@@ -4326,7 +4326,8 @@
     "tipo": "nerf"
    }
   },
-  "publicadoEm": "2026-12-23"
+  "publicadoEm": "2026-12-23",
+  "trocasDeBuild": []
  },
  "patch": "7.3i",
  "perigos": {
