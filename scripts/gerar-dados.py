@@ -577,6 +577,28 @@ for linha in C.strip().splitlines():
 # Documento final versionado por patch: é este JSON que o app importa
 # (src/data/patch-7.3i.json). Fontes e aviso vão dentro do arquivo
 # para quem abrir os dados saber de onde vieram e o que falta validar.
+# Trocas de build do patch (mudancasPatch.trocasDeBuild) são
+# registradas à mão a partir das notas oficiais — o gerador não as
+# inventa nem as apaga: se o JSON atual já tem trocas registradas,
+# elas são lidas daqui e regravadas intactas. Sem isto, regenerar os
+# dados na virada de patch apagaria o registro em silêncio (foi o
+# achado B6 da auditoria de 31/12/2026). Para registrar uma troca,
+# edite a lista no JSON gerado (formato em
+# src/engine/mudancas-patch.js) e regenere quantas vezes precisar.
+destino = Path(__file__).resolve().parent.parent / "src/data/patch-7.3i.json"
+trocas_de_build = []
+if destino.exists():
+    try:
+        anterior = json.loads(destino.read_text())
+        registradas = anterior.get("mudancasPatch", {}).get("trocasDeBuild")
+        if isinstance(registradas, list):
+            trocas_de_build = registradas
+    except (ValueError, AttributeError):
+        # JSON anterior ilegível não trava a regeneração: começa sem
+        # trocas, e o teste de preparo de patch reprova se a
+        # estrutura sumir.
+        trocas_de_build = []
+
 dados = {
  "patch": "7.3i", "atualizadoEm": "2026-12-23",
  "aviso": "Builds núcleo por arquétipo/classe (salvo pool ADC específica) — a validar pela Larissa e pela namorada jogando, no cliente do jogo.",
@@ -585,6 +607,7 @@ dados = {
    "publicadoEm": "2026-12-23",
    "campeoes": {k: {"tipo": v[0], "resumo": v[1]} for k, v in BALANCEAMENTO_CAMPEOES.items()},
    "itens": {k: {"tipo": v[0], "resumo": v[1]} for k, v in BALANCEAMENTO_ITENS.items()},
+   "trocasDeBuild": trocas_de_build,
  },
  "fontes": [
    "https://wildrift.leagueoflegends.com/en-gb/news/game-updates/wild-rift-patch-notes-7-3i/",
@@ -627,7 +650,6 @@ dados = {
 # sort_keys + indent fixo: regenerar sem mudança de conteúdo gera o
 # mesmo arquivo byte a byte, então o diff no Git mostra só o que
 # realmente mudou de um patch para o outro.
-destino = Path(__file__).resolve().parent.parent / "src/data/patch-7.3i.json"
 destino.write_text(json.dumps(dados, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
 from collections import Counter
 print(len(campeoes), "campeões;", Counter(r for c in campeoes for r in c["rotas"]))
