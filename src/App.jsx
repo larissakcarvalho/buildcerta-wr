@@ -1816,13 +1816,15 @@ function LeituraPrint({ aoEscolher, modoId }) {
     setMensagem("Lendo o print… pode levar alguns segundos.");
     setDetectados([]);
     try {
-      // OCR no navegador via Tesseract.js carregado sob demanda, com
-      // versão exata fixada (nada de "@5" mudando sem deploy) e a CSP
-      // do vercel.json restringindo de onde script pode vir. Sem
-      // internet na primeira leitura, cai no erro honesto abaixo.
-      const modulo = await import(
-        /* @vite-ignore */ "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js"
-      );
+      // OCR no navegador via Tesseract.js empacotado como
+      // dependência (versão exata 5.1.1 no package.json, integridade
+      // no lockfile) e carregado sob demanda: quem nunca lê print
+      // não baixa o leitor. O worker e os dados de idioma do
+      // Tesseract ainda vêm da rede na primeira leitura (limite
+      // conhecido da biblioteca), por isso a CSP do vercel.json
+      // mantém essas origens liberadas; sem internet, cai no erro
+      // honesto abaixo.
+      const modulo = await import("tesseract.js");
       const Tesseract = modulo.default ?? modulo;
       const { data } = await Tesseract.recognize(arquivo, "eng");
       const texto = normalizar(data.text ?? "");

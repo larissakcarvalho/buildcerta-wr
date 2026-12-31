@@ -251,7 +251,7 @@ Fonte: https://wildrift.leagueoflegends.com/en-gb/news/game-updates/wild-rift-pa
 ```bash
 npm install
 npm run dev     # desenvolvimento
-npm test        # testes do motor (node --test)
+npm test        # 155 testes (node --test)
 npm run lint
 npm run build   # produção em dist/
 python3 scripts/gerar-dados.py   # regera os dados do patch
@@ -271,10 +271,15 @@ src/
   engine/partida.js        persistência/restauração da partida em andamento
   engine/usuario.js        dados únicos no aparelho (atalhos, histórico, preferências)
   engine/rotas.js          tutorial completo das 5 rotas (conteúdo + mapa)
-scripts/gerar-dados.py     fonte editável dos dados
-test/recommend.test.js     testes (cobertura total + arquétipos + inferência)
-test/experiencia.test.js   testes de experiência (apelidos, glossário, frases…)
-test/usuario.test.js       testes dos dados únicos (migração, atalhos, histórico)
+  engine/coach.js          coach opcional: regras mandam, IA só explica
+  engine/mudancas-patch.js "o que mudou na sua build" entre patches
+  engine/contador-iniciante.js  contador anônimo do modo iniciante
+  engine/analytics.js      eventos agregados (Umami, sem dado pessoal)
+  engine/notificacao.js    aviso local de patch novo
+api/coach.js               função serverless do coach (chave só no servidor)
+scripts/gerar-dados.py     fonte editável dos dados (preserva trocasDeBuild)
+scripts/conferir-changelog-patch.mjs  conferência antes de publicar patch
+test/*.test.js             155 testes em 18 arquivos (motor, coach, patch, PWA…)
 public/                    PWA (manifest + service worker + ícone próprio)
 ```
 
