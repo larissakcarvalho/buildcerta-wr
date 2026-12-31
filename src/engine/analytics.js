@@ -8,6 +8,12 @@
 // buildcerta-wr.vercel.app. A variável VITE_UMAMI_WEBSITE_ID na
 // Vercel, se definida, tem prioridade sobre a constante abaixo.
 
+import {
+  EVENTO_DESLIGOU_PRIMEIRA_SEMANA,
+  EVENTO_INICIO_PRIMEIRA_SEMANA,
+  EVENTO_LIGOU_PRIMEIRA_SEMANA,
+} from "./contador-iniciante.js";
+
 // ID público do site no Umami Cloud.
 export const UMAMI_WEBSITE_ID = "7de68d61-831e-47df-9646-53f8c82622be";
 
@@ -27,6 +33,12 @@ export const EVENTOS_ANALYTICS = [
   "coach_fallback",
   "coach_ajudou",
   "coach_nao_ajudou",
+  // Modo iniciante na primeira semana (contador-iniciante.js): o
+  // início dá o denominador e cada sentido conta uma vez por
+  // aparelho novo — só o nome do evento, sem dado pessoal.
+  EVENTO_INICIO_PRIMEIRA_SEMANA,
+  EVENTO_DESLIGOU_PRIMEIRA_SEMANA,
+  EVENTO_LIGOU_PRIMEIRA_SEMANA,
 ];
 
 // ID válido: variável de ambiente (Vercel) ou a constante acima.

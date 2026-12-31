@@ -17,6 +17,9 @@ test("eventos acompanhados são só os de uso real", () => {
     "coach_fallback",
     "coach_ajudou",
     "coach_nao_ajudou",
+    "beginner_first_week_started",
+    "beginner_toggle_off_first_week",
+    "beginner_toggle_on_first_week",
   ]);
 });
 
