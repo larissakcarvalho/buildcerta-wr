@@ -75,6 +75,12 @@ Resultado em abas (**Build** | **Equipes e ban** | **Guia e dicas**): build na
 item de missão + botas + 4 itens), itens situacionais
 marcados como "resposta" com justificativa, e **modo iniciante** (ligado por
 padrão) com explicação de cada item e de cada termo (CC, AP, burst, anti-cura…).
+Na **primeira semana** de um aparelho novo, um contador local registra quantas
+vezes o interruptor foi ligado/desligado e o Umami recebe só três eventos
+anônimos, uma vez por aparelho (`beginner_first_week_started`,
+`beginner_toggle_off_first_week`, `beginner_toggle_on_first_week`) — sem dado
+pessoal, para saber se quem chega mantém as explicações completas. Quem já
+usava o app antes da contagem fica fora da janela.
 **Cada explicação mostra o número do patch** (item, resposta situacional,
 exemplo, botas, problemas, ban e coach), para a leitura continuar valendo
 fora do app, em captura de tela. No **coach**, para elo **iniciante** as

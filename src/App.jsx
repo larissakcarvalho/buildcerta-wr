@@ -32,7 +32,12 @@ import {
   registrarNoHistorico, atualizarResultadoPartida,
   removerPartidaDoHistorico, estatisticasHistorico, dicaHistorico,
   textoFalaProximoItem, normalizarChaveBuild,
+  CHAVE_DADOS, CHAVE_PARTIDA_ATUAL, CHAVES_LEGADO,
 } from "./engine/usuario.js";
+import {
+  iniciarContadorIniciante, registrarAlternanciaIniciante,
+  marcarEventoInicioEnviado, EVENTO_INICIO_PRIMEIRA_SEMANA,
+} from "./engine/contador-iniciante.js";
 import { TUTORIAIS_ROTAS, tutorialDaRota } from "./engine/rotas.js";
 import { mudancasDaBuild } from "./engine/mudancas-patch.js";
 import { registrarEvento } from "./engine/analytics.js";
@@ -2092,7 +2097,20 @@ export default function App() {
   // Dados únicos no aparelho (sem perfis): na primeira abertura após a
   // remoção dos perfis, os dados do perfil da Larissa são migrados para
   // a chave única sem perder nada (src/engine/usuario.js).
-  const [dadosIniciais] = useState(() => inicializarDados(localStorage, catalogos));
+  const [dadosIniciais] = useState(() => {
+    // Aparelho novo é o que ainda não tem nada salvo do app. Quem já
+    // usava antes entra fora da janela do contador do modo iniciante
+    // (a primeira semana real dessa pessoa já passou) — a checagem
+    // precisa vir antes de inicializarDados gravar a chave única.
+    let usuarioNovo = true;
+    try {
+      usuarioNovo = ![
+        CHAVE_DADOS, CHAVE_PARTIDA_ATUAL, ...Object.values(CHAVES_LEGADO),
+      ].some((chave) => localStorage.getItem(chave) != null);
+    } catch { /* sem armazenamento: trata como novo, sem quebrar */ }
+    const contadorIniciante = iniciarContadorIniciante(localStorage, { usuarioNovo });
+    return { ...inicializarDados(localStorage, catalogos), contadorIniciante };
+  });
   const [dadosUsuario, setDadosUsuario] = useState(dadosIniciais.dados);
   // Abertura: link compartilhado (com parâmetros) tem prioridade; sem ele,
   // restaura a partida salva no aparelho — é o que evita "resetar" quando o
@@ -2179,9 +2197,34 @@ export default function App() {
   // desde a primeira abertura e também nos Ajustes. Ligado por
   // padrão (usuario.js) e salvo nas preferências do aparelho.
   const alternarIniciante = () => {
-    setIniciante(!iniciante);
-    setPreferencias({ iniciante: !iniciante });
+    const novoValor = !iniciante;
+    setIniciante(novoValor);
+    setPreferencias({ iniciante: novoValor });
+    // Contador da primeira semana: soma no aparelho e, só na
+    // primeira vez em cada sentido, manda o evento anônimo ao
+    // Umami (só o nome). Fora da janela, nada conta nem sai.
+    const registro = registrarAlternanciaIniciante(localStorage, novoValor);
+    if (registro.evento) registrarEvento(registro.evento);
   };
+  // Evento de início da primeira semana (denominador do contador):
+  // tenta na abertura e de novo depois de alguns segundos, porque o
+  // script do Umami carrega de forma assíncrona. Se nunca carregar
+  // (bloqueador, offline), fica pendente para a próxima abertura e
+  // nada quebra.
+  useEffect(() => {
+    if (!dadosIniciais.contadorIniciante.eventoInicioPendente) return undefined;
+    const tentarEnviar = () => {
+      if (registrarEvento(EVENTO_INICIO_PRIMEIRA_SEMANA)) {
+        marcarEventoInicioEnviado(localStorage);
+        return true;
+      }
+      return false;
+    };
+    if (tentarEnviar()) return undefined;
+    const espera = setTimeout(tentarEnviar, 3000);
+    return () => clearTimeout(espera);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const atualizarDadosRef = useRef(atualizarDados);
   useEffect(() => {
     atualizarDadosRef.current = atualizarDados;
